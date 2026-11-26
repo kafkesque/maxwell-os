@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1584 bugs (419 open / 1163 closed / 2 held; highest OPEN = BUG-1743) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1588 bugs (422 open / 1164 closed / 2 held; highest OPEN = BUG-1746) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 419 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 216 · 🟩 LOW 59 · UNLABELLED 0 (BUG-757) of 419 open.
+> Open BUGS by severity (population = the census's 422 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 218 · 🟩 LOW 60 · UNLABELLED 0 (BUG-757) of 422 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 419 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 422 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61657,3 +61657,208 @@ print('caption pattern in force:', pat)
 print('RED while this entry claims captions are corpus text: T-401 receipt must name the .md source')
 PY
 ```
+
+### BUG-1744 OPEN (LOW) 2026-11-26 — `route` IS GATED AS A REQUIRED MODEL FIELD WHILE THE DRIVER ALREADY DEFAULTS IT, SO THREE COMPLETE PRINCIPLES WERE THROWN AWAY FOR ONE MISSING KEY
+
+**Files:** `pipeline/stage2_schema.py:55` (`"route": (str, 0)` in `_FB_REQUIRED_FIELDS`), `pipeline/stage2_extract.py:1112`
+(`route = result.get("route", "FB").strip().upper()`).
+
+**MEASURED 2026-11-26**, FT-1 convergent leg on `corpus-pass-20261124`:
+```
+⚠️  Schema validation failed for cluster_6882: Missing required field: 'route'
+⚠️  Schema validation failed for cluster_34048_s13: Missing required field: 'route'
+❌ Failed clusters:     3/4721 (this run attempted 4721)
+⚠️  Stage 2 CONDITIONAL_SUCCESS: 3 cluster(s) failed within tolerance (0.1% ≤ 0.01).
+```
+**The contradiction:** the driver *already interprets* an absent `route` as `"FB"` — the default is written three lines
+above the validation path — so the schema's requirement cannot protect anything. It only destroys a reply that is
+otherwise complete. The same table marks `extraction_type`, `content_type` and `elaboration` optional with exactly this
+reasoning ("D2214/D2215: Qwen3-Coder doesn't include it; default inserted"), so `route` is one field short of a rule the
+repo already applied to its three neighbours.
+
+**Cost, measured:** 3 of 4,721 clusters (0.06%) lost. Small — but it is the *class* that matters: a pipeline that drops a
+whole object for a field it can default is losing signal it already knows how to interpret.
+
+**Why NOT fixed now (and this is the part that generalises):** any edit to a fingerprinted stage2 file moves the
+`stage2` code fingerprint, and BUG-614's rail then refuses to resume `corpus-pass-20261124/checkpoint.jsonl`. A fix today
+would therefore cost either the 19 h already spent or a lie about the provenance of 3,757 rows. **S2 defects are batched
+into the next generation, not patched into a running one** — the same rule that decided Arm A.
+
+**Owed fix (next generation):** `route` becomes optional in the schema, the driver stamps `route_defaulted: true` and the
+stage prints `route defaulted: N` beside the existing `extraction_type defaulted` counter (BUG-226's idiom: default AND
+count, never default silently). Controls: a result with no `route` validates and yields `FB` + the marker; a result with
+`route: "NULL"` still routes NULL; a result with `route: ""` is still refused.
+
+### BUG-1745 OPEN (MED) 2026-11-26 — A STAGE THAT DECLARED CONDITIONAL_SUCCESS WAS READ AS A CRASH: THE WATCHDOG RESTARTED A FINISHED RUN AND RE-ATTEMPTED ONLY THE CLUSTERS THAT CAN NEVER SUCCEED
+
+**Files:** `scripts/s2_supervise.py` (restart-on-non-zero), `pipeline/stage2_extract.py` (the CONDITIONAL_SUCCESS exit).
+
+**MEASURED 2026-11-26.** The FT-1 convergent leg COMPLETED at 08:49 local after 19 h: `[4721/4721]`, 3,757 FBs, and its
+own verdict was
+```
+⚠️  Stage 2 CONDITIONAL_SUCCESS: 3 cluster(s) failed within tolerance (0.1% ≤ 0.01).
+   ✅ stage2.accept_conditional_within_tolerance=true — advancing to S4 (3 cluster(s) dropped, all within 1.0%).
+```
+**CORRECTED 2026-11-26 09:20 — THE MECHANISM IN THE FIRST DRAFT WAS WRONG, AND THE INSTRUMENT THAT CORRECTS IT IS THE
+HEARTBEAT LEDGER.** This entry originally said the watchdog "restarted a finished run and re-attempted only the 3
+clusters in a loop that terminates only by exhausting `max_restarts`". Read against
+`s2_supervisor.jsonl` (4,208 rows), that is false. Every `exit` event in the ledger:
+```
+2026-11-26T07:49:34  event=exit attempt=1 pid=5411  rc=0 note=''
+2026-11-26T08:26:37  event=exit attempt=1 pid=16357 rc=0 note=''
+```
+There is **no loop and no restart**: the 19 h sweep exited **rc=0** at 07:49:34Z and the supervisor printed
+`✅ the lane finished` and returned (its `EXIT_OK` branch, before any restart logic). `stage_verdict()` was never
+consulted because it does not need to be — the stage's accepted outcome already exits 0. A **NEW supervisor** was then
+started at **08:20:06Z** (pid 16357, half a second of model-load plus one sweep), its child printed
+`📋 Resuming: 4718 clusters processed → 3757 FBs` / `Remaining after resume filter: 3 clusters`, spent 6 min 31 s
+failing exactly the three BUG-1744 clusters, exited 0 at 08:26:37Z, and the lane was paused 8 seconds later.
+
+**So the defect is not "the watchdog loops" — it is "a FINISHED lane has no terminal state on disk".** The two limbs
+`s2_lane_guard` judges by are *live argv* and *checkpoint mtime inside the stall window*; once a lane finishes, both are
+absent, and `DEAD` is indistinguishable from `PAUSED`-after-completion and from `stopped-mid-run`. Nothing anywhere
+records "this target population is exhausted", so `--resume` legitimately re-starts a completed lane and pays the
+model load to re-attempt a remainder that is a **permanently failing** set (BUG-1744, deterministic at temp=0). The
+resume filter itself is correct — it did skip 4,718 of 4,721.
+
+**Why this is MEDIUM and not HIGH:** nothing was lost (checkpoint, sidecars and the 3,757 rows are intact; the run's own
+receipt is honest) — the cost is ~6.5 min of engine per redundant resume, a misleading terminal state, and the risk that
+an operator reads a completed lane as unfinished and re-runs 19 hours.
+
+**Owed fix, and it is CHEAPER THAN FILED BECAUSE IT IS OUTSIDE THE FINGERPRINT SET.** `scripts/s2_supervise.py` and
+`pipeline/s2_lane_guard.py` are NOT in `config/pipeline_config.yaml#stage2.fingerprint_files` (the six are
+`stage2_extract/_engine/_prompts/_resume/_schema/io_guard`), so this fix does **not** move the `stage2` fingerprint and
+does **not** orphan `corpus-pass-20261124/checkpoint.jsonl`. Owed: the supervisor writes an atomic terminal receipt
+(`lane_state.json`: run_id, verdict COMPLETE, attempts, fb count, population exhausted) on exit 0, and the guard refuses
+`--resume` when that receipt says COMPLETE unless the operator passes an explicit override. Controls: a receipt saying
+COMPLETE + `--resume` → refused, nothing spawned; a receipt from a different run id → ignored; no receipt → unchanged
+behaviour (DEAD still starts). The BUG-1744 half (a `route` a driver can default must not be REQUIRED) stays in the
+fingerprinted schema and therefore stays batched to the next generation.
+
+### ADDENDUM 2026-11-26 — THE GOLD SET'S SAMPLING FRAME IS NOT THE EXTRACTION FRAME, SO A RECALL NUMBER COMPUTED ON IT MEASURES THE FRAME
+
+**MEASURED, on the finished FT-1 output.** The 40 gold bundles were drawn from `corpus-pass-20261112` clusters; cluster ids
+are LOCATORS (D-3473) and do not survive a re-clustering — only **10 of 40** gold cluster ids exist in the new run. They
+were mapped the only stable way, **by segment id**: 1,217 distinct gold segments, **1,216 present in the new corpus**,
+40/40 bundles mapping to at least one new cluster.
+
+But only **10 of 40 bundles land in a cluster that is CONVERGENT** in the new run, which is the only frame `--only-convergent`
+extracts. By answer-key class:
+
+| class | rows | in the convergent frame | in frame with >=1 extracted FB |
+|---|---|---|---|
+| FIRST_CLASS (the bar) | 32 | **11** | 11 |
+| SECOND_CLASS | 18 | 11 | 9 |
+| band (FIRST+SECOND) | 50 | **22** | 20 |
+
+So the ceiling on any full-key recall number today is **11/32 = 34%** for the bar and 22/50 for the band — **before a
+single extraction is judged**. Reporting "recall 34%" would be a statement about the gold set's sampling frame, not about
+the extractor (D-3273), and it is the same defect class as the MEASUREMENT GATE recorded on 2026-11-25.
+
+**Second instrument failure, recorded so it is not repeated.** A lexical containment matcher (`covers`, the gold-set
+matcher) scored the key at 2/32 hits — while printing `Semiotic Triad of Signs` as a 0.00 miss against the key row named
+"Resemblance is insufficient", in a bundle where S2 had extracted six semiotic principles from the same passages. The
+matcher measures SAME WORDS, which is correct for corroborating one sentence and wrong for recognising one idea in two
+phrasings. Re-measured with bge-m3 name+claim cosine (the D-3622 instrument): FIRST_CLASS median **0.670**, 7/32 at >=0.70,
+1/32 at >=0.80 — and eyeballing the top-1 pairs shows the large majority are the same principle ("Spot latent demand" ->
+"Latent Demand Discovery" 0.80; "Default to opt-in" -> "Default Bias in Human Decision-Making" 0.66; "Handle not knowing"
+-> "Agnosticism as Modest Response to Uncertainty" 0.67).
+
+**Conclusion, and the build it implies:** recall here is a TRIAGE problem, not a threshold problem. No cosine cut
+certifies a paraphrase match, so the acceptance instrument must be a **recall triage sheet** — per key row, the top-3
+candidate FBs with cosine, name and a definition excerpt, ruled MATCH / PARTIAL / NONE — exactly the propose/ground/rule
+split of D-3137 and the cross-examination ladder of BUG-1738. Consensus triages; the human rules.
+
+### BUG-1746 OPEN (MED) 2026-11-26 — THE ORDERING REGISTER CANNOT BE PARSED AND NOTHING READS IT, SO "ORDER 1..9" IS A HUMAN CONVENTION WEARING A DATA FORMAT
+
+**File:** `governance/COMMITTED_PLAN.yaml` — the register that owns ORDER (task_register owns WHAT/WHY, buglog owns state).
+
+**MEASURED 2026-11-26** while recording FT-1's completion:
+```
+git show HEAD:governance/COMMITTED_PLAN.yaml | yaml.safe_load  ->  ScannerError: mapping values are not allowed here
+worktree                                        yaml.safe_load  ->  ScannerError: mapping values are not allowed here   (HEAD and worktree agree)
+grep -rl COMMITTED_PLAN governance config scripts pipeline agent -> 7 hits, ALL of them prose (session_plan, AGENT_RULES,
+                                                                   READMEs, buglog); ZERO .py consumers
+```
+The cause is a formatting convention: `status: <word>   # comment` followed by continuation lines that each begin with a
+quote (`      '  more prose`). YAML ends a comment at the newline, so those lines are parsed as document content and the
+file fails. **It has failed at HEAD since at least the A/B addendum**, which means it failed while three commits were
+being written into it — the rails never asked it to parse, because no rail reads it.
+
+**Why this is worse than a cosmetic fault.** The repo's own rule is that a declaration nothing consumes is a promise
+with no enforcement (the `check_declaration_consumers` rail exists for exactly this). `COMMITTED_PLAN` states ORDER —
+the one thing that decides what runs next — and it is unreadable by any instrument, so an order can be stale, duplicated
+or missing and nothing can say so. This session's own BUG-1742 (a plan action that would have exited 1 at the first
+command) is the observable cost: the plan was wrong and only a human reading it could notice.
+
+**Owed fix, in this order:** (1) convert the continuation lines to a proper block scalar (`status: >-`) so the file
+parses; (2) add a small reader (`scripts/check_committed_plan.py`) asserting every order carries `ref/action/verifier/
+status` and that `order` values are 1..N with no duplicates, wired as a commit rail; (3) only then may anything else
+claim to depend on ORDER. Until (1) lands, treat this file as prose and cite the receipts (buglog/plan updates) rather
+than the order number.
+
+**PROGRESS 2026-11-26 09:35 — (1) IS DONE AND THE DIAGNOSIS ABOVE WAS INCOMPLETE.** The status continuation lines were
+not the only fault. Two more classes failed the same way, and the first one is the one the scanner actually reported
+(`line 79, column 248`): an `action:` value containing an unquoted `": "` (the `BUG-1742 (2026-11-25): this line USED
+TO...` clause), and a plain list item containing `": "`. Repair was driven by the parser itself, not by pattern-guessing:
+each pass read the ScannerError's own `problem_mark`, converted THAT line's `key:`/`- ` to a `>-` block scalar, and
+re-parsed, until `yaml.safe_load` succeeded (4 repairs total: 9 status blocks + 1 action + 1 list item).
+**Controls, all measured:** `yaml.safe_load` now succeeds; `sequence` holds exactly orders **1..9**, every one carrying
+`order/ref/action/verifier/status` (no key lost, no order duplicated); and seven sentinel phrases from the pre-fix file
+(`CONVERGENT LEG COMPLETE`, `re-verification cannot repair, only avoidance`, `decaffeinate BEFORE the lane`,
+`T-383 RECALL SCORER`, `14.5 s/cluster`, `STILL UNEXTRACTED BY DESIGN`, `blocked-on-owner`) are all still present in the
+parsed data — **the first pass LOST one of them** (the `2026-11-26 CONVERGENT LEG COMPLETE:` text sat on a `status: >-`
+header line, where YAML treats it as a comment, so it was silently dropped from the record). It was restored as body
+text, which is why the sentinel list is a control and not an afterthought: a parse fix that quietly deletes a receipt is
+the same defect it was hired to remove. Backup of the broken original: `/tmp/COMMITTED_PLAN.yaml.pre_bug1746`.
+**Still owed (2)+(3):** `scripts/check_committed_plan.py` and its commit-rail registration — until then ORDER is parseable
+but still unenforced, and this entry stays OPEN.
+
+### BUG-1747 FIXED (HIGH) 2026-11-26 — THE SINGLETON GATE WAS BOTH **ARMED** AND **REFUSED**, AND THE MISSING VERDICT FILE WAS THE ONLY THING ENFORCING THE RULING
+
+**Files:** `config/pipeline_config.yaml#stage2.singleton_prefilter_enabled` (armed) vs `config/filtering.yaml#prefilter`
+(the ruling that refuses it), `pipeline/stage2_singletons.py:358` (the raise), `scripts/prefilter_clusters.py#decide`.
+
+**THE CONFLICT, dated.** `singleton_prefilter_enabled: true` was introduced 2026-08-24 (`3a4b0e9d`, "S2 singleton
+readiness", D2451-D2453) as a readiness switch. On **2026-11-14** (`074ac20d`) the prefilter was MEASURED and REFUSED:
+`config/filtering.yaml` now carries "**KEEP IT UNFED**" — the rule would remove 84.0% of the live singleton population
+(35,203 of 41,889) and 68.4% of the single-source population (~81 hours of calls), and, joined against the corpus it
+would have written, **4,195 of 6,489 committed FBs (64.6%) cite a cluster this rule SKIPs**. The refusal was written into
+the ruler and the RULING was never enforced on the flag: two config faces have disagreed for 12 days.
+
+**RE-MEASURED 2026-11-26 ON THE NEW CORPUS (model-free, 7.6 s, run to /tmp so nothing was armed by the measurement):**
+```
+scripts/prefilter_clusters.py --clusters .../corpus-pass-20261124/singletons.jsonl --config config/filtering.yaml
+  clusters: 42772 (missing segments: 0)
+  SKIP        35995  ( 84.2%)
+  EXTRACT      6777  ( 15.8%)
+```
+84.2% against the documented 84.0% — the 2026-11-14 ruling is **not stale**, and `decide()` is literally the refused
+rule (`min_imperative_verbs: 1` AND `min_procedural_phrases: 1`, else SKIP). Arming it deletes six of every seven
+singletons before the model ever reads them.
+
+**AND THE LEG COULD NOT START AT ALL.** `process_singletons` raises `FileNotFoundError` when
+`singletons.prefiltered.jsonl` is absent (C16, fail-loud — correct), and that file does not exist for
+`corpus-pass-20261124`. So the armed gate was simultaneously (a) unstartable and (b) pointed at a remedy its own error
+message names — "Run scripts/prefilter_clusters.py ..." — which is the measured-bad action. **An error message that
+instructs the operator to commit the refused mistake is worse than a silent default.** Scope is exactly one leg: the
+single-source path consumes no prefilter (`grep prefilter pipeline/stage2_extract.py` -> 0 hits).
+
+**SECOND MEASUREMENT, INDEPENDENT, SAME VERDICT — a novelty gate is REFUTED, not merely unproven.** The tempting
+alternative ("extract only singletons whose text is not already covered by an extracted principle") was measured on
+bge-m3 512-d vectors: for each of the 42,772 singleton segments, the max cosine to any of the 252,184 segments an
+existing FB cites —
+```
+NULL, random pairs        max-cos med=0.640  p90=0.684  p99=0.718
+TRUE, singleton->FB       max-cos med=0.710  p90=0.744  p99=0.750   >=0.80: 2 (0.0%)   >=0.90: 0
+```
+The true distribution sits ~0.07 above the random null and **nothing reaches 0.80**, so a threshold skip would cut
+genuinely novel content, and the instrument's usable band (0.64-0.75) cannot certify a duplicate at all (D-3273: a claim
+is only as wide as its instrument). The singletons are NOT redundant with what S2 already extracted.
+
+**FIX APPLIED (config-only, so it moves no fingerprint).** `singleton_prefilter_enabled: false`, with the ruling, both
+measurements and the leg-blocking consequence written inline at the line. `config/pipeline_config.yaml` is not in
+`stage2.fingerprint_files`, so `corpus-pass-20261124`'s 19 h stays resumable. Owed follow-up: when the singleton leg is
+scoped (owner gate — 42,772 units at ~14.5 s is the largest remaining cost in the programme), record the scope decision
+in the plan rather than re-arming a rule already measured as a recall cut; a future gate needs a rule that is not this
+one, and its own measurement.

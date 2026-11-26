@@ -880,7 +880,15 @@ stage2:
   delta_allow_fingerprint_mismatch: false
   singleton_batch_size: 4
   singleton_batch_max_tokens_per_item: 1000
-  singleton_prefilter_enabled: true
+  #: BUG-1747 (2026-11-26): this was `true` while `config/filtering.yaml#prefilter` carried the OPPOSITE ruling,
+  #: measured 2026-11-14 and re-measured 2026-11-26 on corpus-pass-20261124: the rule SKIPs 35,995 of 42,772
+  #: singletons (84.2%, the same 84.0% the 2026-11-14 measurement found) and 64.6% of the FBs already committed in
+  #: the corpus cited a cluster it would have SKIPped — it is a RECALL cut, not a noise cut ("KEEP IT UNFED").
+  #: Arming it also made the leg UNSTARTABLE: `process_singletons` raises FileNotFoundError when
+  #: `singletons.prefiltered.jsonl` is absent, and the remedy its own message names is to RUN the refused rule.
+  #: `false` is what the ruling says and what the leg actually does; a future generation that wants a gate must
+  #: bring a rule that is not this one (C12: the ruling has ONE home, filtering.yaml, and this line now agrees).
+  singleton_prefilter_enabled: false
   route_values:
   - FB
   - 'NULL'

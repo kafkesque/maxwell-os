@@ -23,91 +23,116 @@ sequence:
     action: land this file as the single execution-order home (widen session_plan may_touch, commit)
     verifier: scripts/preflight_commit.py green + this file present on disk
     owner_word: false
-    status: done          # ebb5a612 (file landed, preflight 12/12 green)
+    status: >-   # ebb5a612 (file landed, preflight 12/12 green)
+      done
 
   - order: 2
     ref: BUG-1735
     action: 'build pipeline/retire_successors.py (successor-join: evidence_passages -> segment ids -> successor parts -> successor FBs) and declare cardinality in config/supersede_merge.yaml#supersede in the SAME act'
     verifier: tests/test_retire_successors.py (refuse-zero-overlap control) + R5 deep-tier APPROVE @4000
     owner_word: false
-    status: done          # afdc5498 built it; 5ffd6484 CORRECTED the pointer — _successor_key must return fb_id (retire_rows resolves WHERE fb_id=?), not identity_key (a concept key). 27 tests green; tie_break -> ascending_fb_id. Remaining BUG-1735 owed: remedy item 3 DONE 2026-11-24 (see order 9) — the act refuses a scalar pointer (full set + measured overlap + named instrument); only the decisive-vs-distributed MEASUREMENT is owed.
+    status: >-   # afdc5498 built it; 5ffd6484 CORRECTED the pointer — _successor_key must return fb_id (retire_rows resolves WHERE fb_id=?), not identity_key (a concept key). 27 tests green; tie_break -> ascending_fb_id. Remaining BUG-1735 owed: remedy item 3 DONE 2026-11-24 (see order 9) — the act refuses a scalar pointer (full set + measured overlap + named instrument); only the decisive-vs-distributed MEASUREMENT is owed.
+      done
 
   - order: 3
     ref: BUG-604-pre
     action: measure the 2.6% silent loss (232 produced -> 226 committed = 6 FBs produced and never committed) BEFORE FT-1
     verifier: 'governance/evidence/FT1_GATE_AND_MEASUREMENTS_20261124.md §5.1 (counted receipt: 232 produced, 226 committed, 6 never committed)'
     owner_word: false
-    status: done          # measured in FT1_GATE_AND_MEASUREMENTS §5.1; corrected "~34 implied losses" -> 6 (232-226), the count was memory-derived and wrong. BUG-604 alias map (the other pre-FT-1 half) BUILT 578ddedf -- 62 same-work edges (77 ratified minus 13 cross-work bridges) wired ONLY into resolve_works for stage1_5 diversity; 51 false-convergence FBs prevented; identity/dedup/merge untouched (D-3473).
+    status: >-   # measured in FT1_GATE_AND_MEASUREMENTS §5.1; corrected "~34 implied losses" -> 6 (232-226), the count was memory-derived and wrong. BUG-604 alias map (the other pre-FT-1 half) BUILT 578ddedf -- 62 same-work edges (77 ratified minus 13 cross-work bridges) wired ONLY into resolve_works for stage1_5 diversity; 51 false-convergence FBs prevented; identity/dedup/merge untouched (D-3473).
+      done
 
   - order: 4
     ref: FT1-guard
     action: budget guard for pipeline/stage2_extract.py (99,919 / 100,000 = 81 bytes headroom) so no FT-1 fix silently downgrades S2's whole-file review class
     verifier: RAIL 11 scripts/check_review_class.py (commit boundary) refuses a silent cap crossing; ran green this turn ("2 of 904 over-cap, all declared"); stage2_extract.py 99,919 < 100,000 = whole-file class
     owner_word: false
-    status: done          # guard ALREADY EXISTS and is wired: RAIL 11 (T-461/D-3561) reads deep.max_source_chars and refuses an undeclared over-cap file; stage2_extract is 81 bytes under, so any FT-1 growth past 100,000 is refused at the door
+    status: >-   # guard ALREADY EXISTS and is wired: RAIL 11 (T-461/D-3561) reads deep.max_source_chars and refuses an undeclared over-cap file; stage2_extract is 81 bytes under, so any FT-1 growth past 100,000 is refused at the door
+      done
 
   - order: 5
     ref: r5-stale-pointer
     action: fix config/r5_review_gate.yaml naming CLOSED task T-221 as the live stage4_merge.py remedy
     verifier: grep this turn — r5_review_gate.yaml line 932 CORRECTED 2026-11-14 note (T-221 state:done 2026-11-02 closed_by D-3287 for recompute_decision_summary.py); remaining T-221 refs are "T-221's proven method" (historical)
     owner_word: false
-    status: done          # already corrected 2026-11-14; only "T-221's proven method" (SPLIT) references remain, which correctly name a closed task's METHOD, not a live remedy
+    status: >-   # already corrected 2026-11-14; only "T-221's proven method" (SPLIT) references remain, which correctly name a closed task's METHOD, not a live remedy
+      done
 
   - order: 6
     ref: S2-goldset
     action: 10-cluster PILOT (frontier model PROPOSES labels, owner RATIFIES) then the 40-cluster gold set at the lane boundary
     verifier: recall bar measured ONLY on the human-confirmed subset
     owner_word: true    # C22 opt-in (corpus text leaves the machine) + label ratification
-    status: open          # 2026-11-24 (2): FREE-TIER FAN-OUT RUN (C3 Amendment 5, owner word): scripts/annotate_fanout.py fanned the 40 bundles to the three declared rungs -- nvidia/nemotron-3-ultra-550b-a55b 40/40 (10.0% fabricated), openai/gpt-oss-120b 39/40 (10.4%: 154 principles, 16 fabricated; the rolling daily TPD cap now blocks only cluster_28353 -- resume it with --max-tokens 16384, recorded in the s2_annotations README), glm-4.5-flash 2/40 (429 contention). MEASURED COVERAGE NOW: every one of the 40 bundles has >=3 independent annotators (4 annotators x21, 3 x1, 5 x5, 6 x11, 7 x2); Claude stays the only 0.0%-fabrication answer key. 2026-11-25 (3): CROSS-EXAMINATION BUILT (BUG-1738) -- scripts/build_gold_set_review.py fills the `also_seats` column that was EMPTY on all 84 key rows and proposes a verdict per row under a declared triage ladder (agreement TRIAGES, it never DECIDES: fabrication is non-uniform across seats, 10.0%/10.4%/0.0%, so a majority can be made of fabricating seats). MEASURED: 72 of 84 key principles are corroborated by >=1 independent seat (row 1 by all five), 5 absence rows vouched by 3-5 seats, only 12 single-seat rows; EXTRA 126 = 68 keepable, 48 single-voice, 10 fabricated. OWNER WORK FALLS 215 -> 60 ROWS. Also found by the same instrument: 215 rows rest on 187 distinct sentences and 18 EXTRA rows are sentences Claude already has under another name, so the denominator must be declared per-principle OR per-distinct-sentence (`quote_group`). 2026-11-25 (5): THE RECALL MEASUREMENT IS GATED, AND THE GATE IS FT-1 ITSELF (MEASURED, not assumed) -- only 15 of the 34 bundles in the key carry a FIRST_CLASS principle at all, and of those only 5 have ANY row in the live store ('knowledge pipeline/maxwell.db', 11,050 rows) with 3 carrying more than one; 60 of 11,050 store rows intersect the 40 gold clusters (0.54%). So a T-383 recall number computed TODAY would measure the JOIN, not the extractor -- the BUG-967 failure shape ('identical: True' over two empty sets) and exactly what D-3273 forbids. The correct ordering: T-383 recall is the ACCEPTANCE TEST FOR FT-1's OUTPUT, not a pre-FT-1 gate, and no scorer may be built that does not fail closed on an empty or thin join. 2026-11-25 (4): OWNER RATIFICATION *RECEIVED* -- 89 rows adjudicated by the owner (49 KEEP / 3 DROP / 37 UNCERTAIN) and the notes carry a RANK the sheet had no column for (growth edge / second class / generic / inaccessible). ANSWER_KEY_20261124.json BUILT (scripts/build_answer_key.py, 17 controls): FIRST_CLASS 31, SECOND_CLASS 16, GROWTH_EDGE 23, GENERIC 8, INACCESSIBLE 3, DROPPED 3, ABSENCE_UNCONFIRMED 5. THE BAR IS FIRST_CLASS (31 principles = 31 distinct sentences; no intra-key quote duplication), with SECOND_CLASS reported as a band, because a bar that includes generic wisdom pays the same for 'understand business context' as for 'turn the opponent's strengths against them'. STILL OWED BY THE OWNER: 5 absence confirmations and 3 passage pulls (INACCESSIBLE). The EXTRA sheet is UNRATIFIED (126 blank verdicts). BUG-1739: the owner's spreadsheet round-trip silently deleted the four machine columns -- the human sheet is now the SIGNED RECORD, never mutated by a builder, and the key is DERIVED from it. Owner words still owed: (1) LABEL RATIFICATION is now a 15-minute tick-box job, not a 40-file read -- governance/GOLD_SET_REVIEW_KEY_20261124.csv (89 rows: 84 Claude principles, all 84 quotes FOUND_EXACT, + 5 confirm-empty bundles) and the optional governance/GOLD_SET_REVIEW_EXTRA_20261124.csv (126 rows of principles only the other seats found); instructions in governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md; (2) the fresh-C3-per-use word is SUPERSEDED by the owner's standing route in governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md (needs its own D-number at the next mint -- the C3 file itself forbids stacking a 6th amendment on a file whose amendments are for single acts). EARLIER NOTE: the 3 character-balanced PACKS are BUILT (governance/evidence/annotator_bundles_txt/packages/, PACK_1=1-11, PACK_2=12-23, PACK_3=24-40, ~23-26k tok each, self-contained + one JSON/bundle/line), with a README carrying the exact steps and the verify command. Two owner words still owed -- (1) the C3 per-use exception EXPIRED 2026-11-21 (DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114 Amendment 3), so any hosted frontier run needs a FRESH per-use word; the local ensemble (gpt-oss-20b/Seed-OSS-36B/Phi-4-mini, $0, zero-egress, R5-satisfied) is the standing examiner once lane 1 stops (BUG-1181); (2) label ratification on the human-confirmed subset.
+    status: >-   # 2026-11-24 (2): FREE-TIER FAN-OUT RUN (C3 Amendment 5, owner word): scripts/annotate_fanout.py fanned the 40 bundles to the three declared rungs -- nvidia/nemotron-3-ultra-550b-a55b 40/40 (10.0% fabricated), openai/gpt-oss-120b 39/40 (10.4%: 154 principles, 16 fabricated; the rolling daily TPD cap now blocks only cluster_28353 -- resume it with --max-tokens 16384, recorded in the s2_annotations README), glm-4.5-flash 2/40 (429 contention). MEASURED COVERAGE NOW: every one of the 40 bundles has >=3 independent annotators (4 annotators x21, 3 x1, 5 x5, 6 x11, 7 x2); Claude stays the only 0.0%-fabrication answer key. 2026-11-25 (3): CROSS-EXAMINATION BUILT (BUG-1738) -- scripts/build_gold_set_review.py fills the `also_seats` column that was EMPTY on all 84 key rows and proposes a verdict per row under a declared triage ladder (agreement TRIAGES, it never DECIDES: fabrication is non-uniform across seats, 10.0%/10.4%/0.0%, so a majority can be made of fabricating seats). MEASURED: 72 of 84 key principles are corroborated by >=1 independent seat (row 1 by all five), 5 absence rows vouched by 3-5 seats, only 12 single-seat rows; EXTRA 126 = 68 keepable, 48 single-voice, 10 fabricated. OWNER WORK FALLS 215 -> 60 ROWS. Also found by the same instrument: 215 rows rest on 187 distinct sentences and 18 EXTRA rows are sentences Claude already has under another name, so the denominator must be declared per-principle OR per-distinct-sentence (`quote_group`). 2026-11-25 (5): THE RECALL MEASUREMENT IS GATED, AND THE GATE IS FT-1 ITSELF (MEASURED, not assumed) -- only 15 of the 34 bundles in the key carry a FIRST_CLASS principle at all, and of those only 5 have ANY row in the live store ('knowledge pipeline/maxwell.db', 11,050 rows) with 3 carrying more than one; 60 of 11,050 store rows intersect the 40 gold clusters (0.54%). So a T-383 recall number computed TODAY would measure the JOIN, not the extractor -- the BUG-967 failure shape ('identical: True' over two empty sets) and exactly what D-3273 forbids. The correct ordering: T-383 recall is the ACCEPTANCE TEST FOR FT-1's OUTPUT, not a pre-FT-1 gate, and no scorer may be built that does not fail closed on an empty or thin join. 2026-11-25 (4): OWNER RATIFICATION *RECEIVED* -- 89 rows adjudicated by the owner (49 KEEP / 3 DROP / 37 UNCERTAIN) and the notes carry a RANK the sheet had no column for (growth edge / second class / generic / inaccessible). ANSWER_KEY_20261124.json BUILT (scripts/build_answer_key.py, 17 controls): FIRST_CLASS 31, SECOND_CLASS 16, GROWTH_EDGE 23, GENERIC 8, INACCESSIBLE 3, DROPPED 3, ABSENCE_UNCONFIRMED 5. THE BAR IS FIRST_CLASS (31 principles = 31 distinct sentences; no intra-key quote duplication), with SECOND_CLASS reported as a band, because a bar that includes generic wisdom pays the same for 'understand business context' as for 'turn the opponent's strengths against them'. STILL OWED BY THE OWNER: 5 absence confirmations and 3 passage pulls (INACCESSIBLE). The EXTRA sheet is UNRATIFIED (126 blank verdicts). BUG-1739: the owner's spreadsheet round-trip silently deleted the four machine columns -- the human sheet is now the SIGNED RECORD, never mutated by a builder, and the key is DERIVED from it. Owner words still owed: (1) LABEL RATIFICATION is now a 15-minute tick-box job, not a 40-file read -- governance/GOLD_SET_REVIEW_KEY_20261124.csv (89 rows: 84 Claude principles, all 84 quotes FOUND_EXACT, + 5 confirm-empty bundles) and the optional governance/GOLD_SET_REVIEW_EXTRA_20261124.csv (126 rows of principles only the other seats found); instructions in governance/GOLD_SET_REVIEW_INSTRUCTIONS_20261124.md; (2) the fresh-C3-per-use word is SUPERSEDED by the owner's standing route in governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md (needs its own D-number at the next mint -- the C3 file itself forbids stacking a 6th amendment on a file whose amendments are for single acts). EARLIER NOTE: the 3 character-balanced PACKS are BUILT (governance/evidence/annotator_bundles_txt/packages/, PACK_1=1-11, PACK_2=12-23, PACK_3=24-40, ~23-26k tok each, self-contained + one JSON/bundle/line), with a README carrying the exact steps and the verify command. Two owner words still owed -- (1) the C3 per-use exception EXPIRED 2026-11-21 (DECISION_DRAFT_C3_HOSTED_ANNOTATION_20261114 Amendment 3), so any hosted frontier run needs a FRESH per-use word; the local ensemble (gpt-oss-20b/Seed-OSS-36B/Phi-4-mini, $0, zero-egress, R5-satisfied) is the standing examiner once lane 1 stops (BUG-1181); (2) label ratification on the human-confirmed subset.
+      open
 
   - order: 7
     ref: S2-batch-control
     action: run the ACTUAL S2-shaped §8.3 control at the lane-1 boundary (width 1 twice + width 2 twice, relative divergence rate)
     verifier: tools/engine_batch_invariance.py --width 2, judge_arms admits iff treatment drift <= baseline drift
     owner_word: false
-    status: open          # evidence recorded this turn (governance/evidence/BATCH_INVARIANCE_20261124.md): the ENGINE-shape run is NOT ADMISSIBLE (baseline drift 0.400, treatment drift 0.700 -> width 2 IS worse than serial). Operational constraint "do not batch S2" is ALREADY enforced by the max_workers=1 pin (check_engine_batching.py, BUG-1734/D-3640). The FORMAL S2-shaped control remains owed; its boundary exists only after order 9's S1.5 re-run produces corpus-pass-20261124 clusters.
+    status: >-   # evidence recorded this turn (governance/evidence/BATCH_INVARIANCE_20261124.md): the ENGINE-shape run is NOT ADMISSIBLE (baseline drift 0.400, treatment drift 0.700 -> width 2 IS worse than serial). Operational constraint "do not batch S2" is ALREADY enforced by the max_workers=1 pin (check_engine_batching.py, BUG-1734/D-3640). The FORMAL S2-shaped control remains owed; its boundary exists only after order 9's S1.5 re-run produces corpus-pass-20261124 clusters.
+      open
 
   - order: 8
     ref: OWNER-A
     action: ratify the 77 pairs (+ SAME-mark the 3 VOL? rows) in governance/BUG604_OWNER_RATIFICATION_20261124.md — unblocks the BUG-604 pre-FT-1 alias map
     verifier: a committed, signed ratification table
     owner_word: true
-    status: done          # e512f55e (rows 1-77 ratified by owner word; rows 78-80 left VOL? = NOT SAME, already excluded from the merge by the volume heuristic)
+    status: >-   # e512f55e (rows 1-77 ratified by owner word; rows 78-80 left VOL? = NOT SAME, already excluded from the merge by the volume heuristic)
+      done
 
   - order: 9
     ref: OWNER-B
-    action: FT-1 GO (ARM A) — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_chunk -> stage1_3_prefilter --in-place -> stage1_5_embed_cluster -> flip run.default_id -> stage2_extract --only-convergent (NO --delta-from). BUG-1742 (2026-11-25): this line USED to start at S1.5 and named `--delta-from corpus-pass-20261112 (1,316 targets)`; both were wrong for the decided arm — the run id had NO S1 checkpoint (S1.5 would have exited 1 "No segments found") and Arm A extracts the whole target set.
+    action: >-
+      FT-1 GO (ARM A) — export MAXWELL_RUN_ID=corpus-pass-20261124 -> stage1_chunk -> stage1_3_prefilter --in-place -> stage1_5_embed_cluster -> flip run.default_id -> stage2_extract --only-convergent (NO --delta-from). BUG-1742 (2026-11-25): this line USED to start at S1.5 and named `--delta-from corpus-pass-20261112 (1,316 targets)`; both were wrong for the decided arm — the run id had NO S1 checkpoint (S1.5 would have exited 1 "No segments found") and Arm A extracts the whole target set.
     verifier: run id present + each stage invocation recorded (S1 452,410 segments; S1.3 451,643 kept; S1.5 target count; S2 receipt)
     owner_word: true
-    status: blocked-on-owner   # A/B DECIDED 2026-11-25: ARM A (no --delta-from), on VALIDITY not price. The owner
-      'asked for the test before the choice; the test was run against the CODE (git, offline, $0): since the baseline
-      'commit 39c9d997 the six fingerprinted stage2 files moved stage2_prompts +20/-3 (FOUR new GROUNDING rules on
-      'definition/causal-register/boundary/consequence), stage2_schema +19/-1 (the printed BODY SCHEMA text),
-      'stage2_engine +23/-8, stage2_extract +16/-0. So B is not two code versions, it is two INSTRUCTION SETS writing
-      'the same field names, and S5 would verify entailment against evidence selected under the older rule -- drift
-      'that re-verification cannot repair, only avoidance. B s saving stays UNPRICED because the target set does not
-      'exist until S1.5 runs; that is exactly why the guard refuses instead of estimating. MACHINE NOW DECAFFEINATED:
-      '2 of 15 models were resident (gpt-oss-20b from the R5 gate + Qwen3-4B, 14.02 GB) and would have hit
-      'idle_timeout_seconds 3600 ONE HOUR INTO a six-hour run -> unload -> shared scheduler shutdown -> aborted
-      'request (BUG-1181). Both unloaded and verified: 0 of 15, 0.00 GB. bge-m3 deliberately left: different
-      'scheduler (Ollama) and it is the S1.5 embedder. RULE: decaffeinate BEFORE the lane, never during.status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
-      'lazyload unused llms, check all related bug/task/decision, stress test before we fully commit'): MACHINE OK -- omlx '
-      'healthy, 1 of 15 models loaded, 12.68 GB of a 56.19 GB ceiling, 64 GB RAM with ~33 GB reclaimable, 127 GB disk, DB '
-      '209 MB; the ONLY model resident in Ollama is bge-m3, which IS the S15 embedder (pipeline/ollama_embed), so NOTHING '
-      'should be unloaded -- decaffeination is already satisfied. PINS OK -- stage2.max_workers resolves to 1 (width 1, the '
-      'measured determinism pin), delta_max_skip_fraction 0.95, S2 supports --only-convergent and --delta-from, bge-m3 dim '
-      '512 is the declared MRL head (D2551), not a mismatch. TWO HARD BLOCKERS FOUND AND ONE FIXED: (a) BUG-1740 -- the '
-      'baseline corpus-pass-20261112 carries code fingerprint 93f19e294a0c9057 vs the tree's 633a15a6e7afe9f1, so the delta '
-      'would have skipped 3,773 records "already done" by a DIFFERENT extractor (guard + 6 controls landed; the run needs '
-      'either NO --delta-from or an explicit recorded waiver); (b) LANE_PAUSED is present on the baseline run (paused '
-      '2026-11-20T15:47Z by pid 341) and s2_lane_guard --dry-run verdicts PAUSED -- clearing it IS the GO act, so it must '
-      'not be cleared before (a) is decided and the C13 backup is taken.status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
+    status: >-
+      2026-11-26 CONVERGENT LEG COMPLETE: corpus-pass-20261124 -> 4,721 targets -> 3,757 FBs in 19 h (14.5 s/cluster,
+      one engine, width 1); 50 summary-gated, 179 evidence-held, 732 NULL (15.5%), 0 fb_id twins, 1/3,757 evidence rows
+      carrying conversion artefacts, 98.3% of sampled quotes verbatim at covers>=0.80. 3 clusters lost to BUG-1744 (route
+      gated as required though the driver defaults it). BUG-1745 CORRECTED 2026-11-26 by its own heartbeat ledger: there
+      was NO watchdog loop -- both exits in s2_supervisor.jsonl are rc=0 (07:49:34Z sweep, 08:26:37Z a NEW supervisor
+      re-resuming a FINISHED lane for 6.5 min to re-attempt exactly those 3 impossible clusters); the real defect is that
+      a completed lane has no terminal state on disk, so DEAD and FINISHED are indistinguishable to --resume.
+      STILL UNEXTRACTED BY DESIGN: 13,857 single-source clusters + 42,772 singletons (not in the --only-convergent frame).
+      SINGLETON LEG IS NOW UNBLOCKED AND THE GATE IS DISARMED (BUG-1747 FIXED): singleton_prefilter_enabled was true while
+      config/filtering.yaml carried the opposite ruling; re-measured 2026-11-26 on THIS corpus it SKIPs 35,995 of 42,772
+      (84.2%, vs the 84.0% measured 2026-11-14) and 64.6% of already-committed FBs cite a cluster it SKIPs -> a RECALL
+      cut, not a noise cut. Flag set to false (config-only: moves no stage2 fingerprint). A novelty gate was also refuted
+      by measurement (0 of 42,772 singletons reach cos>=0.80 against the 252,184 segments existing FBs cite; random-pair
+      null med 0.640 vs true med 0.710), so the singleton population is NOT redundant with what S2 already extracted.
+      A/B DECIDED 2026-11-25: ARM A (no --delta-from), on VALIDITY not price. The owner
+      asked for the test before the choice; the test was run against the CODE (git, offline, $0): since the baseline
+      commit 39c9d997 the six fingerprinted stage2 files moved stage2_prompts +20/-3 (FOUR new GROUNDING rules on
+      definition/causal-register/boundary/consequence), stage2_schema +19/-1 (the printed BODY SCHEMA text),
+      stage2_engine +23/-8, stage2_extract +16/-0. So B is not two code versions, it is two INSTRUCTION SETS writing
+      the same field names, and S5 would verify entailment against evidence selected under the older rule -- drift
+      that re-verification cannot repair, only avoidance. B s saving stays UNPRICED because the target set does not
+      exist until S1.5 runs; that is exactly why the guard refuses instead of estimating. MACHINE NOW DECAFFEINATED:
+      2 of 15 models were resident (gpt-oss-20b from the R5 gate + Qwen3-4B, 14.02 GB) and would have hit
+      idle_timeout_seconds 3600 ONE HOUR INTO a six-hour run -> unload -> shared scheduler shutdown -> aborted
+      request (BUG-1181). Both unloaded and verified: 0 of 15, 0.00 GB. bge-m3 deliberately left: different
+      scheduler (Ollama) and it is the S1.5 embedder. RULE: decaffeinate BEFORE the lane, never during.status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
+      lazyload unused llms, check all related bug/task/decision, stress test before we fully commit'): MACHINE OK -- omlx '
+      healthy, 1 of 15 models loaded, 12.68 GB of a 56.19 GB ceiling, 64 GB RAM with ~33 GB reclaimable, 127 GB disk, DB '
+      209 MB; the ONLY model resident in Ollama is bge-m3, which IS the S15 embedder (pipeline/ollama_embed), so NOTHING '
+      should be unloaded -- decaffeination is already satisfied. PINS OK -- stage2.max_workers resolves to 1 (width 1, the '
+      measured determinism pin), delta_max_skip_fraction 0.95, S2 supports --only-convergent and --delta-from, bge-m3 dim '
+      512 is the declared MRL head (D2551), not a mismatch. TWO HARD BLOCKERS FOUND AND ONE FIXED: (a) BUG-1740 -- the '
+      baseline corpus-pass-20261112 carries code fingerprint 93f19e294a0c9057 vs the tree's 633a15a6e7afe9f1, so the delta '
+      would have skipped 3,773 records "already done" by a DIFFERENT extractor (guard + 6 controls landed; the run needs '
+      either NO --delta-from or an explicit recorded waiver); (b) LANE_PAUSED is present on the baseline run (paused '
+      2026-11-20T15:47Z by pid 341) and s2_lane_guard --dry-run verdicts PAUSED -- clearing it IS the GO act, so it must '
+      not be cleared before (a) is decided and the C13 backup is taken.status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
     handoff: 'THE RETIREMENT CALL CONTRACT AT ORDER 9 (created by BUG-1735 item 3, deb9fcf5): retire_rows.retire() now REFUSES a superseded row that arrives without successor_sets + overlap + evidence_source, so the FT-1 retirement must be fed by pipeline/retire_successors.py, whose per-row {fb_id, superseded_by, successor_set, overlaps} is already the kwarg shape. Calling retire() directly from plan_merge output would be refused 226/226 (identity_key is not a row pointer, 5ffd6484) -- loud, not silent, which is the point.'
 
 deferred_not_on_ft1_path:
   - "check_bug_repro.py (assessment: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md, the one MUST from the spec-driven-debugging review): every FIXED/PROGRESS block must name a verifier that RESOLVES -- a pytest node id that collects, a check_*.py clause that fires under --selftest, or a rail_mutations id -- so D-3273 ('a done that names no verifier is not done') is mechanical instead of rhetorical. Cost measured from the neighbours: pure parsing + one pytest collection, 2-4 s, no engine, $0. NOT built yet; do not wire it to the door before its own --selftest control exists."
   - DOOR WIRING of the F2 audits (measured 2026-11-24, BUG-1736): the naive fix creates a cascading inconvenience -- check_config_defaults exits EXIT_OWED (2) the moment a module lands, so a full-run line in must_contain would block every module-adding commit. The right shape is a --staged mode judging ONLY staged files' keys (the RAIL 10 pattern); cost is now affordable at 5.2 s full / target <1 s staged after the 20x YAML speedup. audit_flag_consumers (1.3 s) cannot be wired at all until it has --selftest AND an entry in config/rail_mutations.yaml#coverage.boundary_join.
-  - T-383 RECALL SCORER (the instrument the answer key exists for; MEASURED gate 2026-11-25): scores the key's 31 FIRST_CLASS principles against the store's FBs by joining bundle cluster id -> fbs.source_clusters, reporting FIRST_CLASS as the bar and FIRST+SECOND (47) as a band. It CANNOT run today: 5 of 15 principle-bearing bundles have any store row, so it must be built to FAIL CLOSED on a thin join (<1 row) rather than print a 0% recall that is really a coverage hole. Complementary to scripts/check_extraction_recall.py (T-194/D-3129, the CONCEPT axis keyed on concept_key), not a replacement: this one measures the PRINCIPLE axis. Ordered AFTER FT-1 (order 9) produces rows.
+  - >-
+    T-383 RECALL SCORER (the instrument the answer key exists for; MEASURED gate 2026-11-25): scores the key's 31 FIRST_CLASS principles against the store's FBs by joining bundle cluster id -> fbs.source_clusters, reporting FIRST_CLASS as the bar and FIRST+SECOND (47) as a band. It CANNOT run today: 5 of 15 principle-bearing bundles have any store row, so it must be built to FAIL CLOSED on a thin join (<1 row) rather than print a 0% recall that is really a coverage hole. Complementary to scripts/check_extraction_recall.py (T-194/D-3129, the CONCEPT axis keyed on concept_key), not a replacement: this one measures the PRINCIPLE axis. Ordered AFTER FT-1 (order 9) produces rows.
   - BUG-1735 measurement (sizes the receipt, does not gate): the decisive-on-evidence vs genuinely-distributed count over the 226. Its inputs exist (/tmp/recluster_20261124.jsonl, 569 parts) but /tmp/evidence_part_join.json is {} -- the segment->part map was never joined.
   - BUG-1732's remaining limb: no stage module applies a plan (grep plan_merge pipeline/stage*.py = no call), so the S6 wiring is the declared T-392 act -- now SAFE (it must pass run_kind + the delta's target set) but not written.
   - governance/title_rename_candidates.json is stale (45 pairs from Sep 30; the detector now reproduces 80, and the 77 ratified pairs live in config/source_alias_map.yaml).

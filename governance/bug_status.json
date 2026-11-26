@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1584,
-  "open_n": 419,
-  "closed_n": 1163,
+  "total_ids": 1588,
+  "open_n": 422,
+  "closed_n": 1164,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 419,
+  "must_fix_n": 422,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 3,
+    "new_missing": 5,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4946,6 +4946,43 @@
         "config/task_register.yaml",
         "pipeline/stage1_3_prefilter.py"
       ]
+    },
+    {
+      "id": "BUG-1744",
+      "title": "OPEN (LOW) 2026-11-26 \u2014 `route` IS GATED AS A REQUIRED MODEL FIELD WHILE THE DRIVER ALREADY DEFAULTS IT, SO THREE COMPLETE PRINCIPLES WERE",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "corpus-pass-20261124/checkpoint.jsonl",
+        "pipeline/stage2_extract.py",
+        "pipeline/stage2_schema.py"
+      ]
+    },
+    {
+      "id": "BUG-1745",
+      "title": "OPEN (MED) 2026-11-26 \u2014 A STAGE THAT DECLARED CONDITIONAL_SUCCESS WAS READ AS A CRASH: THE WATCHDOG RESTARTED A FINISHED RUN AND",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "config/pipeline_config.yaml",
+        "corpus-pass-20261124/checkpoint.jsonl",
+        "lane_state.json",
+        "pipeline/s2_lane_guard.py",
+        "pipeline/stage2_extract.py",
+        "s2_supervisor.jsonl",
+        "scripts/s2_supervise.py"
+      ]
+    },
+    {
+      "id": "BUG-1746",
+      "title": "OPEN (MED) 2026-11-26 \u2014 THE ORDERING REGISTER CANNOT BE PARSED AND NOTHING READS IT, SO \"ORDER 1..9\" IS A HUMAN CONVENTION WEARING A DATA",
+      "events": 1,
+      "retake": true,
+      "artifacts": [
+        "governance/COMMITTED_PLAN.yaml",
+        "scripts/check_committed_plan.py",
+        "tmp/COMMITTED_PLAN.yaml"
+      ]
     }
   ],
   "closed": [
@@ -6111,7 +6148,8 @@
     "BUG-1737",
     "BUG-1738",
     "BUG-1739",
-    "BUG-1740"
+    "BUG-1740",
+    "BUG-1747"
   ],
   "held": [
     {

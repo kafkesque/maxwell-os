@@ -545,8 +545,8 @@ diagrams:
             note: "never deleted (R-D410). Two runs coexist deliberately; the pointer decides which is served."
           - id: a_visual
             kind: artifact
-            text: "governance/visual/\natlas.yaml → *.excalidraw (generated)"
-            note: "the ONLY place a diagram's content is edited. Re-render after an edit; --check proves it is not stale."
+            text: "governance/visual/\natlas.yaml → .excalidraw · .svg · .png"
+            note: "the ONLY place a diagram's content is edited. THREE renderers, one spec: excalidraw to edit, svg to look at, png to paste. --check proves none of them is stale."
       - label: "EVIDENCE + HISTORY (why we believe it)"
         nodes:
           - id: e_audit
@@ -562,7 +562,7 @@ diagrams:
             note: "a file that is only ever written forward has no way back; the guardian is the way back."
           - id: e_visual
             kind: stage
-            text: "governance/visual/ — BUILT 2026-11-26\natlas.yaml (content) + render_excalidraw.py (geometry)"
+            text: "governance/visual/ — BUILT 2026-11-26\natlas.yaml (content) + 3 renderers (geometry)"
             note: "the diagram's TEXT is the spec; the drawing is generated. Update = edit YAML, re-render, run --check. This is the file the owner asked for: 'no new illustration when something changes'."
           - id: e_planned
             kind: planned

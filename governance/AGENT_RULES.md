@@ -1768,3 +1768,28 @@ guarded as the one that is OFF.
 **Where it does not apply:** a rail whose subject is a human act (an owner gate). There is no door to knock on; the
 census is the question itself.
 
+
+---
+
+## CANDIDATE RULE (2026-11-26) — WHEN A READER MISREADS THE PICTURE, THE PICTURE IS WRONG
+
+**Claim.** If the owner reads a diagram and reports a fact that the diagram does not contain, the defect is in the
+diagram, not in the reader. A visual artefact that requires the author present to explain it has failed its only
+job, and patching the explanation (a caption, a footnote, "what I meant was…") is how a wrong drawing survives a
+correct complaint.
+
+**Why it is a rule and not taste.** This happened: the poster coloured ROLE (stage/gate/human/artifact/…), the owner
+reported "S1.3, S5 and S6 are yellow", and no such claim existed anywhere in the governance tree. The correct
+response was to delete the encoding, not to explain it — colour now states implementation STATE in *both*
+artefacts, role is a word on the node, and the palette is shared so learning it once reads both
+(`governance/DESIGN_PRINCIPLES.md` §3, commit 4c2b0120).
+
+**Three controls before defending a drawing:**
+1. **Name the channel.** For each attribute the drawing encodes, write down which visual channel carries it
+   (colour / position / size / stroke / text). Two attributes on one channel is the defect that produces the
+   misreading — check that first.
+2. **Cover the channel and re-read.** Hide the colour (greyscale print). If the picture then asserts something
+   different, the colour was carrying a claim it should not have carried alone.
+3. **Re-derive, never re-explain.** The fix is a change to the GENERATOR and its spec (so `--check` fails until the
+   drawing matches), not to the sentence that accompanies it. An explanation shipped instead of a fix is a debt
+   with interest: the next reader pays it.

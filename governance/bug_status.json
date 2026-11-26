@@ -5030,6 +5030,7 @@
       "retake": false,
       "artifacts": [
         "config/pipeline_config.yaml",
+        "governance/visual/atlas_v2.yaml",
         "pipeline/principle_index.py",
         "pipeline/stage4_merge.py"
       ]

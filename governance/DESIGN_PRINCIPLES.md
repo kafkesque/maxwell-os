@@ -1,8 +1,10 @@
 # DESIGN PRINCIPLES — the standing brief for every visual artefact in this repository
 
 **Status:** binding for any diagram, atlas, sheet or UI produced for or by Maxwell OS.
-**Source:** the owner's brief, 2026-11-26 (Jack Butcher · Matt D. Smith · Rasmus Andersson, applied to Anytype
-objects). **Doctrine file, not a decision** — it mints no D-number and overrides no rail; it binds HOW a claim is
+**Source:** the owner's brief, 2026-11-26 (Jack Butcher · Matt D. Smith · Rasmus Andersson) — design rules only.
+**Scope exclusion, owner word 2026-11-26:** the object-model rules that came in the same message are NOT part of this
+brief. This file governs how a claim is DRAWN; it says nothing about how an object is modelled.
+**Doctrine file, not a decision** — it mints no D-number and overrides no rail; it binds HOW a claim is
 shown, never WHICH claim is true.
 
 ## 1. The rules, as given
@@ -25,22 +27,18 @@ shown, never WHICH claim is true.
 - Every interactive element must have resting, hover, and active states — all three, always.
 - Density is a feature — information-rich interfaces respect the user's time.
 
-**Applied to Anytype objects**
-- Foundation Blocks are the product; everything else is infrastructure.
-- An FB without a definition should not exist at any state above Draft.
-- The state badge answers "do I need to act?" before you read the content.
+**The two rules from the same brief that survive as design rules** (restated without the object model):
+- The state badge answers "do I need to act?" before the reader reads the content.
 - The system is honest about its own state — no aspirational badges.
-- One principle = one FB.
-- Single-domain content = Domain object, not FB: an FB must apply across multiple contexts.
 
 ## 2. How each rule binds THIS repo (the part that makes it enforceable)
 
 | rule | what it forbids here | where it is checked |
 |---|---|---|
 | **One decision per element** | colour encoding TWO things at once. The first poster encoded ROLE in colour, so S1.3/S5/S6 read as "yellow stages". Colour now states implementation state ONLY; role is a text badge; size orders the card, not its importance. | `render_atlas_html.py` (`STATE` is the single palette; `role` is text) |
-| **States visible at rest** | a state only on hover, or a filter that silently hides everything | every card carries its badge permanently; the filter paints an explicit **empty state** |
-| **Typography does 80%** | icons, shadows, gradients, hero images, emoji as structure | no icon set, no shadows; one type scale, tabular numbers |
-| **4px grid** | 10px/13px/15px spacing, optical fudges | spacing and paddings are multiples of 4 only |
+| **States visible at rest** | a state only on hover, or a filter that silently hides everything | control *state is visible without hovering* (badge in the markup, no `hover` inside a card); the filter paints an explicit **empty state** |
+| **Typography does 80%** | icons, shadows, gradients, hero images, emoji as structure | control *no icons or emoji*; one type scale, tabular numbers |
+| **4px grid** | 10px/13px/15px spacing, optical fudges | `--selftest` control *spacing is on the 4px grid*: every `padding`/`margin`/`gap` value must be `% 4 == 0` |
 | **Remove until it hurts** | a legend that repeats the badge, a colour that repeats the label | the legend is generated FROM `STATE`, so it cannot drift |
 | **Empty states first** | "no results" rendered as a blank page | `<p id="empty">` is in the DOM at rest and is shown only when nothing matches |
 | **No aspirational badges** | STAGING a thing as wired because it is planned | the six states are derived from `atlas_v2.yaml#state`; `unwired` and `planned` are visually distinct from `built` |

@@ -143,6 +143,15 @@ Measured deterministically this sitting against the declared gates, no model:
   singletons (12.4% overall); *within* its viable subset that is ~79%, but that subset was prefilter-selected, so
   applying 79% to the whole population is the selection-effect error `config/filtering.yaml` warns about. The band is
   therefore stated wide on purpose.
+- **CORRECTION 2026-11-26 09:24 — the band above was too narrow, and the same sitting's data says so.** The
+  single-source leg is yielding **121 FBs from 153 clusters = 0.79 FB/cluster**, live. If the singleton tier yielded
+  0.79 per *viable* unit, the tail would be **~27,800 FBs**, not 4–8k. It almost certainly will not: a single-source
+  cluster offers 2–6 passages to converge across, while a singleton offers **one**, and the S2 prompt explicitly
+  forbids "a summary of any single passage" and "a vague generalization" — so the per-unit yield must be *lower* than
+  the cluster legs', by an amount nothing on record measures. The honest band is therefore **4,000–27,000, unmeasured**,
+  and the first act of that leg must be a declared `--limit` probe that prices the yield AND the throughput, not a
+  commitment on the strength of either anchor. A number this wide is not a plan; it is a reason to take the
+  measurement.
 - **Context for "is that even the right shape?"**: the committed store already holds **11,050 FBs of which 7,331
   (66%) are non-convergent**. A tail of ~4–8k further single-book principles is *consistent with existing practice*,
   not a new kind of object.

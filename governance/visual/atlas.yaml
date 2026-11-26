@@ -1,0 +1,578 @@
+# governance/visual/atlas.yaml — THE CONTENT of every diagram. The renderer owns geometry only.
+#
+# HOW TO UPDATE A DIAGRAM (the owner's requirement: no re-drawing, ever):
+#   1. edit the text / lane / node / edge below (this is the ONLY file a human edits);
+#   2. run:  python3 governance/visual/render_excalidraw.py
+#   3. run:  python3 governance/visual/render_excalidraw.py --check   (a rail-friendly staleness test)
+#
+# CONVENTIONS (so a reader learns the language once):
+#   lanes      = columns, left -> right, in the order work flows
+#   kind       = the COLOUR: stage (blue) · gate (amber = refuses something) · state (green = durable
+#                record) · human (red = needs the owner's word) · decision (violet = a branch) ·
+#                artifact (grey = a file on disk) · danger (pink = a known silent loss) ·
+#                missing (grey dash = declared but NOT built)
+#   note       = the rule, the measurement, or the reason — rendered under the node in small type
+#   edges      = id -> [ids]; omit for a node with no successor
+#
+# A CLAIM IS STILL A CLAIM. Every sentence here is asserted somewhere in governance/ or config/; when
+# one moves, edit it HERE and re-render. The renderer never reads the pipeline, deliberately.
+
+schema_version: "1.0"
+updated: "2026-11-26"
+
+diagrams:
+
+  # ══════════════════════════════════════════════════════════════════════════════════════════════
+  - id: pipeline
+    title: "MAXWELL OS — THE KNOWLEDGE PIPELINE, S0 → S6 → SERVING"
+    subtitle: >-
+      Read left to right. Blue = a stage that does work · amber = a gate that can REFUSE · green = a
+      durable record on disk · pink = a place evidence is lost TODAY · grey = declared but not built.
+      The three KINDS OF STATE (bottom row) are the key to every cost and every guarantee.
+    style: {node_w: 320, node_h: 92}
+    lanes:
+      - label: "0. SOURCES (immutable)"
+        nodes:
+          - id: s0
+            kind: stage
+            text: "S0 · CONVERT\nEPUB / PDF → .md (Pandoc, Docling)"
+            note: "budget computed FROM the work, never a magic number (D-3076). 1,096 works in the library; ~45 genuinely textless (D-3447)."
+          - id: s0b
+            kind: stage
+            text: "S0.5 · METADATA\nauthor · title → canonical work id"
+            note: "A WORK is author|title (D2176/D2376). Corroboration is counted in WORKS, never rows — this is what stops one book reading as two witnesses."
+          - id: s1
+            kind: stage
+            text: "S1 · CHUNK\n.md → segments (+ SHA-256 exact dedup)"
+            note: "452,410 segments for corpus-pass-20261124. 19 of 20 works in the last full audit."
+          - id: s13
+            kind: gate
+            text: "S1.3 · PREFILTER (--in-place)\nEXTRACT only if imperatives≥1 AND procedural≥1"
+            note: "declared in config/filtering.yaml. Measured 2026-11-14 and again 2026-11-26: it would SKIP 84% of singletons and 64.6% of committed FBs cite a cluster it SKIPs → a RECALL cut, so the ruling is KEEP IT UNFED (BUG-1747)."
+          - id: s15
+            kind: stage
+            text: "S1.5 · EMBED + CLUSTER\nbge-m3 (dim 512) → reciprocal R-NN → Louvain"
+            note: "threshold 0.75, neighbour_k 50, min_cluster 2, max 500, min work diversity 2. Cheap + FULLY REBUILT every batch (~9 min): nothing here can be lost."
+          - id: art15
+            kind: artifact
+            text: "ON DISK: clusters.jsonl · singletons.jsonl\n+ coverage proof: every segment exactly ONCE"
+            note: "A singleton is NOT a cluster: it is its own record (is_singleton true, size 1) so the coverage check can prove nothing was dropped. It is a LOCATOR (D-3473) and it is re-cut next batch."
+      - label: "1. EXTRACTION (expensive, immutable)"
+        nodes:
+          - id: s2
+            kind: stage
+            text: "S2 · EXTRACT — THREE LEGS, not one stage\n--only-convergent · --only-single-source · --only-singletons"
+            note: "the leg decides the PROMPT and therefore the CONTENT TYPES (see atlas:evolution). ~10 s/unit, one engine, width 1 — a declared ruling (D-3458/D-3459), not an accident."
+          - id: s2conv
+            kind: decision
+            text: "CONVERGENT leg → principle ONLY\nFoundation Block (BUG-231, by design)"
+            note: "3,757 rows in 19 h. This is the only leg that may mint a Foundation Block, because only it has 2+ works to synthesize."
+          - id: s2ss
+            kind: decision
+            text: "SINGLE-SOURCE leg → all FIVE types\nprinciple · process_template · process_instance · tool_instruction · growth_edge"
+            note: "live 2026-11-26: 455 principle, 54 process_template, 12 tool_instruction, 9 process_instance, 1 growth_edge. 84 of 531 rows are non-principle."
+          - id: s2sing
+            kind: decision
+            text: "SINGLETON leg → all five types, one segment each\nbatch of 4, up to 2,000 chars of passage"
+            note: "42,772 records; 35,172 eligible (82.2%). ESTIMATE 60-90 h, yield 4,000-27,000 UNMEASURED → the human gate."
+          - id: s2gates
+            kind: gate
+            text: "S2's ANTI-SLOP LAYERS\nprompt GROUNDING rules · is_summary gate · passage gate"
+            note: "passage gate: ≥2 admissible passages, ≥2 sentences, ≤3 leading enumerators, residue patterns (BUG-1471/D-3508). HONEST GAP: no dedicated 'generic description' classifier."
+          - id: s2resume
+            kind: gate
+            text: "RESUME CONTRACT + CODE FINGERPRINT\nTHE FBs ARE THE RECORD; the sidecars are an optimisation"
+            note: "six fingerprinted files (stage2_extract/engine/prompts/resume/schema/io_guard). Editing ANY moves the fingerprint and REFUSES resume of the run (BUG-614). lane/supervisor scripts are OUTSIDE the set on purpose (BUG-1745)."
+          - id: art2
+            kind: artifact
+            text: "ON DISK: checkpoint.jsonl (one row per FB)\nsegids · gated_ids · null_rows · supervisor ledger"
+            note: "immutable once written. Resume skips three terminal states: extracted / summary-gated / null. A batch NEVER re-extracts an unchanged input (--delta-from keys on the cluster's member list IN ORDER)."
+      - label: "2. ASSEMBLY + VERIFICATION"
+        nodes:
+          - id: s4
+            kind: stage
+            text: "S4 · MERGE + CLASSIFY\none FB per cluster → discipline / domains / labels"
+            note: "MinHash/cosine dedup 0.92 — it KEEPS the richer-sourced row and DROPS the other. BUG-1752: the loser's WITNESSES go with it."
+          - id: s4danger
+            kind: danger
+            text: "S4 TODAY: evidence deleted inside the batch\n(no union of source_ids on a merge)"
+            note: "the same defect class as the commit gate's non-writes: a silent loss that leaves only a printed count."
+          - id: s5
+            kind: stage
+            text: "S5 · VERIFY — DeBERTa-v3-large NLI, fail-closed\n'does THIS row follow from THIS row's evidence?'"
+            note: "a WITHIN-ROW question. A contradiction is a BETWEEN-ROW relation, so S5 can never see one — that is its scope, not its defect."
+          - id: s5row
+            kind: decision
+            text: "per row: PASS / QUARANTINE\nepistemic_status · isor · verification_results"
+            note: "fail-closed: an absent/uncertain verdict is not a pass (D2298). 6,729 PASS / 4,321 QUARANTINE in the store today."
+      - label: "3. COMMIT (the identity boundary)"
+        nodes:
+          - id: s6
+            kind: stage
+            text: "S6 · COMMIT\nconcept gate → dedup gate → merge gate → write"
+            note: "commit_scope: verification_scoped — S6 writes only the S5-owned columns of an existing row, so a stale checkpoint can never rewrite ratified ontology (D-2933 rule V)."
+          - id: ck
+            kind: gate
+            text: "CONCEPT GATE (D-3118)\nconcept_key = sha256(sorted name tokens)"
+            note: "name survival 72%, body survival 0% → the key must be the NAME, not the body. Three dispositions, ALL non-writes: skip / hold / supersede_review."
+          - id: ckbug
+            kind: danger
+            text: "BUG-1750 TODAY: the incumbent is looked up across the WHOLE table\n(any run, any status, tombstone included)"
+            note: "MEASURED: 1,243 of 4,251 rows (29.2%) would be refused; 406 (9.6%) by a QUARANTINED row. The OFF tier beside it filters canonical+PASS+not-a-duplicate. Fix: order 10, a PRE-S6 blocker."
+          - id: ckdoor
+            kind: missing
+            text: "SUPERSEDE REVIEW has NO DOOR (BUG-1751)\nreceipt written, read by no module"
+            note: "'the rerun knows MORE' is classified correctly, then filed in a JSON nobody opens. An owner call that cannot be made is not a decision."
+          - id: dg
+            kind: gate
+            text: "DEDUP GATE (D-2951)\nsame name + same work + convergent body = duplicate"
+            note: "the duplicate is LINKED (duplicate_of) and QUARANTINED, never deleted — so the pair the rail re-derives is the pair written."
+          - id: mg
+            kind: gate
+            text: "MERGE GATE / edition_merge — 5 classes\nnew · unchanged · strengthened · weakened · prov.changed"
+            note: "weakened → HOLD (owner word 2026-11-19). Strength = (label, rating, factual pass) + provenance SET. BODY TEXT IS NOT AN AXIS."
+          - id: store
+            kind: state
+            text: "STORE: fbs + vec_fbs (sqlite-vec)\n11,050 rows · 2 runs · PASS / QUARANTINE"
+            note: "fb_id = sha256(name|definition) is the STORAGE key (generation-sensitive); concept_key is the MATCH key (generation-invariant). Pipeline output is never deleted (R-D410)."
+      - label: "4. SERVING + GOVERNANCE"
+        nodes:
+          - id: ptr
+            kind: state
+            text: "canonical_run POINTER\nwhich run is served (deliberately still rechunk-v4)"
+            note: "the flip is ONE act with superseded_runs: a pointer that moves without retiring its predecessor silently serves two truths."
+          - id: sg
+            kind: gate
+            text: "SERVING GATE\nisor ladder · confidence · human-review flag"
+            note: "the strength ladder is a FUNCTION over config vocabulary (D-3604); an undeclared rating ranks LAST (fail-closed)."
+          - id: out
+            kind: artifact
+            text: "EXPORTS\nAnytype · Obsidian · OKF · RAG retrieval"
+            note: "the only surface a human or an agent reads. Everything above is invisible here unless it survived S6."
+          - id: acc
+            kind: missing
+            text: "ACCUMULATION PASS — BUILT, NEVER CALLED\npipeline/evidence_accumulator.py (D-3117)"
+            note: "unions source_ids, re-derives source_diversity + is_convergent, field-wise richer merge, idempotent + monotonic. Called by NO stage. This is the missing writer that makes 'append' real."
+          - id: tier
+            kind: planned
+            text: "evidence_tier — PROPOSED, NO CODE\nconvergent · single-source · singleton, re-derived"
+            note: "the 'HOLD AT SERVING, not at extraction' mechanism: serve the tail honestly labelled instead of not at all."
+      - label: "5. PLANNED — nothing in this column is wired (yet)"
+        nodes:
+          - id: door
+            kind: planned
+            text: "A DOOR FOR SUPERSEDE REVIEW (BUG-1751)\nlist · diff · --apply as a NEW version"
+            note: "the strongest disposition the gate can emit has no consumer: today it is a count in a JSON file. Fix = a resolver plus a rail that refuses a run whose receipt is non-empty and unaddressed."
+          - id: contrabody
+            kind: planned
+            text: "A DISAGREEMENT RECORD (no home today)\ntwo PASS rows, one concept_key, divergent bodies"
+            note: "pure Python, no model, no re-extraction. S5 cannot be asked to find it: entailment is a WITHIN-ROW question, a contradiction is a BETWEEN-ROW relation."
+          - id: s4union
+            kind: planned
+            text: "UNION ON MERGE, NOT DROP (BUG-1752)\nkeep the richer body, union the witnesses"
+            note: "S4 keeps the FB with more source_books and DELETES the other, so a book can vanish inside the batch before the gate is ever asked."
+          - id: xref
+            kind: planned
+            text: "CROSS-REFERENCE DETECTOR\nclaim asserts a figure, evidence holds only a pointer"
+            note: "~50 lines, no model. Measured: 185 rows (4.9%) carry a figure word in evidence, 83 (2.2%) in the claim."
+          - id: figs
+            kind: planned
+            text: "FIGURES AS SEGMENT METADATA (T-401/T-403)\nfrom the .md artefact, keyed by segment_id"
+            note: "never from the S1 checkpoint: its caption prefilter removed them (BUG-1743). OCR is the only admissible way an IMAGE becomes corpus text — ~45 textless works."
+          - id: recallcount
+            kind: planned
+            text: "THE PARAPHRASE TIER AS A COUNTER\nhow many rows WOULD have been recalled"
+            note: "the tier is ON and review-only (FNR 10.42%); a counted hole is a measured defect, an uncounted one is drift."
+          - id: srcrel
+            kind: planned
+            text: "SOURCE RELIABILITY (truth discovery)\ntwo books currently weigh exactly the same"
+            note: "1902.03889: confidence is a function of WHICH sources assert a claim and HOW reliable they are. We have the bipartite graph and no reliability term."
+          - id: temporal
+            kind: planned
+            text: "A TEMPORAL / VERSIONED EDGE\n'when did we come to believe this?'"
+            note: "BUG-773's append-only revision trail is the prerequisite: a body may only be replaced without being destroyed once versions exist."
+    edges:
+      s0: [s0b]
+      s0b: [s1]
+      s1: [s13]
+      s13: [s15]
+      s15: [art15]
+      art15: [s2]
+      s2: [s2conv, s2ss, s2sing]
+      s2conv: [s2gates]
+      s2ss: [s2gates]
+      s2sing: [s2gates]
+      s2gates: [s2resume]
+      s2resume: [art2]
+      art2: [s4]
+      s4: [s4danger]
+      s4danger: [s5]
+      s5: [s5row]
+      s5row: [s6]
+      s6: [ck]
+      ck: [ckbug]
+      ckbug: [ckdoor]
+      ckdoor: [dg]
+      dg: [mg]
+      mg: [store]
+      store: [ptr]
+      ptr: [sg]
+      sg: [out]
+      acc: [store]
+      tier: [sg]
+      door: [ckdoor]
+      contrabody: [store]
+      s4union: [s4]
+      xref: [s5]
+      figs: [out]
+      recallcount: [ck]
+      srcrel: [store]
+      temporal: [store]
+    captions:
+      - "THREE KINDS OF STATE (this is why the answers to 'do we re-run?' differ): (1) IMMUTABLE SOURCES — .md + the store; (2) CHEAP DERIVED — S1/S1.3/S1.5, rebuilt whole every batch, ~9 min, loss impossible; (3) EXPENSIVE DERIVED — S2, accumulated and NEVER recomputed (a re-run reproduces 0% of bodies, D-3621)."
+      - "WHAT THAT MEANS FOR A NEW BATCH: S1/S1.3/S1.5 run again from scratch (cheap, safe); S2 runs ONLY on inputs whose member list changed (--delta-from); S4/S5/S6 run per row. Nothing is re-extracted 'because a batch arrived'."
+
+  # ══════════════════════════════════════════════════════════════════════════════════════════════
+  - id: evolution
+    title: "WHAT HAPPENS IN A NEW BATCH — CLUSTERS, CONTENT TYPES, AND THE FIVE SCENARIOS"
+    subtitle: >-
+      Two evolutions the owner asked about, drawn as lifecycles: a CLUSTER can change shape every
+      batch (that is cheap and automatic), and a CONTENT TYPE is minted by the leg that extracted it
+      and never re-mints itself. The gap between those two facts is where the current losses live.
+    style: {node_w: 330, node_h: 94}
+    lanes:
+      - label: "A. CLUSTER LIFECYCLE (rebuilt every batch)"
+        nodes:
+          - id: seg
+            kind: artifact
+            text: "SEGMENT\none chunk of one work"
+            note: "only the immutable side. Every batch re-cuts segments — and the SHA-256 dedup means a re-converted book cannot double its voice."
+          - id: single
+            kind: state
+            text: "SINGLETON (size 1)\nits own record, is_convergent false"
+            note: "84,000-ish of them here (42,772 at this run's cut). A locator, not a cluster: it is how the coverage check proves 'nothing dropped'."
+          - id: ss
+            kind: state
+            text: "SINGLE-SOURCE CLUSTER\n≥2 segments, ONE work"
+            note: "13,857 of them on this run. Convergent is FALSE: one book cannot corroborate itself, however many of its pages agree."
+          - id: conv
+            kind: state
+            text: "CONVERGENT CLUSTER\n≥2 DISTINCT works"
+            note: "the only shape the convergent leg will extract. Corroboration is counted in works (exact 7,640/7,640 rows, D-2993)."
+          - id: rules
+            kind: decision
+            text: "WHAT MOVES A CLUSTER\ncorpus growth · threshold change · max size 500 · re-cut"
+            note: "ALL of it is S1.5's business and it is FREE. A singleton becomes single-source when a second segment joins it; convergent when a SECOND WORK does — either from a new book, or from a metric change that merges two clusters."
+      - label: "B. CONTENT TYPE (minted once, by the leg)"
+        nodes:
+          - id: ct
+            kind: decision
+            text: "the LEG decides the TYPE\nconvergent → principle ONLY · other legs → all five"
+            note: "so 'convergent' is not a property any of the other four types can acquire: the leg that could mint it does not make them. A process_template is a single-source thing by construction."
+          - id: five
+            kind: state
+            text: "FIVE DECLARED TYPES\nprinciple (FB) · process_template · process_instance · tool_instruction · growth_edge"
+            note: "declared in config/content_types.yaml. All five are extracted NOW on the single-source leg — they are not 'later'."
+          - id: pro
+            kind: missing
+            text: "PROMOTION: growth_edge → FOUNDATION BLOCK\nneeds the same door BUG-1751 is missing"
+            note: "the mechanism is: the concept's cluster becomes convergent → the convergent leg would mint a principle → but the concept gate refuses the new row as a reword. So type promotion is BLOCKED by the same absent door, not by a second bug."
+          - id: demote
+            kind: danger
+            text: "NO DEMOTION PATH\nnothing lowers a row when its work is retired"
+            note: "a served principle whose only witness leaves the corpus keeps its label. is_convergent is written once by S1.5 from ONE run's segment set."
+      - label: "C. THE FIVE SCENARIOS (new book in hand)"
+        nodes:
+          - id: sc1
+            kind: decision
+            text: "① SECOND WITNESS to a stored claim\ncluster grows → re-extract whole → new fb_id"
+            note: "TODAY: gate refuses the new body; the incumbent keeps the OLD witnesses; nothing is appended. The witness is lost — and the loss is a COUNT, not an error."
+          - id: sc2
+            kind: state
+            text: "② NEW CONCEPT\nnew cluster → new row"
+            note: "appended correctly. This is the one scenario the system already does well."
+          - id: sc3
+            kind: danger
+            text: "③ NEW ASPECT\nname survives → lost as ① · name changes → sibling with NO parent link"
+            note: "either the aspect or the parentage. There is no aspect edge and no 'part of' relation between two rows of one concept."
+          - id: sc4
+            kind: danger
+            text: "④ CONTRADICTION\nsame name → refused as 'unchanged' · different name → two rows, both served"
+            note: "NO disagreement object exists anywhere. The 3 epistemic axes contain no body text, so a contradicting body with the same label is literally invisible to the classifier."
+          - id: sc5
+            kind: missing
+            text: "⑤ LATER CORROBORATION\nwhat SHOULD happen: union the witnesses, re-derive the tier"
+            note: "the accumulation pass (D-3117) does exactly this and is called by no stage. $0, deterministic, no re-extraction."
+      - label: "D. WHAT A BATCH COSTS (measured)"
+        nodes:
+          - id: cost0
+            kind: artifact
+            text: "S0-S1.5 — rebuild everything\n~9 min, deterministic, cannot lose anything"
+          - id: cost2
+            kind: artifact
+            text: "S2 — only CHANGED inputs\nunit of reuse = the cluster's member list IN ORDER (ordered_key)"
+            note: "one new member OR a reorder → a DIFFERENT key → that cluster is re-extracted WHOLE. Identical list → skipped. This is the honest meaning of 're-extracting the baseline': the INPUT is re-cut, the OUTPUT is not recomputed."
+          - id: cost4
+            kind: artifact
+            text: "S4-S6 — per row\ncheap; the only place a row can be REFUSED"
+            note: "and today the only place a row can be refused for a reason nobody reads (BUG-1750/1751)."
+      - label: "E. PLANNED — the missing lifecycle moves"
+        nodes:
+          - id: p_promote
+            kind: planned
+            text: "PROMOTE BY JOIN (T-120 / D-3117)\nsingle-source → convergent, $0, no re-extraction"
+            note: "at batch close: union source_ids, re-derive source_diversity + is_convergent. This is what makes 'wait for convergence' permanently unnecessary: the witness is added to the row that already exists."
+          - id: p_demote
+            kind: planned
+            text: "DEMOTE ON RETIREMENT\na work leaves the corpus → the tier follows"
+            note: "today is_convergent is written ONCE by S1.5 from one run's segment set, so a row keeps a label its witnesses no longer support."
+          - id: p_type
+            kind: planned
+            text: "TYPE PROMOTION growth_edge → FOUNDATION BLOCK\nsame door, not a second bug"
+            note: "the convergent leg mints only principles, and the concept gate refuses its row as a reword. Unblock the door (BUG-1751) and type promotion becomes possible; nothing else is needed."
+          - id: p_aspect
+            kind: planned
+            text: "AN ASPECT / PARENTAGE EDGE\n'part of' between two rows of one concept"
+            note: "the missing relation behind scenario ③: today a new aspect either vanishes or becomes an unlinked sibling."
+    edges:
+      seg: [single, ss, conv]
+      single: [rules]
+      ss: [rules]
+      conv: [rules]
+      rules: [conv, ss, single]
+      conv: [ct]
+      ct: [five]
+      five: [pro]
+      pro: [demote]
+      sc1: [sc2]
+      sc2: [sc3]
+      sc3: [sc4]
+      sc4: [sc5]
+      cost0: [cost2]
+      cost2: [cost4]
+      sc5: [p_promote]
+      p_promote: [p_demote]
+      p_demote: [p_type]
+      p_type: [p_aspect]
+    captions:
+      - "THE ONE SENTENCE THIS DIAGRAM EXISTS FOR: a CLUSTER can be promoted by the corpus for free, but a ROW cannot be promoted by anything — because the mechanism that would do it (accumulation) is written and unplugged, and the door that would let a stronger row in (supersede review) is written and unread."
+
+  # ══════════════════════════════════════════════════════════════════════════════════════════════
+  - id: governance
+    title: "THE SCAFFOLD — WHAT TRIGGERS WHAT, AND WHERE A DECISION CAN BE STOPPED"
+    subtitle: >-
+      The governance layer is not paperwork beside the pipeline; it is a set of TRIGGERS with
+      declared consequences. Read it as: an ACT happens → a RAIL fires → the rail either passes, or
+      names the exact remedy. Red boxes need the owner's word; nothing else does.
+    style: {node_w: 330, node_h: 94}
+    lanes:
+      - label: "1. THE ACT"
+        nodes:
+          - id: edit
+            kind: stage
+            text: "AN EDIT\nconfig / pipeline / governance"
+            note: "every value that CAN be configurable MUST be in config/*.yaml (C12c). A literal in code is a review finding, not a style choice."
+          - id: batch
+            kind: stage
+            text: "A BATCH\nS0 → S2 → S4 → S5 → S6"
+            note: "each stage writes an atomic checkpoint; a crash costs at most one unit (C6: tempfile → fsync → os.replace)."
+          - id: engine
+            kind: stage
+            text: "A MODEL CALL\none engine, a SHARED scheduler"
+            note: "BUG-1181: unloading ANY resident model stops the scheduler and aborts every in-flight request. So: decaffeinate BEFORE the lane, never during. One lane = no local R5 draws and no delegation."
+      - label: "2. THE RAILS THAT FIRE"
+        nodes:
+          - id: preflight
+            kind: gate
+            text: "PREFLIGHT — 12 commit-boundary rails\nrepo integrity · pins · consumers · R5 · session plan …"
+            note: "the same 12 are re-run as the git pre-commit hook, so a rail cannot be skipped by committing from a different shell."
+          - id: fp
+            kind: gate
+            text: "CODE FINGERPRINT (BUG-614)\nS2's six files + S6's six files"
+            note: "editing a fingerprinted file moves the fingerprint and REFUSES resume of a run built under the old one — the rail that makes 'the checkpoint is the record' true."
+          - id: r5
+            kind: gate
+            text: "R5 — generator ≠ verifier\ndeep tier: scripts/*, pipeline/*, tools/*"
+            note: "a whole-file APPROVE from a DIFFERENT model family. Fast tier (governance/, tests/) is not gated by the rail. A diff-scoped draw that is too small is refused as unusable (BUG-1573)."
+          - id: govsync
+            kind: gate
+            text: "GOV-SYNC — 4 derived faces must EQUAL their re-derivation"
+            note: "census counts in MASTER-TASK-REGISTER, DECISION-LOG, buglog index, session_seed. It refuses on any join fault (D-2981) — and it caught two severity tokens spelled MEDIUM this session."
+          - id: sev
+            kind: gate
+            text: "SEVERITY TOKENS\nCRITICAL | HIGH | MED | LOW — nothing else"
+            note: "gov_sync counts open bugs by severity with a regex; 'MEDIUM' silently reads as UNLABELLED and the sync refuses. Two bugs were filed that way this session."
+      - label: "3. WHERE THE OWNER'S WORD IS REQUIRED"
+        nodes:
+          - id: dnum
+            kind: human
+            text: "MINT A D-NUMBER\n(DECISION-LOG + config/decisions.yaml)"
+            note: "an agent may DRAFT; only the owner mints. Two drafts are currently waiting (three-tiers, new-evidence) plus two candidate rules."
+          - id: gate1750
+            kind: human
+            text: "CONFIRM THE FIX DIRECTION (BUG-1750)\nserved + same-run incumbent; cross-run → accumulation"
+            note: "this changes what a corpus pass MEANS. It must be decided before S6 runs on corpus-pass-20261124."
+          - id: gate_sing
+            kind: human
+            text: "SINGLETON SCOPE\n(a) all 35,172 · (b) declared slice · (c) defer"
+            note: "recommendation: (b). It buys a measured yield, a measured throughput, and a labelled tail on which promotion can be proved — before paying 90 h for the population that depends on it."
+          - id: protected
+            kind: human
+            text: "PROTECTED FILES (D824)\nCONSTITUTION · DECISION-LOG · AGENTS · registers"
+            note: "append-only or never-overwrite. An agent edits them only through their declared door, and the shrink of AGENTS.md was an owner word, not drift."
+      - label: "4. WHAT THE REGISTERS HOLD"
+        nodes:
+          - id: regs
+            kind: state
+            text: "REGISTERS\n1,736 decisions · 1,593 bugs · 119 open tasks"
+            note: "each has ONE home. A count restated in prose is a second home and is what gov_sync refuses."
+          - id: buglog
+            kind: state
+            text: "BUGLOG — OPEN at the top\nMUST→SHOULD→WORTH, severity in the heading"
+            note: "426 open. A fix without a control that fails without it is not a fix (D-3273) — and a 'done' naming no verifier is refused at preflight."
+          - id: plan
+            kind: state
+            text: "COMMITTED_PLAN — what is NEXT, in order\norders 1..10, each with a verifier"
+            note: "the register owns WHAT/WHY; the plan owns ORDER. Order 10 is the PRE-S6 blocker added today."
+          - id: sessionplan
+            kind: gate
+            text: "SESSION PLAN — may_touch\nany staged path outside it is REFUSED"
+            note: "the rail's own remedy is quoted back to you ('widen may_touch … or revert the file'), so a widening is an act with a receipt, not an accident."
+      - label: "5. THE LOOP"
+        nodes:
+          - id: loop
+            kind: decision
+            text: "MEASURE → FILE → FIX → PROVE → SYNC\n(the only loop that is allowed to change a claim)"
+            note: "a claim without a measurement is a preference. This session's four findings were all found by reading code against live artefacts, and all four were SILENT failures in rails believed to be working."
+      - label: "6. RAILS THAT DO NOT EXIST YET"
+        nodes:
+          - id: r_plan
+            kind: planned
+            text: "check_committed_plan.py (BUG-1746 parts 2-3)\nevery order has ref/action/verifier/status, 1..N unique"
+            note: "ORDER is parseable today and UNENFORCED: nothing reads it. A register that only a human reads is a document, not a rail."
+          - id: r_repro
+            kind: planned
+            text: "check_bug_repro.py (the one MUST from the debugging assessment)\na FIXED block must name a verifier that RESOLVES"
+            note: "D-3273 in mechanical form: a 'done' that names no verifier is not done. Pure parsing + one pytest collection, 2-4 s, no engine."
+          - id: r_reviews
+            kind: planned
+            text: "the supersede-review rail (BUG-1751)\nrefuse to close a run whose receipt is non-empty and unaddressed"
+            note: "turns 'we refuse' into 'we decided'. Without it the gate's strongest verdict has no consequence."
+          - id: r_visual
+            kind: stage
+            text: "render_excalidraw.py --check (BUILT)\nproves a diagram is not stale against its spec"
+            note: "the diagrams are generated from governance/visual/atlas.yaml, so 'the drawing is out of date' becomes a check with an exit code instead of a reader's doubt."
+    edges:
+      edit: [preflight]
+      batch: [fp]
+      engine: [fp]
+      preflight: [fp]
+      fp: [r5]
+      r5: [govsync]
+      govsync: [sev]
+      sev: [regs]
+      regs: [buglog]
+      buglog: [plan]
+      plan: [sessionplan]
+      sessionplan: [dnum]
+      dnum: [gate1750]
+      gate1750: [gate_sing]
+      gate_sing: [protected]
+      protected: [loop]
+      loop: [r_plan]
+      r_plan: [r_repro]
+      r_repro: [r_reviews]
+      r_reviews: [r_visual]
+    captions:
+      - "WHY THIS IS NOT OVERHEAD: this week the rails refused four corpus-destroying acts — a TTL unload scheduled INSIDE a 6-hour run, a diff-scoped R5 draw that could never certify, a commit touching a file outside the plan, and a stage2 edit that would have orphaned a 19-hour checkpoint. Each refusal was correct, and each cost one round trip."
+
+  # ══════════════════════════════════════════════════════════════════════════════════════════════
+  - id: map
+    title: "MAXWELL OS — WHERE EVERYTHING LIVES (and which file is the truth for what)"
+    subtitle: >-
+      One home per fact. If two files answer the same question, one of them is a second truth and
+      will eventually disagree — that is the defect class this map exists to prevent.
+    style: {node_w: 340, node_h: 92}
+    lanes:
+      - label: "CODE (what runs)"
+        nodes:
+          - id: p_stages
+            kind: stage
+            text: "pipeline/stage*_*.py\nS0 · S0.5 · S1 · S1.3 · S1.5 · S2 · S4 · S5 · S6"
+            note: "one stage, one file (plus its engine/prompts/schema/resume siblings for S2)."
+          - id: p_modules
+            kind: stage
+            text: "pipeline/*.py — the shared organs\nidentity · serving gate · edition merge · accumulator"
+            note: "dedup_identity (keys), serving_gate (ladders), edition_merge (5 classes), stage6_concept_gate (the reader), evidence_accumulator (the writer nobody calls)."
+          - id: p_scripts
+            kind: stage
+            text: "scripts/ — rails and instruments\ncheck_*.py · bug_status · gov_sync · preflight"
+            note: "an instrument with no exit code is not an instrument (D-3411 §2)."
+      - label: "DECLARED (what is true)"
+        nodes:
+          - id: d_config
+            kind: gate
+            text: "config/*.yaml — every number\npipeline_config · filtering · content_types · serving_gate"
+            note: "C12: if a value CAN be configurable it MUST be here. The config audit refuses hardcoded values in pipeline modules."
+          - id: d_decisions
+            kind: state
+            text: "DECISION-LOG.md + config/decisions.yaml\n1,736 decisions, ONE home each"
+            note: "a superseded decision is marked, never deleted — an amendment is an append (D824)."
+          - id: d_rules
+            kind: state
+            text: "governance/AGENT_RULES.md\nworking rules · harness facts · candidate rules"
+            note: "the loader points here so AGENTS.md can stay small without losing a binding rule."
+          - id: d_tasks
+            kind: state
+            text: "config/task_register.yaml + COMMITTED_PLAN.yaml\nWHAT/WHY vs WHAT-NEXT/ORDER"
+            note: "deliberately two files: a register ordered by priority and a plan ordered by consequence are different questions."
+      - label: "ARTEFACTS (what happened)"
+        nodes:
+          - id: a_runs
+            kind: artifact
+            text: "knowledge pipeline/stage*/<run-id>/\ncheckpoints · receipts · ledgers"
+            note: "the run id is the unit. lane_state.json (new) is the terminal receipt: COMPLETE vs STOPPED, per LEG."
+          - id: a_db
+            kind: artifact
+            text: "knowledge pipeline/maxwell.db\nfbs · vec_fbs · 11,050 rows"
+            note: "never deleted (R-D410). Two runs coexist deliberately; the pointer decides which is served."
+          - id: a_visual
+            kind: artifact
+            text: "governance/visual/\natlas.yaml → *.excalidraw (generated)"
+            note: "the ONLY place a diagram's content is edited. Re-render after an edit; --check proves it is not stale."
+      - label: "EVIDENCE + HISTORY (why we believe it)"
+        nodes:
+          - id: e_audit
+            kind: state
+            text: "governance/evidence/ · audits · answer keys\nMEASURED claims live here, with their dates"
+            note: "ANSWER_KEY_20261124 (89 rows) records that the gold sampling frame is NOT the extraction frame: ceiling 11/32, band 22/50."
+          - id: e_bugs
+            kind: state
+            text: "governance/buglog.md\n426 open · each with a named verifier"
+          - id: e_backups
+            kind: artifact
+            text: "backups/ + archive/\nC13 backups after batch writes"
+            note: "a file that is only ever written forward has no way back; the guardian is the way back."
+          - id: e_visual
+            kind: stage
+            text: "governance/visual/ — BUILT 2026-11-26\natlas.yaml (content) + render_excalidraw.py (geometry)"
+            note: "the diagram's TEXT is the spec; the drawing is generated. Update = edit YAML, re-render, run --check. This is the file the owner asked for: 'no new illustration when something changes'."
+          - id: e_planned
+            kind: planned
+            text: "PLANNED HOMES\nscripts/resolve_concept_reviews.py · check_committed_plan.py · check_bug_repro.py"
+            note: "three rails named by open bugs, none built. Each is pure Python, $0, and each closes a 'verdict with no door'."
+    edges:
+      p_stages: [p_modules]
+      p_modules: [p_scripts]
+      d_config: [p_stages]
+      d_decisions: [d_config]
+      d_rules: [d_decisions]
+      d_tasks: [d_decisions]
+      a_runs: [a_db]
+      a_db: [a_visual]
+      e_audit: [e_bugs]
+      e_bugs: [e_backups]
+      a_visual: [e_visual]
+      e_visual: [e_planned]
+    captions:
+      - "THE RULE THIS MAP ENCODES: when two files could answer one question, the fix is to delete one of them — not to keep them in sync. Every 'second home' found this session (principle_index.py's unused dedup, config declaring max_workers 3 while the code declares 1) was a disagreement waiting to happen."

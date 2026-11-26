@@ -491,3 +491,107 @@ end before paying for the population that will use it most.**
 after the lane frees the engine**, and a **PRE-S6 BLOCKER** in `governance/COMMITTED_PLAN.yaml`.
 `BUG-1751` (MED) — the supersede-review door. `BUG-1752` (MED) — S4's dedup must union, not drop.
 None of the three touches `stage2.fingerprint_files`; none needs a re-extraction; none needs a re-run.
+
+---
+
+## 17. "SHOULDN'T THE FOUR MECHANISMS HAVE BEEN DONE BEFORE S0-S2?" — THE HONEST ORDERING ANSWER
+
+**Yes for two of them, no for two — and the distinction is not a defence, it is a design rule.**
+
+The test is not "is it important?" (all four are). The test is: **does the mechanism change what S2
+WRITES, or only what the store DOES with what S2 wrote?**
+
+- **It changes what S2 writes → it IS a prerequisite.** Nothing here changes a body, a prompt, a
+  schema, a resume ledger or an evidence gate — and that is exactly why the 19-hour checkpoint is
+  still valid. If even one of the four had been hidden inside `stage2_*`, the fingerprint rail would
+  have refused to resume the run and the pass would have been wasted. That rail is what makes the
+  ordering question answerable at all.
+- **It changes what the store does → it is POST-extraction by construction, and doing it first would
+  have been speculative.** The accumulator's inputs are the rows. Building it before a run exists
+  means tuning a join against a table with nothing in it.
+
+**Where the ordering was genuinely WRONG, and I will not dress it up:**
+
+1. **The commit gate's scope (BUG-1750) should have been right before ANY run was committed.** It is
+   not a "future mechanism" — it is a defect in a reader that already exists, and its consequence is
+   *silent refusal of 29% of a corpus*. It had not been run yet only because S6 has not run yet.
+   **This is the one real ordering error, and it is why it is now a PRE-S6 blocker rather than a
+   backlog item.**
+2. **The accumulation pass (D-3117) was built, tested, and never called.** Building it was right;
+   leaving it unplugged while a corpus pass began was wrong — because it is the only writer that can
+   turn "a new book agrees" into evidence. Plugging in a module is a one-line change; discovering
+   afterwards that a run's corroboration cannot be added without re-extraction is not.
+
+**Where the ordering was right:**
+
+3. **The contradiction record** needs a *decided policy* before it needs code (what is a
+   disagreement — same `concept_key`? same definition cosine? both?). Writing it before the pass
+   would have fixed the policy by accident.
+4. **The revision trail (BUG-773)** needs the version vocabulary that the other three define. It is
+   the one mechanism that is purely additive, and it is last on purpose.
+
+**The generalisable rule (worth a D-number):** *before an expensive pass begins, audit every reader
+that will decide its OUTPUT's fate — not only the code that produces it.* The fingerprint rail
+protects the producer; nothing protected the consumer, and the consumer is where the 29% was hiding.
+
+## 18. THE DECISION AID ITSELF (2026-11-26)
+
+`governance/visual/atlas.yaml` → `governance/visual/render_excalidraw.py` → four generated
+`.excalidraw` files (`pipeline`, `evolution`, `governance`, `map`). The **content** lives in the YAML
+and the **geometry** lives in the renderer, so a diagram is updated by editing text and re-rendering —
+never re-drawn. `--check` turns "the drawing is out of date" into a check with an exit code.
+
+**Why this belongs in a governance draft and not only in a chat:** an illustration that cannot be
+diffed is an opinion. These can be diffed, and the diff names the claim that changed.
+
+---
+
+## 17. "SHOULDN'T THE FOUR MECHANISMS HAVE BEEN DONE BEFORE S0-S2?" — THE HONEST ORDERING ANSWER
+
+**Yes for two of them, no for two — and the distinction is not a defence, it is a design rule.**
+
+The test is not "is it important?" (all four are). The test is: **does the mechanism change what S2
+WRITES, or only what the store DOES with what S2 wrote?**
+
+- **It changes what S2 writes → it IS a prerequisite.** Nothing here changes a body, a prompt, a
+  schema, a resume ledger or an evidence gate — and that is exactly why the 19-hour checkpoint is
+  still valid. If even one of the four had been hidden inside `stage2_*`, the fingerprint rail would
+  have refused to resume the run and the pass would have been wasted. That rail is what makes the
+  ordering question answerable at all.
+- **It changes what the store does → it is POST-extraction by construction, and doing it first would
+  have been speculative.** The accumulator's inputs are the rows. Building it before a run exists
+  means tuning a join against a table with nothing in it.
+
+**Where the ordering was genuinely WRONG, and I will not dress it up:**
+
+1. **The commit gate's scope (BUG-1750) should have been right before ANY run was committed.** It is
+   not a "future mechanism" — it is a defect in a reader that already exists, and its consequence is
+   *silent refusal of 29% of a corpus*. It had not been run yet only because S6 has not run yet.
+   **This is the one real ordering error, and it is why it is now a PRE-S6 blocker rather than a
+   backlog item.**
+2. **The accumulation pass (D-3117) was built, tested, and never called.** Building it was right;
+   leaving it unplugged while a corpus pass began was wrong — because it is the only writer that can
+   turn "a new book agrees" into evidence. Plugging in a module is a one-line change; discovering
+   afterwards that a run's corroboration cannot be added without re-extraction is not.
+
+**Where the ordering was right:**
+
+3. **The contradiction record** needs a *decided policy* before it needs code (what is a
+   disagreement — same `concept_key`? same definition cosine? both?). Writing it before the pass
+   would have fixed the policy by accident.
+4. **The revision trail (BUG-773)** needs the version vocabulary that the other three define. It is
+   the one mechanism that is purely additive, and it is last on purpose.
+
+**The generalisable rule (worth a D-number):** *before an expensive pass begins, audit every reader
+that will decide its OUTPUT's fate — not only the code that produces it.* The fingerprint rail
+protects the producer; nothing protected the consumer, and the consumer is where the 29% was hiding.
+
+## 18. THE DECISION AID ITSELF (2026-11-26)
+
+`governance/visual/atlas.yaml` → `governance/visual/render_excalidraw.py` → four generated
+`.excalidraw` files (`pipeline`, `evolution`, `governance`, `map`). The **content** lives in the YAML
+and the **geometry** lives in the renderer, so a diagram is updated by editing text and re-rendering —
+never re-drawn. `--check` turns "the drawing is out of date" into a check with an exit code.
+
+**Why this belongs in a governance draft and not only in a chat:** an illustration that cannot be
+diffed is an opinion. These can be diffed, and the diff names the claim that changed.

@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1589,
-  "open_n": 422,
+  "total_ids": 1590,
+  "open_n": 423,
   "closed_n": 1165,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 422,
+  "must_fix_n": 423,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 5,
+    "new_missing": 6,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4979,6 +4979,20 @@
         "config/pipeline_config.yaml",
         "pipeline/stage2_extract/t11/checkpoint.jsonl",
         "t11/checkpoint.jsonl"
+      ]
+    },
+    {
+      "id": "BUG-1749",
+      "title": "OPEN (LOW) 2026-11-26 \u2014 A MODULE ADVERTISES A PRE-EXTRACTION DEDUP RAIL THAT NO CODE RUNS",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "check_declaration_consumers.py",
+        "pipeline/principle_index.py",
+        "pipeline/supersede_merge.py",
+        "stage6_commit.py",
+        "stage6_concept_gate.py",
+        "supersede_merge.py"
       ]
     }
   ],

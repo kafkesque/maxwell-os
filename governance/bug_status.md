@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**422 open** / 1165 closed / 2 held of 1589 ids.
-**MUST_FIX 422 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**423 open** / 1165 closed / 2 held of 1590 ids.
+**MUST_FIX 423 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **5 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **6 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -436,6 +436,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1744 | OPEN (LOW) 2026-11-26 — `route` IS GATED AS A REQUIRED MODEL FIELD WHILE THE DRIVER ALREADY DEFAULTS IT, SO THREE COMPLETE PRINCIPLES WERE | 1 | no |
 | BUG-1746 | OPEN (MED) 2026-11-26 — THE ORDERING REGISTER CANNOT BE PARSED AND NOTHING READS IT, SO "ORDER 1..9" IS A HUMAN CONVENTION WEARING A DATA | 1 | yes |
 | BUG-1748 | OPEN (LOW) 2026-11-26 — A SUPERSEDED RUN'S CHECKPOINT IS UNPARSEABLE, AND ANY TOOL THAT SWEEPS RUN DIRECTORIES DIES ON IT | 1 | no |
+| BUG-1749 | OPEN (LOW) 2026-11-26 — A MODULE ADVERTISES A PRE-EXTRACTION DEDUP RAIL THAT NO CODE RUNS | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1589 bugs (422 open / 1165 closed / 2 held; highest OPEN = BUG-1748) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1590 bugs (423 open / 1165 closed / 2 held; highest OPEN = BUG-1749) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 422 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 61 · UNLABELLED 0 (BUG-757) of 422 open.
+> Open BUGS by severity (population = the census's 423 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 423 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 422 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 423 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61915,3 +61915,29 @@ claims to have swept, and a population claim is what made BUG-1742 possible.
 the move recorded) or repair the single line by re-serialising the object it half-carries, and add the run-directory
 sweep to the tests as a known-answer control: every `stage2_extract/*/checkpoint.jsonl` must be line-parseable, and a
 directory that is not must be EXPLICITLY declared superseded rather than merely skipped by name.
+
+### BUG-1749 OPEN (LOW) 2026-11-26 — A MODULE ADVERTISES A PRE-EXTRACTION DEDUP RAIL THAT NO CODE RUNS
+
+**File:** `pipeline/principle_index.py` (docstring lines 3-7, class/function surface `check_principle`).
+
+**MEASURED 2026-11-26**, while answering "will a new batch re-extract the same principles?":
+```
+grep -rn "import.*principle_index|from pipeline.principle_index" pipeline/ scripts/ tests/  -> 0 hits
+grep -rn "principle_index" (including the NAME AS A STRING, for a dynamic loader)           -> docstring + 1 comment + 1 note in supersede_merge.py
+```
+Its docstring claims *"Before Stage 2 extraction: check SHA-256 exact + MinHash near-duplicate"*. Nothing performs
+that check: S2 imports no dedup index, and `pipeline/supersede_merge.py:26` states the index "carries a MinHash for
+CHUNK dedup, which answers a different question" — so the protection that actually exists at the wire is the S6
+concept gate (BUG-1689, `stage6_concept_gate.py`, wired at `stage6_commit.py:112`), which is a LATER and
+name-keyed layer (D-3118 Phase A, 72% name survival; the paraphrase tier is default OFF).
+
+**Why LOW but not cosmetic.** The module is a promise with no enforcement, which is the class
+`check_declaration_consumers.py` exists for — and the rail does not see it, because nothing declares the module in a
+registry, so the rail has no subject to resolve. The cost is to a READER: an engineer asking "is there a pre-extraction
+dedup?" finds a confident yes in the code and spends the search this entry records. It also flatters the pipeline's
+real protection story, which is worth more than the module is.
+
+**Owed fix:** either (a) delete the module and its claim (it answers a question nothing asks), or (b) wire it where the
+docstring says and give it a rail — but only after measuring that a pre-extraction skip beats the S6 gate on the same
+population, because a second dedup home is a second place for identity to disagree (D-3473). (a) is the cheaper,
+more honest default while (b) is unmeasured.

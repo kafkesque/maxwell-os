@@ -1648,3 +1648,34 @@ Four claim classes MUST be read THIS turn, never recalled: (1) repo STATE ("X is
 Cross-examined 2026-11-24 against the verification literature: Chain-of-Verification (Dhuliawala et al., 2023 — generate, then verify, then answer), retrieval-augmented generation (Lewis et al., 2020 — attribute every fact to retrieved evidence, not to parameters), and Self-Refine (Madaan et al., 2023 — iterate before emitting). This rule is chain-of-verification applied to REPO FACTS, not a new register, and it is the layer the existing "claim vs fact" rules (D-3273; "a claim that carries no way to re-take it is a memory") were always pointing at.
 
 Measured this sitting, which is why it binds: the claim "no single plan/register exists, only ~70 competing files" was FALSE — `config/task_register.yaml` and its derived face `MASTER-TASK-REGISTER.md` existed the whole time, and only a `git show`/`sed` read caught it. The claim was fluent, confident, and wrong; the read was one command.
+
+## CANDIDATE RULE (2026-11-26, BUG-1745) — WHEN A LIVE CORPUS MUST NOT BE ORPHANED, CHOOSE THE FIX SITE BY WHO OWNS THE CONSEQUENCE, NOT BY WHO OWNS THE CAUSE
+
+**Awaiting a D-number (minting is the owner's word).** Presented by the FT-1 audit, where it was the difference between
+fixing a defect now and waiting a generation.
+
+`config/pipeline_config.yaml#stage2.fingerprint_files` names the SIX files whose content the BUG-614 rail fingerprints
+(`stage2_extract/_engine/_prompts/_resume/_schema/io_guard`). A running corpus is bound to the fingerprint that produced
+it: edit one of those six and every later `--resume` is refused as code drift, so a 19-hour checkpoint becomes
+unresumable. That is the correct rail — it is what stops a later batch from re-extracting with a different instruction
+set and silently disagreeing with an earlier one.
+
+The mistake it invites is thinking the rail forbids the FIX. It forbids one SITE. BUG-1744 (a `route` field required by
+the schema though the driver defaults it) is a CAUSE inside the fingerprinted set and correctly waits for the next
+generation. BUG-1745's harm — a finished leg that `--resume` cannot distinguish from a stopped one — is a CONSEQUENCE
+that lives entirely in `scripts/s2_supervise.py` and `pipeline/s2_lane_guard.py`, which the fingerprint does **not**
+cover. The same defect was fixable in an hour without touching the corpus, and the guard also gained the two legs it
+could never launch (`LEG_FLAGS`), which was the larger defect hiding behind it.
+
+**The rule, in one line:** before deferring a defect to "the next generation", check whether the harm is produced by a
+file the fingerprint covers — if not, fix it now and prove the fingerprint did not move.
+
+**Controls that keep this honest:** (1) the fix must not change any of the six fingerprinted files (assert it:
+`git diff --name-only` ∩ `fingerprint_files` = ∅); (2) the fix must be covered by a control that fails without it (here
+guard selftest 30/30 with four mutants, plus `tests/test_s2_lane_terminal_state.py`); (3) the fix must not weaken the
+rail it lives beside — the terminal receipt FAILS OPEN on an absent/foreign/corrupt record, because it may only REMOVE a
+start and never block one.
+
+**Where it does not apply:** a defect whose consequence is the OUTPUT itself (schema, prompt, resume ledger, evidence
+gate) stays in the next generation, full stop. Moving the harm out of the frame is not the same as moving the cause out,
+and only the former is ever legitimate.

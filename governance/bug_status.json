@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1588,
-  "open_n": 421,
+  "total_ids": 1589,
+  "open_n": 422,
   "closed_n": 1165,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 421,
+  "must_fix_n": 422,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 4,
+    "new_missing": 5,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4967,6 +4967,18 @@
         "governance/COMMITTED_PLAN.yaml",
         "scripts/check_committed_plan.py",
         "tmp/COMMITTED_PLAN.yaml"
+      ]
+    },
+    {
+      "id": "BUG-1748",
+      "title": "OPEN (LOW) 2026-11-26 \u2014 A SUPERSEDED RUN'S CHECKPOINT IS UNPARSEABLE, AND ANY TOOL THAT SWEEPS RUN DIRECTORIES DIES ON IT",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "checkpoint.jsonl",
+        "config/pipeline_config.yaml",
+        "pipeline/stage2_extract/t11/checkpoint.jsonl",
+        "t11/checkpoint.jsonl"
       ]
     }
   ],

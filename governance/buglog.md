@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1588 bugs (421 open / 1165 closed / 2 held; highest OPEN = BUG-1746) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1589 bugs (422 open / 1165 closed / 2 held; highest OPEN = BUG-1748) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 421 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 60 · UNLABELLED 0 (BUG-757) of 421 open.
+> Open BUGS by severity (population = the census's 422 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 61 · UNLABELLED 0 (BUG-757) of 422 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 421 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 422 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61890,3 +61890,28 @@ measurements and the leg-blocking consequence written inline at the line. `confi
 scoped (owner gate — 42,772 units at ~14.5 s is the largest remaining cost in the programme), record the scope decision
 in the plan rather than re-arming a rule already measured as a recall cut; a future gate needs a rule that is not this
 one, and its own measurement.
+
+### BUG-1748 OPEN (LOW) 2026-11-26 — A SUPERSEDED RUN'S CHECKPOINT IS UNPARSEABLE, AND ANY TOOL THAT SWEEPS RUN DIRECTORIES DIES ON IT
+
+**File:** `knowledge pipeline/stage2_extract/t11/checkpoint.jsonl`, line 1.
+
+**MEASURED 2026-11-26**, by a sweep of every `stage2_extract/*/checkpoint.jsonl` (20 run directories) that this session
+ran to check a field's presence across runs:
+```
+t11/checkpoint.jsonl:1  json.decoder.JSONDecodeError: Expecting ':' delimiter: line 1 column 1583 (char 1582)  [line len=3151]
+```
+19 of 20 run directories parse cleanly; `t11` is the only failure and it fails on its FIRST line, so a reader that
+streams the file gets nothing at all from it. `t11` is already in `config/pipeline_config.yaml#run.superseded_runs`, so
+nothing in the serving path reads it — but "superseded" is a declaration made in CONFIG, and the file itself still
+looks exactly like a run to any instrument that globs the directory (this session's ad-hoc sweep is the proof: it had
+to catch the exception to finish).
+
+**Why LOW and not nothing:** no pipeline stage globs these directories, so today the blast radius is ad-hoc analysis,
+which is precisely the instrument the next audit will use. The failure mode is a CRASH in the reader, not a wrong
+number, which is the benign half of C16 — but a sweep that dies on run 14 of 20 silently truncates the population it
+claims to have swept, and a population claim is what made BUG-1742 possible.
+
+**Owed fix, cheap and deterministic (no engine):** either quarantine the file (`t11/checkpoint.jsonl` -> `archive/`, with
+the move recorded) or repair the single line by re-serialising the object it half-carries, and add the run-directory
+sweep to the tests as a known-answer control: every `stage2_extract/*/checkpoint.jsonl` must be line-parseable, and a
+directory that is not must be EXPLICITLY declared superseded rather than merely skipped by name.

@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: owner 2026-11-24 — "fix it [the sloppy sequential ordering] this is the priority" + "I approve all your recommendations"
-updated: '2026-11-24'
+updated: '2026-11-26'
 
 # ── WHAT THIS FILE IS (and is NOT) ─────────────────────────────────────────────
 # IS  — the ONE home of "what is the next action, in consequential order". This is the
@@ -122,7 +122,7 @@ sequence:
       2 of 15 models were resident (gpt-oss-20b from the R5 gate + Qwen3-4B, 14.02 GB) and would have hit
       idle_timeout_seconds 3600 ONE HOUR INTO a six-hour run -> unload -> shared scheduler shutdown -> aborted
       request (BUG-1181). Both unloaded and verified: 0 of 15, 0.00 GB. bge-m3 deliberately left: different
-      scheduler (Ollama) and it is the S1.5 embedder. RULE: decaffeinate BEFORE the lane, never during.status: blocked-on-owner   # gated on order 8 AND orders 2-7. PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
+      scheduler (Ollama) and it is the S1.5 embedder. RULE: decaffeinate BEFORE the lane, never during. (This order was blocked-on-owner, gated on order 8 and orders 2-7, in the 2026-11-24 form of the plan; the artifact `status: blocked-on-owner # gated ...` that used to sit here was folded into this sentence by the BUG-1746 parser repair.) PRE-RUN SWEEP 2026-11-25 (the owner's word: 'decaffinate, '
       lazyload unused llms, check all related bug/task/decision, stress test before we fully commit'): MACHINE OK -- omlx '
       healthy, 1 of 15 models loaded, 12.68 GB of a 56.19 GB ceiling, 64 GB RAM with ~33 GB reclaimable, 127 GB disk, DB '
       209 MB; the ONLY model resident in Ollama is bge-m3, which IS the S15 embedder (pipeline/ollama_embed), so NOTHING '
@@ -133,9 +133,32 @@ sequence:
       would have skipped 3,773 records "already done" by a DIFFERENT extractor (guard + 6 controls landed; the run needs '
       either NO --delta-from or an explicit recorded waiver); (b) LANE_PAUSED is present on the baseline run (paused '
       2026-11-20T15:47Z by pid 341) and s2_lane_guard --dry-run verdicts PAUSED -- clearing it IS the GO act, so it must '
-      not be cleared before (a) is decided and the C13 backup is taken.status: blocked-on-owner   # gated on order 8 AND orders 2-7. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
+      not be cleared before (a) is decided and the C13 backup is taken. 2026-11-24: NO CODE BLOCKER REMAINS on FT-1's last step -- BUG-604 alias map DONE (578ddedf), BUG-1735 item 3 DONE (the act refuses a scalar pointer), BUG-1732 FIXED (de11f1c9: plan_merge declares run_kind, a delta must name its target set, skipped is its own bucket, rail clause 7 + a selftest control that makes it speak). What remains is the OWNER WORD (FT-1 GO) and the BUG-1735 MEASUREMENT that sizes the receipt.
     handoff: 'THE RETIREMENT CALL CONTRACT AT ORDER 9 (created by BUG-1735 item 3, deb9fcf5): retire_rows.retire() now REFUSES a superseded row that arrives without successor_sets + overlap + evidence_source, so the FT-1 retirement must be fed by pipeline/retire_successors.py, whose per-row {fb_id, superseded_by, successor_set, overlaps} is already the kwarg shape. Calling retire() directly from plan_merge output would be refused 226/226 (identity_key is not a row pointer, 5ffd6484) -- loud, not silent, which is the point.'
 
+  - order: 10
+    ref: BUG-1750
+    action: >-
+      PRE-S6 BLOCKER (gates the COMMIT of corpus-pass-20261124, not its extraction). Scope the concept gate's
+      incumbent to a SERVED row of the incoming row's own run: (a) `concept_incumbent` filters `status = PASS AND
+      duplicate_of IS NULL` like `_vec0_nearest` already does; (b) the deterministic incumbent is scoped to the
+      incoming row's `pipeline_run_id`, so BUG-1689's same-run rerun protection stays whole and a retired run can no
+      longer refuse a new one; (c) cross-run repeats move to the batch-close accumulation pass
+      (`pipeline/evidence_accumulator.py`, T-120), which unions `source_ids` and re-derives `is_convergent` with
+      `scripts/check_corroboration_bit.py` as the parity rail. DEEP tier, whole-file R5, needs the engine the lane is
+      holding (BUG-1181) -> first act after the lane frees it.
+    verifier: >-
+      pytest controls (a QUARANTINE incumbent is NOT named; a different-run PASS incumbent is NOT named; a same-run
+      PASS incumbent IS named, BUG-1689's fixture stays green) + a re-measured non-write count on the S5 checkpoint
+      that must fall from the filed 1,243/4,251 (29.2%) to the canonical-scoped 142/4,251 (3.4%)
+    owner_word: false
+    status: >-
+      FILED 2026-11-26 (HIGH). MEASURED read-only at 10:41Z against the live store and the live checkpoint: 1,243 of
+      4,251 rows (29.2%) would be refused before any insert, 406 of them (9.6%) because a QUARANTINED row is named as
+      the incumbent; the store holds 11,050 rows across TWO runs with 10,910 distinct concept_key, and 1,229 of this
+      run's 4,231 distinct concepts already have a twin somewhere in the table. Silent by construction: the refusal
+      is a count in `concept_gate_receipt.json`, which no module reads (BUG-1751). No S5/S6 checkpoint exists for this
+      run (`stage5_verify/corpus-pass-20261124/` is empty), so the stage6 fingerprint move orphans nothing.
 deferred_not_on_ft1_path:
   - "check_bug_repro.py (assessment: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md, the one MUST from the spec-driven-debugging review): every FIXED/PROGRESS block must name a verifier that RESOLVES -- a pytest node id that collects, a check_*.py clause that fires under --selftest, or a rail_mutations id -- so D-3273 ('a done that names no verifier is not done') is mechanical instead of rhetorical. Cost measured from the neighbours: pure parsing + one pytest collection, 2-4 s, no engine, $0. NOT built yet; do not wire it to the door before its own --selftest control exists."
   - DOOR WIRING of the F2 audits (measured 2026-11-24, BUG-1736): the naive fix creates a cascading inconvenience -- check_config_defaults exits EXIT_OWED (2) the moment a module lands, so a full-run line in must_contain would block every module-adding commit. The right shape is a --staged mode judging ONLY staged files' keys (the RAIL 10 pattern); cost is now affordable at 5.2 s full / target <1 s staged after the 20x YAML speedup. audit_flag_consumers (1.3 s) cannot be wired at all until it has --selftest AND an entry in config/rail_mutations.yaml#coverage.boundary_join.

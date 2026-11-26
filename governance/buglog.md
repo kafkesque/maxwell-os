@@ -12,11 +12,11 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1590 bugs (423 open / 1165 closed / 2 held; highest OPEN = BUG-1749) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-23) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 119 open tasks (MUST 34 / SHOULD 81 / WORTH 4; OWNER-moved 0, pipeline-moved 119; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 423 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 130 · 🟨 MED 217 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 423 open.
+> Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
@@ -69,7 +69,7 @@ measurement so the next act can be a single, attributable one.
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 423 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 426 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -61941,3 +61941,217 @@ real protection story, which is worth more than the module is.
 docstring says and give it a rail — but only after measuring that a pre-extraction skip beats the S6 gate on the same
 population, because a second dedup home is a second place for identity to disagree (D-3473). (a) is the cheaper,
 more honest default while (b) is unmeasured.
+
+### BUG-1750 OPEN (HIGH) 2026-11-26 — THE COMMIT GATE'S INCUMBENT LOOKUP IS UNSCOPED, SO A **QUARANTINED** ROW CAN VETO A FRESH EXTRACTION AND A **RETIRED RUN** CAN REFUSE A NEW ONE (MEASURED: 1,243 OF 4,251 ROWS, 29.2%)
+
+**Found by** answering the owner's question "when a new book brings a new aspect or a contradiction to an already
+extracted principle, is it UPDATED or APPENDED?" — the answer required reading what the gate names as the incumbent,
+and the two tiers beside each other disagree about what an incumbent is.
+
+**The two tiers.** `pipeline/stage6_concept_gate.py` carries a deterministic reader (ON) and an embedding-recall tier
+(also ON, owner-enabled 2026-11-22 — see the correction under BUG-1749). The OFF-when-written tier guards its
+incumbent:
+
+```
+_vec0_nearest (:187)     ... rowid IN (SELECT rowid FROM fbs WHERE pipeline_run_id = ?
+                                        AND status = ? AND duplicate_of IS NULL AND (? = '' OR content_type = ?))
+concept_incumbent (:58)  SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? ORDER BY rowid LIMIT 1
+```
+
+The module's own comment (`:41`) states the rule the deterministic path does not follow: *"A non-PASS (QUARANTINE)
+row, a duplicate tombstone, a non-canonical run's row, or a different content_type must never be named as 'the same
+concept'."* So **the tier that is ON is less guarded than the tier that was OFF.**
+
+**MEASURED 2026-11-26T10:41Z** (read-only; snapshot `/tmp/ckpt_snap.jsonl`, 4,251 checkpoint rows; store 11,050 rows =
+rechunk-v4-20260929 7,649 + corpus-pass-20261112 3,401; 6,729 PASS / 4,321 QUARANTINE; 10,910 distinct concept_key):
+
+```
+incoming ROWS the deterministic gate would make NON-WRITES      1,243 / 4,251   (29.2%)
+  incumbent (first by rowid) = corpus-pass-20261112 PASS          695   (16.3%)
+  incumbent = corpus-pass-20261112 QUARANTINE                     307   ( 7.2%)   <-- a rejected row vetoes
+  incumbent = rechunk-v4-20260929  PASS                           142   ( 3.3%)
+  incumbent = rechunk-v4-20260929  QUARANTINE                      99   ( 2.3%)   <-- a rejected row vetoes
+  if scoped like the OFF tier (canonical + PASS + not a duplicate)  142   ( 3.4%)
+distinct incoming concept_key twins already in the store        1,229 / 4,231   (29.0%)
+```
+
+**Why it is HIGH, not theoretical.** Three cascades, all silent:
+
+1. **406 rows (9.6%) are refused by a QUARANTINED row** — the serving gate already rejected the incumbent, and that
+   row now gets a vote on new evidence. That is not deduplication; it is a tombstone with a franchise.
+2. **A new run cannot become self-sufficient.** D-3621 explicitly rejects reading the store's several runs as a rerun
+   (six declared inputs differ). If run B's concepts are refused because run A holds them, then the pointer flip
+   (`store_bridge.canonical_run`, still deliberately on rechunk-v4-20260929) **drops those concepts from serving**.
+3. **It is silent.** The refusal exists only as a count in `concept_gate_receipt.json` beside the checkpoint, which no
+   module reads (BUG-1751). A missing principle and a deduplicated one look identical to every consumer.
+
+**Fix (three parts, none in `stage2.fingerprint_files`, no re-extraction, no re-run):**
+
+- (a) `concept_incumbent` takes the row's `run_id` and filters `status = PASS AND duplicate_of IS NULL` — exactly the
+  OFF tier's guard. Removes the 406.
+- (b) Scope the deterministic incumbent to the **incoming row's own run**. BUG-1689's 41.5% protection is a SAME-RUN
+  rerun protection (measured on idem_a/idem_b, one run), so scoping keeps it whole. Removes the other 837 from the
+  commit path.
+- (c) Cross-run repeats belong to the **accumulation pass at batch close** (`pipeline/evidence_accumulator.py`, T-120),
+  which unions `source_ids` and re-derives `is_convergent`, with `scripts/check_corroboration_bit.py` as the parity rail.
+
+**Blast radius / sequencing.** `stage6_concept_gate.py` IS in `stage6.fingerprint_files` (not stage2), and
+`knowledge pipeline/stage5_verify/corpus-pass-20261124/` is EMPTY — no S5/S6 checkpoint exists for this run, so moving
+the stage6 fingerprint orphans nothing. It is DEEP tier (`pipeline/*`) and owes a whole-file R5 draw, and **R5 needs
+the engine the lane is holding** (BUG-1181). Therefore: **PRE-S6 BLOCKER**, recorded in `governance/COMMITTED_PLAN.yaml`
+— S6 may not run on corpus-pass-20261124 before (a)+(b) land. Controls owed: a QUARANTINE incumbent is NOT named; a
+different-run PASS incumbent is NOT named; a same-run PASS incumbent IS named (BUG-1689's fixture stays green).
+
+### BUG-1751 OPEN (MED) 2026-11-26 — A SUPERSESSION NEEDS AN OWNER WORD AND HAS NO DOOR: `concept_supersede_review` IS A COUNTER AND A RECEIPT FILE THAT **NO MODULE READS**
+
+The concept gate's strongest disposition is `concept_supersede_review` — "the rerun knows MORE, and a commit may not
+act on a supersession (D-2933 rule V)". An owner call. The call cannot be made: the disposition increments
+`concept_review` (`stage6_commit.py:1609`), appends a row to a list, and writes
+`CHECKPOINT_DIR/concept_gate_receipt.json` (`:1894`).
+
+```
+grep -rn "concept_gate_receipt" --include=*.py --include=*.sh --include=*.yaml .
+  -> stage6_commit.py (the writer) + stage6_concept_gate.py (a docstring) + decisions.yaml/backups (prose)
+```
+
+No reader, no resolver, no `--apply`, no rail that fails on a non-empty unaddressed receipt. So every supersession the
+system correctly identifies is a **named row in a JSON file nobody opens** — the "verdict with no door" class
+(D-3411 §2), and the reason the honest answer to the owner's question is currently "neither updated nor appended, but
+correctly labelled".
+
+**Owed:** `scripts/resolve_concept_reviews.py` — list the receipt with incumbent-vs-incoming (name, body diff, strength
+axis, witness delta), and an `--apply` that writes the supersession as a **new version** while keeping the old one
+(BUG-773's vocabulary), plus a commit rail that refuses to close a run whose receipt is non-empty and unaddressed.
+Cheap: pure Python, no model, and it is the difference between "we refuse" and "we decided".
+
+### BUG-1752 OPEN (MED) 2026-11-26 — S4's DEDUP **DROPS** THE LOSER AND ITS WITNESSES INSTEAD OF UNIONING THEM (cos >= 0.92), SO A NEW BOOK'S CORROBORATION CAN BE DELETED **INSIDE** THE BATCH TOO
+
+`pipeline/stage4_merge.py:855 dedup_fbs_by_cosine` embeds every FB definition with bge-m3 and, above
+`config/pipeline_config.yaml:1098 dedup_cosine_threshold: 0.92`, keeps the FB with more `source_books` and **removes
+the other** — the docstring says so plainly ("Keeps the FB with higher source diversity"). It does not union
+`source_ids`; the loser's works are gone, and the only trace is a print (`"Dedup: N near-duplicate FBs removed"`).
+
+**Why it matters now:** this is the second of THREE silent evidence-deleting places (the concept gate's non-writes,
+this dedup, and the accumulator that no stage calls). A new aspect whose body lands at cos >= 0.92 against another FB
+of the same batch loses its book *before* the commit gate is ever consulted — so fixing BUG-1750 alone leaves this hole
+open inside the batch.
+
+**Owed:** keep the richer body, union `source_ids`/`source_books`/`domains`, stamp `merged_from` (the ids removed), and
+count the merge in the receipt. Same mechanism as the accumulation pass — one home (C21). Controls: a merged pair keeps
+both works; `is_convergent` is re-derived, never inherited; the merge is visible in the receipt without reading stdout.
+
+### CORRECTION TO BUG-1749 (2026-11-26, this session) — the paraphrase tier is **ON**, not "default OFF"
+
+BUG-1749's text (and my own earlier statements this session) describe the embedding-recall tier as "default OFF".
+`config/pipeline_config.yaml:1583` says `embedding_recall.enabled: true` with an "OWNER-ENABLED 2026-11-22" comment
+(D-3624 (a)-(d) resolved and measured). The config is the declaration (C12) and it wins. BUG-1749's ARGUMENT is
+unaffected — the claim under audit is `pipeline/principle_index.py`'s PRE-EXTRACTION dedup, which still has no consumer
+— but the sentence "the paraphrase tier is default OFF" is now FALSE wherever it appears, so it is corrected here
+rather than left to be repeated by the next reader.
+
+### BUG-1750 OPEN (HIGH) 2026-11-26 — THE COMMIT GATE'S INCUMBENT LOOKUP IS UNSCOPED, SO A **QUARANTINED** ROW CAN VETO A FRESH EXTRACTION AND A **RETIRED RUN** CAN REFUSE A NEW ONE (MEASURED: 1,243 OF 4,251 ROWS, 29.2%)
+
+**Found by** answering the owner's question "when a new book brings a new aspect or a contradiction to an already
+extracted principle, is it UPDATED or APPENDED?" — the answer required reading what the gate names as the incumbent,
+and the two tiers beside each other disagree about what an incumbent is.
+
+**The two tiers.** `pipeline/stage6_concept_gate.py` carries a deterministic reader (ON) and an embedding-recall tier
+(also ON, owner-enabled 2026-11-22 — see the correction under BUG-1749). The OFF-when-written tier guards its
+incumbent:
+
+```
+_vec0_nearest (:187)     ... rowid IN (SELECT rowid FROM fbs WHERE pipeline_run_id = ?
+                                        AND status = ? AND duplicate_of IS NULL AND (? = '' OR content_type = ?))
+concept_incumbent (:58)  SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? ORDER BY rowid LIMIT 1
+```
+
+The module's own comment (`:41`) states the rule the deterministic path does not follow: *"A non-PASS (QUARANTINE)
+row, a duplicate tombstone, a non-canonical run's row, or a different content_type must never be named as 'the same
+concept'."* So **the tier that is ON is less guarded than the tier that was OFF.**
+
+**MEASURED 2026-11-26T10:41Z** (read-only; snapshot `/tmp/ckpt_snap.jsonl`, 4,251 checkpoint rows; store 11,050 rows =
+rechunk-v4-20260929 7,649 + corpus-pass-20261112 3,401; 6,729 PASS / 4,321 QUARANTINE; 10,910 distinct concept_key):
+
+```
+incoming ROWS the deterministic gate would make NON-WRITES      1,243 / 4,251   (29.2%)
+  incumbent (first by rowid) = corpus-pass-20261112 PASS          695   (16.3%)
+  incumbent = corpus-pass-20261112 QUARANTINE                     307   ( 7.2%)   <-- a rejected row vetoes
+  incumbent = rechunk-v4-20260929  PASS                           142   ( 3.3%)
+  incumbent = rechunk-v4-20260929  QUARANTINE                      99   ( 2.3%)   <-- a rejected row vetoes
+  if scoped like the OFF tier (canonical + PASS + not a duplicate)  142   ( 3.4%)
+distinct incoming concept_key twins already in the store        1,229 / 4,231   (29.0%)
+```
+
+**Why it is HIGH, not theoretical.** Three cascades, all silent:
+
+1. **406 rows (9.6%) are refused by a QUARANTINED row** — the serving gate already rejected the incumbent, and that
+   row now gets a vote on new evidence. That is not deduplication; it is a tombstone with a franchise.
+2. **A new run cannot become self-sufficient.** D-3621 explicitly rejects reading the store's several runs as a rerun
+   (six declared inputs differ). If run B's concepts are refused because run A holds them, then the pointer flip
+   (`store_bridge.canonical_run`, still deliberately on rechunk-v4-20260929) **drops those concepts from serving**.
+3. **It is silent.** The refusal exists only as a count in `concept_gate_receipt.json` beside the checkpoint, which no
+   module reads (BUG-1751). A missing principle and a deduplicated one look identical to every consumer.
+
+**Fix (three parts, none in `stage2.fingerprint_files`, no re-extraction, no re-run):**
+
+- (a) `concept_incumbent` takes the row's `run_id` and filters `status = PASS AND duplicate_of IS NULL` — exactly the
+  OFF tier's guard. Removes the 406.
+- (b) Scope the deterministic incumbent to the **incoming row's own run**. BUG-1689's 41.5% protection is a SAME-RUN
+  rerun protection (measured on idem_a/idem_b, one run), so scoping keeps it whole. Removes the other 837 from the
+  commit path.
+- (c) Cross-run repeats belong to the **accumulation pass at batch close** (`pipeline/evidence_accumulator.py`, T-120),
+  which unions `source_ids` and re-derives `is_convergent`, with `scripts/check_corroboration_bit.py` as the parity rail.
+
+**Blast radius / sequencing.** `stage6_concept_gate.py` IS in `stage6.fingerprint_files` (not stage2), and
+`knowledge pipeline/stage5_verify/corpus-pass-20261124/` is EMPTY — no S5/S6 checkpoint exists for this run, so moving
+the stage6 fingerprint orphans nothing. It is DEEP tier (`pipeline/*`) and owes a whole-file R5 draw, and **R5 needs
+the engine the lane is holding** (BUG-1181). Therefore: **PRE-S6 BLOCKER**, recorded in `governance/COMMITTED_PLAN.yaml`
+— S6 may not run on corpus-pass-20261124 before (a)+(b) land. Controls owed: a QUARANTINE incumbent is NOT named; a
+different-run PASS incumbent is NOT named; a same-run PASS incumbent IS named (BUG-1689's fixture stays green).
+
+### BUG-1751 OPEN (MED) 2026-11-26 — A SUPERSESSION NEEDS AN OWNER WORD AND HAS NO DOOR: `concept_supersede_review` IS A COUNTER AND A RECEIPT FILE THAT **NO MODULE READS**
+
+The concept gate's strongest disposition is `concept_supersede_review` — "the rerun knows MORE, and a commit may not
+act on a supersession (D-2933 rule V)". An owner call. The call cannot be made: the disposition increments
+`concept_review` (`stage6_commit.py:1609`), appends a row to a list, and writes
+`CHECKPOINT_DIR/concept_gate_receipt.json` (`:1894`).
+
+```
+grep -rn "concept_gate_receipt" --include=*.py --include=*.sh --include=*.yaml .
+  -> stage6_commit.py (the writer) + stage6_concept_gate.py (a docstring) + decisions.yaml/backups (prose)
+```
+
+No reader, no resolver, no `--apply`, no rail that fails on a non-empty unaddressed receipt. So every supersession the
+system correctly identifies is a **named row in a JSON file nobody opens** — the "verdict with no door" class
+(D-3411 §2), and the reason the honest answer to the owner's question is currently "neither updated nor appended, but
+correctly labelled".
+
+**Owed:** `scripts/resolve_concept_reviews.py` — list the receipt with incumbent-vs-incoming (name, body diff, strength
+axis, witness delta), and an `--apply` that writes the supersession as a **new version** while keeping the old one
+(BUG-773's vocabulary), plus a commit rail that refuses to close a run whose receipt is non-empty and unaddressed.
+Cheap: pure Python, no model, and it is the difference between "we refuse" and "we decided".
+
+### BUG-1752 OPEN (MED) 2026-11-26 — S4's DEDUP **DROPS** THE LOSER AND ITS WITNESSES INSTEAD OF UNIONING THEM (cos >= 0.92), SO A NEW BOOK'S CORROBORATION CAN BE DELETED **INSIDE** THE BATCH TOO
+
+`pipeline/stage4_merge.py:855 dedup_fbs_by_cosine` embeds every FB definition with bge-m3 and, above
+`config/pipeline_config.yaml:1098 dedup_cosine_threshold: 0.92`, keeps the FB with more `source_books` and **removes
+the other** — the docstring says so plainly ("Keeps the FB with higher source diversity"). It does not union
+`source_ids`; the loser's works are gone, and the only trace is a print (`"Dedup: N near-duplicate FBs removed"`).
+
+**Why it matters now:** this is the second of THREE silent evidence-deleting places (the concept gate's non-writes,
+this dedup, and the accumulator that no stage calls). A new aspect whose body lands at cos >= 0.92 against another FB
+of the same batch loses its book *before* the commit gate is ever consulted — so fixing BUG-1750 alone leaves this hole
+open inside the batch.
+
+**Owed:** keep the richer body, union `source_ids`/`source_books`/`domains`, stamp `merged_from` (the ids removed), and
+count the merge in the receipt. Same mechanism as the accumulation pass — one home (C21). Controls: a merged pair keeps
+both works; `is_convergent` is re-derived, never inherited; the merge is visible in the receipt without reading stdout.
+
+### CORRECTION TO BUG-1749 (2026-11-26, this session) — the paraphrase tier is **ON**, not "default OFF"
+
+BUG-1749's text (and my own earlier statements this session) describe the embedding-recall tier as "default OFF".
+`config/pipeline_config.yaml:1583` says `embedding_recall.enabled: true` with an "OWNER-ENABLED 2026-11-22" comment
+(D-3624 (a)-(d) resolved and measured). The config is the declaration (C12) and it wins. BUG-1749's ARGUMENT is
+unaffected — the claim under audit is `pipeline/principle_index.py`'s PRE-EXTRACTION dedup, which still has no consumer
+— but the sentence "the paraphrase tier is default OFF" is now FALSE wherever it appears, so it is corrected here
+rather than left to be repeated by the next reader.

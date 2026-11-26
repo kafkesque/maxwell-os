@@ -1679,3 +1679,51 @@ start and never block one.
 **Where it does not apply:** a defect whose consequence is the OUTPUT itself (schema, prompt, resume ledger, evidence
 gate) stays in the next generation, full stop. Moving the harm out of the frame is not the same as moving the cause out,
 and only the former is ever legitimate.
+
+## CANDIDATE RULE (2026-11-26, BUG-1750) — AN IDENTITY READER MUST DECLARE ITS **SCOPE** IN THE SAME BREATH AS ITS **KEY**, OR A REJECTION BECOMES A VETO
+
+**The rule, in one line:** a lookup that decides "does this already exist?" is not specified by its key alone — the
+key names the CONCEPT, the scope names the POPULATION that may answer. Declare both, on the same line, or the reader
+will import a population nobody chose.
+
+**Why this earned a rule.** `concept_key` was the right key (generation-invariant, D-3118 Phase A) and it was read
+against **the whole table**: every run, every status, every tombstone. The consequence, measured 2026-11-26 on a live
+corpus: **1,243 of 4,251 incoming rows (29.2%)** would never be written, **406 of them (9.6%) because a row the serving
+gate had already QUARANTINED was named as "the same concept"**. The tier beside it — the one that was *gated off* — had
+the scope right (`pipeline_run_id = canonical AND status = PASS AND duplicate_of IS NULL`) and even documented the
+reason in a module comment. **The guard was written, believed, and then not applied to the tier that ran.**
+
+**The three controls that make it checkable:** (1) every identity reader names its scope as a **parameter with a
+declared default**, never as a bare WHERE clause — so `git diff` on the SQL is a review of the scope, not of a string;
+(2) a row that the SERVING gate would not serve (not PASS, a duplicate tombstone, a retired run) can never be named as
+an incumbent — assert it with a fixture that plants exactly such a row; (3) when two readers answer the same question
+at different sensitivities, the one that is **ON** must be at least as guarded as the one that is OFF — a stricter
+guard on a disabled path is a comment, not a control.
+
+**Where it does not apply:** where the population genuinely IS the whole table and the writer can act on any row — e.g.
+a uniqueness constraint, or a census. The rule is about **readers that REFUSE**, because a refusal is a decision that
+nobody reviews.
+
+## CANDIDATE RULE (2026-11-26, BUG-1750) — AN IDENTITY READER MUST DECLARE ITS **SCOPE** IN THE SAME BREATH AS ITS **KEY**, OR A REJECTION BECOMES A VETO
+
+**The rule, in one line:** a lookup that decides "does this already exist?" is not specified by its key alone — the
+key names the CONCEPT, the scope names the POPULATION that may answer. Declare both, on the same line, or the reader
+will import a population nobody chose.
+
+**Why this earned a rule.** `concept_key` was the right key (generation-invariant, D-3118 Phase A) and it was read
+against **the whole table**: every run, every status, every tombstone. The consequence, measured 2026-11-26 on a live
+corpus: **1,243 of 4,251 incoming rows (29.2%)** would never be written, **406 of them (9.6%) because a row the serving
+gate had already QUARANTINED was named as "the same concept"**. The tier beside it — the one that was *gated off* — had
+the scope right (`pipeline_run_id = canonical AND status = PASS AND duplicate_of IS NULL`) and even documented the
+reason in a module comment. **The guard was written, believed, and then not applied to the tier that ran.**
+
+**The three controls that make it checkable:** (1) every identity reader names its scope as a **parameter with a
+declared default**, never as a bare WHERE clause — so `git diff` on the SQL is a review of the scope, not of a string;
+(2) a row that the SERVING gate would not serve (not PASS, a duplicate tombstone, a retired run) can never be named as
+an incumbent — assert it with a fixture that plants exactly such a row; (3) when two readers answer the same question
+at different sensitivities, the one that is **ON** must be at least as guarded as the one that is OFF — a stricter
+guard on a disabled path is a comment, not a control.
+
+**Where it does not apply:** where the population genuinely IS the whole table and the writer can act on any row — e.g.
+a uniqueness constraint, or a census. The rule is about **readers that REFUSE**, because a refusal is a decision that
+nobody reviews.

@@ -103,6 +103,14 @@ sequence:
       cut, not a noise cut. Flag set to false (config-only: moves no stage2 fingerprint). A novelty gate was also refuted
       by measurement (0 of 42,772 singletons reach cos>=0.80 against the 252,184 segments existing FBs cite; random-pair
       null med 0.640 vs true med 0.710), so the singleton population is NOT redundant with what S2 already extracted.
+      SINGLE-SOURCE LEG LAUNCHED 2026-11-26T08:56:15Z (the window opened by BUG-1745's fix): guard --resume --leg
+      single-source, supervisor pid 20529, caffeinate yes, child pid 20533, target 13,857 clusters, resume state
+      "skipped 0 already-processed" beside the convergent leg's 4,718 -> no cluster is extracted twice. Pre-launch the
+      residency rail REFUSED twice and was right both times: gpt-oss-20b (my own R5 draw, 3,479s idle left) and then the
+      generator itself (1,852s) each projected a TTL unload INSIDE a 201,600s budget; both unloaded, engine at 0 models,
+      rail SAFE, then cold load (~2 min) then first rows. FIRST THROUGHPUT READING ~11 clusters in ~90 s of decode
+      (~8 s/cluster, not 14.5) because single-source clusters are 2-6 segments: the leg should land near 31-42 h, and
+      8 s is a READING of one burst, not a projection (D-3273).
       A/B DECIDED 2026-11-25: ARM A (no --delta-from), on VALIDITY not price. The owner
       asked for the test before the choice; the test was run against the CODE (git, offline, $0): since the baseline
       commit 39c9d997 the six fingerprinted stage2 files moved stage2_prompts +20/-3 (FOUR new GROUNDING rules on

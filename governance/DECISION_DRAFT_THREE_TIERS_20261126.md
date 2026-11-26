@@ -178,3 +178,101 @@ a fraction of the cost and with a promotion path that (a) does not have.
   `check_declaration_consumers.py` exists for.
 - The singleton tier's identity is a function of `embed_dim: 512` (MRL) and `embed_text_truncation: 1500`. Any future
   "why are there so many singletons?" answer must start there, not at the extractor.
+
+---
+
+# ADDENDUM 2026-11-26 11:17 — CONTENT TYPES, THE SKIP UNIT, THE GUARANTEE LADDER, AND THE MARKET CROSS-EXAMINATION
+
+## 10. WHICH CONTENT TYPES ARRIVE, AND ON WHICH LEG (measured, live)
+
+Five types are declared (`config/content_types.yaml`): `principle`, `process_template`, `process_instance`,
+`tool_instruction`, `growth_edge`. **They are not produced by one prompt and they are not deferred to a later stage —
+the division is by LEG, and it is decided at extraction time.**
+
+| leg | what its prompt teaches | measured on `corpus-pass-20261124` |
+|---|---|---|
+| convergent (4,721 targets) | **principle only** — `stage2_prompts.py:367` ("this CONVERGENT path synthesizes Foundation Blocks, so emit `principle`") and `:537` ("**principle-only by design**, BUG-231") | 3,757 rows, **3,757 principle (100%)** |
+| single-source (13,857, RUNNING) | the full 5-type decision procedure (`:608-614`) | 368 rows: **principle 313 · process_template 38 · tool_instruction 9 · process_instance 7 · growth_edge 1** |
+| singleton (42,772 — pending your decision) | the same 5 roles; its golden is taught with all of them (`stage2_fewshot_single_source.yaml`: principle 3, process_template 2, tool_instruction 7, process_instance 1, growth_edge 1) | not started |
+
+**So the answer to "when are the other four extracted?" is: they already are — legs 2 and 3, not S4/S5.** Quality on the
+live leg: **0 rows with empty evidence, 0 flagged as summary, and all six body fields non-empty on all five types**
+(min body 87–150 chars) — i.e. BUG-152's per-type body schema is holding in production, not just in its test.
+
+## 11. WHAT "RE-EXTRACTING THE BASELINE CLUSTER" ACTUALLY MEANS
+
+Three different activities get collapsed into that phrase, and only the third is expensive:
+
+1. **Derived rebuild** (S1 chunk → S1.3 prefilter → S1.5 cluster): always full, always from all sources, ~9 minutes,
+   and nothing is lost because it is recomputed. Its ids are LOCATORS and change every batch.
+2. **Extraction** (S2): expensive, ~10.1 s per unit measured this sitting.
+3. **The skip decision**, whose unit of reuse is **the cluster's INPUT — its ordered member list — not the principle's
+   text.** Hence:
+
+| what happened to a cluster since the baseline | is it re-extracted? |
+|---|---|
+| identical member list, in order | **skipped** (`--delta-from`, `ordered_key`) |
+| gained ONE member (a new book corroborated it) | **re-extracted whole** — its input changed, so the principle must account for the new passage |
+| re-ordered members | re-extracted (deliberate: sampling walks the list) |
+| brand new | extracted |
+
+**So: no, we do not re-extract the whole corpus each batch; yes, an already-extracted principle whose cluster was
+touched is extracted again.** The old row is never deleted (append-only); the new one is a different `fb_id` because
+`fb_id = sha256(name|definition)`. What stops the pair becoming two rows in the store is the S6 concept gate (§4).
+
+## 12. THE GUARANTEE LADDER — what is guaranteed, what is bounded, what is simply absent
+
+This is the honest answer to "what guarantees S2 does not paraphrase the same principle again or invent one".
+
+| property you would want | mechanism that provides it | status |
+|---|---|---|
+| the claim is anchored in text that exists in the corpus | evidence passages drawn verbatim; 98.3% at `covers>=0.80`, 0 empty this run | **strong** |
+| the claim is entailed by its OWN evidence | S5 DeBERTa NLI, fail-closed (D2298) | **strong — but row-internal** |
+| the same input never yields two rows | `fb_id` content hash + within-run twins (0 measured) | **strong** |
+| a REWORDED input never yields a second row for the same concept | S4 MinHash 0.9 + S6 `concept_key` (name tokens) | **BOUNDED — 72% name survival (D-3118), paraphrase tier default OFF: a ~28% hole** |
+| repetition cannot fake corroboration | `is_convergent = |source_ids| >= 2`, where `source_ids` are **WORK identities** (canonical `author|title`, D2176/D2376) | **STRONG** — a paraphrase of the same book cannot mint a second source. This is the property the literature says most systems get wrong (§13) |
+| corroboration accrues as the corpus grows | `evidence_accumulator` (D-3117, idempotent, monotonic, tested) | **ABSENT from the batch path — manual pass only** |
+| two sources that DISAGREE are recorded as a disagreement | — | **ABSENT** (the concept gate offers `concept_supersede_review` on divergence, but there is no contradiction object) |
+
+**Verdict on the user's fear, stated plainly: S2 cannot invent a principle with no textual basis (S5 would fail it),
+and it cannot manufacture corroboration from one book (work-identity sources). It CAN restate one idea twice under two
+names, and that is the ~28% hole — measured, counted, and currently switched off rather than closed.**
+
+## 13. MARKET CROSS-EXAMINATION (arXiv API, live this sitting; primary abstracts, not summaries)
+
+| source | what it establishes | how our design compares |
+|---|---|---|
+| **2609.30813** *A Benchmark and Diagnostic Study of Epistemic Admission in Shared Agent Memory* (Correlated Promotion Benchmark) | "repeated claims may be mistaken for independent evidence… an agent may copy or paraphrase a retrieved belief". Admission must be decided, not assumed. | We are **structurally ahead** on the failure it names: corroboration counts WORKS, not rows. We are **behind** on admission: no record of "this concept was already admitted". |
+| **1902.03889** *A Survey on Truth Discovery* | conflicts across sources are resolved by modelling **source reliability** jointly with the claim | we have **no source-reliability model** — two books are weighted equally. Acceptable now; it is the next ontological debt. |
+| **2507.21438** *Evo-DKD: ontology evolution with LLMs*; belief revision (AGM minimal change: **1405.0795**, **cs/0003031**, **cs/0212053**) | an update must be a **minimal change** to an existing belief set, versioned, with explicit supersession — not a rebuild | our append-only + supersession model matches; the missing piece is the **versioned/temporal edge** (when did we come to believe this) |
+| **2210.12654**, **1005.4298** cross-document coreference | identity across documents is a first-class, expensive problem; surface-form identity is a floor, not a ceiling | exactly the role `concept_key` plays, and exactly why the paraphrase tier is measured-necessary |
+| **2608.01269**, **2503.06474** (GraphRAG, hierarchical + incremental); **RecMem** (memory consolidation for long-running agents) | knowledge should be **consolidated at boundaries**, over a hierarchy — not re-derived per item | our batch boundary is precisely the missing hook for `evidence_accumulator` |
+
+**What the literature converges on, and it is not "wait":** separate **admission** from **promotion**; promote by
+monotone, versioned accumulation; consolidate at boundaries; and keep the tail **addressable** rather than discarding it.
+
+## 14. THE ULTIMATE RECOMMENDATION — HOLD AT **SERVING**, NOT AT **EXTRACTION**
+
+The strongest case for holding the tail is precision: a principle stated once, in one book, may be that author's
+idiosyncrasy. That case is real — but it is an argument about **what you serve by default**, not about **what you
+extract**. Deferring extraction:
+
+- makes recall a function of how redundant the library happens to be, so a true principle stated once never enters;
+- has no stopping rule while the corpus keeps growing;
+- is **more expensive** than the alternative, because extraction is the non-idempotent step and promotion is a
+  deterministic join that costs nothing;
+- contradicts the store's own composition — **7,331 of 11,050 committed FBs (66%) are already non-convergent**, so
+  Maxwell's knowledge base has never been a convergent-only object.
+
+**Therefore: extract the tail (declared slice first), and put the gate where it belongs — on retrieval.**
+Concretely, three cheap moves, in order:
+
+1. **`evidence_tier` as a first-class, re-derivable field** (`convergent | single-source | singleton`) plus the
+   promotion pass at the batch boundary (§6.2). Serving defaults to `convergent`; the tail is addressable on request.
+   A user asking "what is well-established?" gets convergence; a user asking "has anyone said anything about X?" gets
+   the tail. **That is the best of both, and it is the option neither "extract all" nor "wait" offers.**
+2. **Turn the paraphrase tier into a COUNTER before a merger** — report how many incoming rows it *would* have matched.
+   A counted 28% hole is a measured defect; an uncounted one is drift.
+3. **Add the contradiction channel** the literature says is missing: when the concept gate sees the same `concept_key`
+   with a divergent body, record a disagreement object rather than choosing silently. Today it routes to
+   `concept_supersede_review`, which is an owner queue — that is the right floor, but it leaves no queryable record.

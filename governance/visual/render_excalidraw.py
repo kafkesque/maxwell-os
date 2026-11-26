@@ -56,34 +56,40 @@ STYLE: dict[str, Any] = {
     "arrow_gap": 6,
 }
 
-#: One declared look per node kind, so a diagram is read by COLOUR before it is read by text.
-#: KIND = IMPLEMENTATION STATE + ROLE. Colour alone is never the only cue: the dashed stroke is the
-#: second channel, so the drawing survives a greyscale print and a colour-blind reader (accessibility is a
-#: requirement of a decision aid, not a courtesy).
-KIND_STYLE: dict[str, dict[str, Any]] = {
-    "stage": {"bg": "#e7f5ff", "stroke": "#1971c2"},                       # built, does work
-    "gate": {"bg": "#fff3bf", "stroke": "#e67700"},                        # built, can REFUSE
-    "state": {"bg": "#e6fcf5", "stroke": "#0ca678"},                       # built, durable record
-    "artifact": {"bg": "#f8f9fa", "stroke": "#495057"},                    # a file on disk
-    "decision": {"bg": "#f3f0ff", "stroke": "#6741d9"},                    # a branch / a leg
-    "danger": {"bg": "#fff0f6", "stroke": "#a61e4d"},                      # BUILT and loses evidence TODAY
-    "missing": {"bg": "#f1f3f5", "stroke": "#868e96", "dashed": True},     # built but NOT WIRED (no caller)
-    "planned": {"bg": "#e3f2fd", "stroke": "#1c7ed6", "dashed": True},     # proposed, NO code yet
-    "human": {"bg": "#ffe3e3", "stroke": "#c92a2a", "heavy": True},        # needs the owner's word
+#: COLOUR MEANS EXACTLY ONE THING: implementation STATE. Role is TEXT on the node (KIND_ROLE).
+#: This is the owner's rule — "icon = type, colour = state, size = importance" — and v1 broke it by
+#: colouring ROLE, which is why S1.3 / S5 / S6 read as "the yellow stages" instead of "the gates".
+#: Six states, the same six the ATLAS uses, so a reader who learns the palette once can read both.
+STATE_STYLE: dict[str, dict[str, Any]] = {
+    "built": {"bg": "#e7f5ff", "stroke": "#1971c2"},                    # wired, does work
+    "gate": {"bg": "#fff3bf", "stroke": "#e67700"},                     # wired, can REFUSE
+    "human": {"bg": "#ffe3e3", "stroke": "#c92a2a", "heavy": True},     # only the owner can move it
+    "danger": {"bg": "#fff0f6", "stroke": "#a61e4d"},                   # wired, and LOSES evidence today
+    "unwired": {"bg": "#f1f3f5", "stroke": "#868e96", "dashed": True},  # code exists, nothing calls it
+    "planned": {"bg": "#e3f2fd", "stroke": "#1c7ed6", "dashed": True},  # proposed, NO code yet
 }
 
-#: The legend text, one line per kind. A diagram that uses a colour without saying what it means is
-#: decoration; this is the difference between a drawing and a map.
+#: ROLE is a word, not a colour. kind -> (default state, the word written on the node).
+KIND_ROLE: dict[str, tuple[str, str]] = {
+    "stage": ("built", "STAGE"),
+    "gate": ("gate", "GATE"),
+    "state": ("built", "RECORD"),        # a durable record on disk is BUILT, not a stage of its own
+    "artifact": ("built", "FILE"),
+    "decision": ("built", "LEG"),
+    "danger": ("danger", "LOSS"),
+    "missing": ("unwired", "NOT WIRED"),
+    "planned": ("planned", "PLANNED"),
+    "human": ("human", "OWNER"),
+}
+
+#: The legend: one line per STATE, because state is the only thing colour is allowed to say.
 LEGEND: list[tuple[str, str]] = [
-    ("stage", "BUILT — does work"),
-    ("gate", "BUILT — can refuse a row / a commit"),
-    ("state", "BUILT — durable record on disk"),
-    ("artifact", "BUILT — an artefact file"),
-    ("decision", "BUILT — a branch or a leg"),
-    ("danger", "BUILT — and it LOSES evidence today"),
-    ("missing", "BUILT BUT NOT WIRED — code exists, nothing calls it"),
-    ("planned", "PLANNED — proposed, NO code yet"),
+    ("built", "BUILT — wired, does work"),
+    ("gate", "BUILT — and can REFUSE a row or a commit"),
     ("human", "OWNER WORD — nothing else can move it"),
+    ("danger", "BUILT — and it LOSES evidence today"),
+    ("unwired", "BUILT BUT NOT WIRED — code exists, nothing calls it"),
+    ("planned", "PLANNED — proposed, NO code yet"),
 ]
 
 #: Excalidraw's own defaults, named rather than repeated at every element (C20).
@@ -152,11 +158,11 @@ def _text_el(el_id: str, x: int, y: int, w: int, h: int, text: str, size: int,
     }
 
 
-def _box(el_id: str, x: int, y: int, w: int, h: int, kind: str,
+def _box(el_id: str, x: int, y: int, w: int, h: int, state: str,
          text_el_id: str | None, *, dashed: bool | None = None,
          heavy: bool | None = None) -> dict[str, Any]:
-    """One rounded rectangle. `dashed`/`heavy` default to the KIND's own declaration (C12)."""
-    style = KIND_STYLE.get(kind, KIND_STYLE["stage"])
+    """One rounded rectangle. Colour = STATE only. `dashed`/`heavy` default to that state's look (C12)."""
+    style = STATE_STYLE.get(state, STATE_STYLE["built"])
     if dashed is None:
         dashed = bool(style.get("dashed"))
     if heavy is None:
@@ -244,15 +250,25 @@ def build(diagram: dict[str, Any]) -> dict[str, Any]:
         for ni, node in enumerate(lane.get("nodes") or []):
             nid = f"{diagram['id']}-{node['id']}"
             kind = str(node.get("kind") or "stage")
+            # ROLE is written, STATE is coloured: a kind gives a default state, a node may override it.
+            default_state, role_word = KIND_ROLE.get(kind, ("built", "STAGE"))
+            state = str(node.get("state") or default_state)
+            role_word = str(node.get("role") or role_word).upper()
             text = str(node.get("text") or "")
             size = int(node.get("size") or st["text_size"])
-            h = max(node_h, _text_h(text, size) + 20)
+            # The role tag is typography doing the work the colour used to do (MDS: 80% text).
+            tag = role_word if node.get("role_tag", True) else ""
+            tag_h = _text_h(tag, int(st["note_size"])) + 4 if tag else 0
+            h = max(node_h, _text_h(text, size) + 20 + tag_h)
             w = node_w
             tid = f"{nid}-t" if text else None
-            elements.append(_box(nid, lane_x, y, w, h, kind, tid))
+            elements.append(_box(nid, lane_x, y, w, h, state, tid))
+            if tag:
+                elements.append(_text_el(f"{nid}-role", lane_x + 10, y + 6, w - 20, tag_h,
+                                         tag, int(st["note_size"]), align="left"))
             if tid:
-                elements.append(_text_el(tid, lane_x + 8, y + 6, w - 16, h - 12, text, size,
-                                         container=nid))
+                elements.append(_text_el(tid, lane_x + 8, y + 6 + tag_h, w - 16, h - 12 - tag_h,
+                                         text, size, container=nid))
             centre[str(node["id"])] = (lane_x, y, w, h)
             y += h + int(st["row_gap"])
             note = str(node.get("note") or "")
@@ -296,11 +312,11 @@ def build(diagram: dict[str, Any]) -> dict[str, Any]:
     if diagram.get("legend", True):
         lx, ly = int(st["margin"]), y_bottom + 44
         sw = 22
-        for kind, meaning in LEGEND:
-            label = f"{kind}: {meaning}"
+        for state, meaning in LEGEND:
+            label = f"{state.upper()} · {meaning}"
             w = _text_w(label, int(st["note_size"]))
-            elements.append(_box(f"{diagram['id']}-leg-{kind}", lx, ly, sw, sw, kind, None))
-            elements.append(_text_el(f"{diagram['id']}-legtxt-{kind}", lx + sw + 8, ly + 2,
+            elements.append(_box(f"{diagram['id']}-leg-{state}", lx, ly, sw, sw, state, None))
+            elements.append(_text_el(f"{diagram['id']}-legtxt-{state}", lx + sw + 8, ly + 2,
                                      w, sw, label, int(st["note_size"]), align="left"))
             lx += sw + 8 + w + 40
             if lx > 1500:
@@ -367,12 +383,29 @@ def _selftest() -> int:
             if box is None or {"type": "text", "id": e["id"]} not in (box.get("boundElements") or []):
                 print("FAIL container: a text/rectangle binding is one-sided")
                 ok = False
-    # an unknown kind must render (fail-open to 'stage'), never KeyError
+    # an unknown kind must render (fail-open to 'built'), never KeyError
     spec["diagrams"][0]["lanes"][0]["nodes"][0]["kind"] = "not-a-kind"
     if "t" not in render_all(spec):
         print("FAIL kind: an undeclared kind crashed the renderer")
         ok = False
-    print("selftest: " + ("PASS (5 controls)" if ok else "FAIL"))
+    # JB — one decision per element: colour may only say STATE, so every fill/stroke pair must be a
+    # declared state pair. A stray hex is how a poster starts lying about its own legend.
+    pairs = {(v["bg"], v["stroke"]) for v in STATE_STYLE.values()}
+    bad = {(e["backgroundColor"], e["strokeColor"]) for e in doc["elements"]
+           if e["type"] == "rectangle"} - pairs
+    if bad:
+        print(f"FAIL colour: {len(bad)} rectangle(s) use a colour that is not a state")
+        ok = False
+    # JB — role must be TEXT: every node needs its role word on the face of the drawing.
+    roles = [e for e in doc["elements"] if e["id"].endswith("-role")]
+    if len(roles) != 3:
+        print(f"FAIL role: expected a role tag on all 3 nodes, found {len(roles)}")
+        ok = False
+    # MDS — states visible at rest: the legend must name every state the palette can paint.
+    if {state for state, _ in LEGEND} != set(STATE_STYLE):
+        print("FAIL legend: a state can be painted that the legend never explains")
+        ok = False
+    print("selftest: " + ("PASS (8 controls)" if ok else "FAIL"))
     return 0 if ok else 1
 
 

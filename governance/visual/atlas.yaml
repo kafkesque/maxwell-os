@@ -1,7 +1,10 @@
-# ROLE OF THIS FILE (2026-11-26): this is the POSTER - one mental model, few words, colour = ROLE
-# (stage/gate/human). The DECISION artefact is governance/visual/atlas_v2.yaml -> atlas.html, where colour
-# means IMPLEMENTATION STATE only and the role is a text badge. Two artefacts, two jobs; do not merge them
-# and do not read a colour here as a state.
+# ROLE OF THIS FILE (corrected 2026-11-26): this is the POSTER - one mental model, few words, and
+# COLOUR = IMPLEMENTATION STATE here too (built | gate | human | danger | unwired | planned), identical
+# to the atlas palette. ROLE is a WORD printed on the node (STAGE / GATE / RECORD / FILE / LEG / LOSS /
+# NOT WIRED / PLANNED / OWNER). v1 coloured role and the owner read amber as "the yellow stages"; the
+# exception was removed rather than documented. To colour a node differently, set `state:` on the node;
+# `kind:` only supplies the role word and a default state. The DECISION artefact is atlas_v2.yaml ->
+# atlas.html: same encoding, more detail per stage. Two artefacts, two jobs; identical legend.
 # governance/visual/atlas.yaml — THE CONTENT of every diagram. The renderer owns geometry only.
 #
 # HOW TO UPDATE A DIAGRAM (the owner's requirement: no re-drawing, ever):

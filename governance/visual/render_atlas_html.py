@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 """governance/visual/render_atlas_html.py — the ATLAS: YAML -> one self-contained HTML page.
 
-DESIGN BRIEF (declared, so it can be argued with). Four designers, four constraints:
+DESIGN BRIEF (declared, so it can be argued with). The owner's standing rule-set, and where each
+rule is ENFORCED in this file. A rule with no enforcement point is a slogan.
 
-  JACK BUTCHER (Visualize Value) — ONE IDEA PER FRAME, and the NUMBER is the hook. So every card
-  leads with a single sentence a non-specialist can repeat, and the measurement is set in the type,
-  not buried in prose.
+  JACK BUTCHER — constraints are the product; remove until it hurts; ONE DECISION PER ELEMENT
+  (icon = type, colour = STATE, size = importance).
+    enforced: colour is the six-value STATE palette and nothing else (_selftest "colour"), role is a
+    text badge, and the one sentence a non-specialist can repeat is the card's `one_liner`, set in
+    600 weight above the rows.
 
-  EDWARD TUFTE — SMALL MULTIPLES: the same card shape for every stage, so the eye compares like with
-  like; high data-ink, no chartjunk, no decoration that is not data. Hence ONE template, no icons.
+  MATT D. SMITH — test EMPTY STATES first; states VISIBLE AT REST, never hover-only; typography does
+  80% of the work; 4px base grid, no optical adjustments.
+    enforced: `<p id="empty">` ships in the DOM (hidden only by a filter being active, never by
+    hover); the state badge is a child of the card, not a :hover rule; spacing is checked against
+    the 4px grid (_selftest "grid").
 
-  DIETER RAMS — LESS, BUT BETTER. Nothing here is animated, rounded for charm, or colour-coded twice.
-  Colour means exactly one thing (implementation state) and role is a TEXT BADGE, because the first
-  version of this drew both in colour and the owner read "amber" as "stage" instead of "gate".
+  RASMUS ANDERSSON — infrastructure invisible; consistency at the SYSTEM level; every interactive
+  element has resting + hover + active; density is a feature.
+    enforced: nav links and the filter input each declare all three states in CSS, plus :focus-visible;
+    one card template for every stage, so consistency is systemic not per-card.
 
-  BRET VICTOR — the artefact must be UPDATABLE without re-drawing: this file is generated from
-  atlas_v2.yaml, so a pipeline change is a text edit plus one command, and `--check` turns "the
-  drawing is stale" into an exit code.
+  WHY THIS FILE IS GENERATED (the "updatable without re-drawing" constraint): it is a pure function
+  of governance/visual/atlas_v2.yaml, so a pipeline change is a text edit plus one command, and
+  `--check` turns "the drawing is stale" into an exit code. An illustration that must be redrawn by
+  hand after every pipeline change is a second source of truth, i.e. a future lie.
+
+  HISTORY, KEPT SO IT CANNOT BE REPEATED: v1 of this drawing encoded ROLE in colour; the owner read
+  "amber" as "stage" instead of "gate". That is what "one decision per element" forbids.
 
 WHAT THIS IS NOT: not a poster and not a dashboard. A poster is for remembering; this is for
 DECIDING, so it carries the mechanism, the rules, the knobs and the failure modes of every stage.
@@ -30,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -51,44 +63,58 @@ STATE: dict[str, tuple[str, str]] = {
 }
 
 CSS = """
-:root{--ink:#16191d;--muted:#5c6672;--line:#dfe3e8;--bg:#fff}
+:root{--ink:#16191d;--muted:#5c6672;--line:#dfe3e8;--bg:#fff;--g:4px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
- font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,sans-serif;
+ font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,sans-serif;
  -webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
-h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}
-h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
- margin:56px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.sub{color:var(--muted);max-width:70ch;margin:0 0 8px}
-.gen{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
-nav{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);
- border-bottom:1px solid var(--line);padding:10px 0;z-index:9;margin:22px 0 0}
-nav a{color:var(--ink);text-decoration:none;margin-right:18px;font-weight:600;font-size:13px}
-nav input{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:13px;width:230px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
-.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
-.chip b{font-variant-numeric:tabular-nums;margin-right:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.wrap{max-width:1200px;margin:0 auto;padding:48px 32px 96px}
+h1{font-size:32px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;
+ text-transform:uppercase;color:var(--muted);margin:48px 0 16px;padding-bottom:8px;
+ border-bottom:1px solid var(--line)}
+.sub{color:var(--muted);max-width:72ch;margin:0 0 8px}
+.gen{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);margin-bottom:16px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);
+ padding:12px 0;z-index:9;margin-top:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;
+ border-bottom:2px solid transparent;padding-bottom:4px}
+nav a:hover{border-bottom-color:var(--line)}
+nav a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+nav a:active{color:var(--muted)}
+nav input{border:1px solid var(--line);border-radius:4px;padding:8px 12px;font:13px/1 inherit;
+ background:var(--bg);color:var(--ink);width:240px}
+nav input:hover{border-color:var(--muted)}
+nav input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+nav input:active{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600}
+.chip b{font-variant-numeric:tabular-nums;margin-right:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(344px,1fr));gap:16px}
 .card{border:1px solid var(--line);border-top:4px solid var(--line);border-radius:8px;
- padding:16px 16px 14px;background:#fff}
+ padding:16px;background:var(--bg)}
 .card.dashed{border-style:dashed;border-top-style:solid}
-.no{font:600 12px/1 ui-monospace,monospace;color:var(--muted)}
-.ttl{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:6px 0 2px}
-.role{font:11px/1 ui-monospace,monospace;letter-spacing:.08em;color:var(--muted)}
-.one{font-size:15px;margin:10px 0 12px;font-weight:600}
-.badge{display:inline-block;font:11px/1 ui-monospace,monospace;letter-spacing:.06em;
- border-radius:4px;padding:4px 6px;margin-bottom:6px}
-.row{margin:10px 0 0}
-.k{font:11px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-ul{margin:4px 0 0;padding-left:18px}
-li{margin:3px 0}
-code{font:12px/1.45 ui-monospace,monospace;background:#f6f7f9;padding:1px 4px;border-radius:3px}
-.io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:13px}
-.io div{background:#f8f9fa;border-radius:6px;padding:8px}
-.foot{margin-top:60px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-@media print{nav{display:none}.wrap{max-width:none;padding:0}.grid{grid-template-columns:1fr 1fr}
- a{color:inherit}}
+.no{font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--muted)}
+.ttl{font-size:16px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:8px 0 4px}
+.role{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--muted)}
+.one{font-size:15px;margin:12px 0;font-weight:600;line-height:1.4}
+.badge{display:inline-block;font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;
+ border-radius:4px;padding:4px 8px;margin:0 0 12px}
+.row{margin-top:12px}
+.k{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--muted);
+ text-transform:uppercase;margin-bottom:4px}
+ul{margin:0;padding-left:16px}
+li{margin:4px 0}
+code{font:12px/1.45 ui-monospace,Menlo,monospace;background:#f4f6f8;padding:0 4px;border-radius:4px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px}
+.io>div{background:#f8f9fa;border-radius:4px;padding:8px}
+.io .k{margin-bottom:4px}
+#empty{display:none;margin:32px 0;padding:24px;border:1px dashed var(--line);border-radius:8px;
+ color:var(--muted);font-size:14px}
+.foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+@media print{nav{display:none}.wrap{max-width:none;padding:0}
+ .grid{grid-template-columns:1fr 1fr}.card{break-inside:avoid}
+ a{color:inherit}h1{font-size:22px}}
 """
 
 
@@ -161,7 +187,7 @@ def build(spec: dict[str, Any]) -> str:
                     f'<h2>{html.escape(str(layer["title"]))}</h2>'
                     f'<p class="sub">{_md(str(layer.get("subtitle") or ""))}</p>'
                     f'<div class="chips">{chips}</div>'
-                    f'<div class="grid">{"".join(_card(c) for c in cards)}</div></section>')
+                    f'<p id="empty">No card matches that filter. Clear it to see all cards — nothing is hidden at rest; only your filter hides a card.</p><div class="grid">{"".join(_card(c) for c in cards)}</div></section>')
     legend = "".join(
         f'<span class="badge" style="background:{bg};color:{fg};border:1px solid {fg};'
         f'margin-right:8px">{label}</span>'
@@ -190,9 +216,25 @@ def build(spec: dict[str, Any]) -> str:
         'c.style.display=(!v||c.dataset.text.toLowerCase().includes(v))?"":"none";});'
         'document.querySelectorAll("section").forEach(s=>{'
         'const any=[...s.querySelectorAll(".card")].some(c=>c.style.display!=="none");'
-        's.style.display=any?"":"none";});});'
+        's.style.display=any?"":"none";});document.getElementById("empty").style.display='
+        '(document.querySelectorAll(".card").length && ![...document.querySelectorAll(".card")].some(c=>c.style.display!=="none"))?"block":"none";});'
         '</script></body></html>'
     )
+
+
+def _spacing_off_grid(css: str) -> list[str]:
+    """Every padding/margin/gap value must be a multiple of 4px (MDS). Returns the offenders."""
+    bad: list[str] = []
+    for prop, value in re.findall(r"\b(padding|margin|gap)(?:-[a-z]+)?:\s*([^;}]+)", css):
+        for token in value.replace(",", " ").split():
+            m = re.fullmatch(r"(-?\d+)px", token.strip())
+            if m and int(m.group(1)) % 4 != 0:
+                bad.append(f"{prop}: {token.strip()}")
+    return bad
+
+
+def _hexes(text: str) -> set[str]:
+    return {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}", text)}
 
 
 def _selftest() -> int:
@@ -204,6 +246,9 @@ def _selftest() -> int:
         {"no": "2", "title": "U", "role": "RAIL", "state": "planned", "one_liner": "two"},
     ]}]}
     doc = build(spec)
+    cards = re.findall(r"<article.*?</article>", doc, re.S)
+    state_colours = {c for triple in STATE.values() for c in (triple[0], triple[1])}
+    cards_ok = len(cards) == 2
     checks = [
         ("deterministic", build(spec) == doc),
         ("one card per card", doc.count('<article class="card') == 2),
@@ -212,11 +257,26 @@ def _selftest() -> int:
         ("code mark rendered, not raw backticks", "<code>code</code>" in doc and "`code`" not in doc),
         ("role is a badge, never a colour", 'class="role"' in doc),
         ("no script tag escapes text", "&lt;script" not in doc),
+        ("empty state present at rest", 'id="empty"' in doc and "#empty{display:none" in doc.replace("\n", "")),
+        # JB: one decision per element — colour can only mean STATE, inside a card.
+        ("colour inside a card is STATE and nothing else",
+         cards_ok and all(_hexes(c) <= state_colours for c in cards)),
+        # MDS: states visible at rest — the badge is in the markup, not behind :hover.
+        ("state is visible without hovering",
+         cards_ok and all('class="badge"' in c and "hover" not in c for c in cards)),
+        # MDS: 4px base grid, no optical adjustments.
+        ("spacing is on the 4px grid", not _spacing_off_grid(CSS)),
+        # MDS: typography does the work — no icon set, no emoji.
+        ("no icons or emoji (text does the work)",
+         "<img" not in doc and not any(ord(ch) > 0x1F000 for ch in doc)),
+        # RA: every interactive element declares resting + hover + active.
+        ("every interactive element has 3 states",
+         all(f"{sel}:hover" in CSS and f"{sel}:active" in CSS for sel in ("nav a", "nav input"))),
     ]
     for name, good in checks:
         print(f"  {'ok  ' if good else 'FAIL'} {name}")
         ok = ok and good
-    print("selftest: " + ("PASS (7 controls)" if ok else "FAIL"))
+    print(f"selftest: " + ("PASS (%d controls)" % len(checks) if ok else "FAIL"))
     return 0 if ok else 1
 
 

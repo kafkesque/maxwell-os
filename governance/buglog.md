@@ -62155,3 +62155,31 @@ BUG-1749's text (and my own earlier statements this session) describe the embedd
 unaffected — the claim under audit is `pipeline/principle_index.py`'s PRE-EXTRACTION dedup, which still has no consumer
 — but the sentence "the paraphrase tier is default OFF" is now FALSE wherever it appears, so it is corrected here
 rather than left to be repeated by the next reader.
+
+### ADDENDUM TO BUG-1750 (2026-11-26, second finding in the same reader) — `content_type` IS ABSENT FROM THE DETERMINISTIC INCUMBENT LOOKUP, SO **CROSS-TYPE COEXISTENCE IS STRUCTURALLY IMPOSSIBLE**
+
+Asked by the owner: *"should we have more content-type evolution scenarios — singleton growth_edge → convergent
+principle, single-source process_template → convergent process_template, and so on?"* The answer required reading what
+the gate names as an incumbent. It names any row with the same `concept_key`, and **`concept_key` is minted from NAME
+TOKENS ONLY (D-3118 Phase A)** — type is not in it, and `concept_incumbent()` does not filter by it:
+
+```
+SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? ORDER BY rowid LIMIT 1     -- no content_type
+```
+
+D-3624 (a) added `content_type` scoping to the **embedding-recall** tier and to nothing else. Consequence:
+
+- a stored **principle** blocks a new **process_template** of the same concept (and vice versa) — the row is refused as
+  `concept_skip` / `concept_hold` / `concept_supersede_review`, none of which writes;
+- therefore cross-type evolution is not a missing *prompt*, it is a missing *scope*. Scenario 10 in
+  `governance/visual/atlas_v2.yaml#legtype` ("a principle AND a process_template for one concept") is impossible today
+  for the same reason a quarantined row can veto a fresh one.
+
+**This makes the fix direction in (a)/(b) a three-part scope, not a two-part one:** served (`PASS`, not a duplicate) ·
+same run · **same `content_type`**. The third part costs one clause in the SQL and one control, and it is a
+PREREQUISITE for any type-evolution work — otherwise every such row is refused before it is ever compared.
+
+**What is NOT changed by this:** no re-extraction and no corpus re-run. The convergent leg's 3,757 rows stay valid; a
+convergent `process_template` would be NEW rows from a NEW prompt, not a correction of old ones.
+
+

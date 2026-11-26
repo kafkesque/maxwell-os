@@ -1727,3 +1727,44 @@ guard on a disabled path is a comment, not a control.
 **Where it does not apply:** where the population genuinely IS the whole table and the writer can act on any row — e.g.
 a uniqueness constraint, or a census. The rule is about **readers that REFUSE**, because a refusal is a decision that
 nobody reviews.
+
+## CANDIDATE RULE (2026-11-26, BUG-1750 second half) — A RAIL'S REPUTATION IS A CLAIM, AND A CLAIM WITH NO DOOR-CENSUS IS AN ASSUMPTION
+
+**The rule, in one line:** the standing instruction *"do not recall from memory, verify"* applies to the **rails**
+exactly as it applies to a bug — before trusting that a gate protects something, run the census that proves the gate is
+reachable, scoped, and read by something.
+
+**Why it earned a rule.** Four rails this week were believed because their *docstrings* described correct behaviour:
+the concept gate's comment said a QUARANTINE row must never be named (the SQL named one); `evidence_accumulator.py`
+described monotone accumulation (no stage called it); the singleton prefilter was armed while the ruling refused it;
+`principle_index.py` advertised a pre-extraction dedup nothing ran. In every case the **document was right and the door
+was absent**, and reading the document was mistaken for verifying the door.
+
+**The three controls:** (1) for every gate, name its **caller** and its **scope** in one sentence — a gate with no
+named caller is a library; (2) plant a row that the gate must REFUSE and prove it refuses (a control that fails without
+the gate); (3) when two readers answer one question at different sensitivities, the one that is ON must be at least as
+guarded as the one that is OFF.
+
+**Where it does not apply:** a rail whose subject is a human act (an owner gate). There is no door to knock on; the
+census is the question itself.
+
+## CANDIDATE RULE (2026-11-26, BUG-1750 second half) — A RAIL'S REPUTATION IS A CLAIM, AND A CLAIM WITH NO DOOR-CENSUS IS AN ASSUMPTION
+
+**The rule, in one line:** the standing instruction *"do not recall from memory, verify"* applies to the **rails**
+exactly as it applies to a bug — before trusting that a gate protects something, run the census that proves the gate is
+reachable, scoped, and read by something.
+
+**Why it earned a rule.** Four rails this week were believed because their *docstrings* described correct behaviour:
+the concept gate's comment said a QUARANTINE row must never be named (the SQL named one); `evidence_accumulator.py`
+described monotone accumulation (no stage called it); the singleton prefilter was armed while the ruling refused it;
+`principle_index.py` advertised a pre-extraction dedup nothing ran. In every case the **document was right and the door
+was absent**, and reading the document was mistaken for verifying the door.
+
+**The three controls:** (1) for every gate, name its **caller** and its **scope** in one sentence — a gate with no
+named caller is a library; (2) plant a row that the gate must REFUSE and prove it refuses (a control that fails without
+the gate); (3) when two readers answer one question at different sensitivities, the one that is ON must be at least as
+guarded as the one that is OFF.
+
+**Where it does not apply:** a rail whose subject is a human act (an owner gate). There is no door to knock on; the
+census is the question itself.
+

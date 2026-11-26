@@ -1,0 +1,432 @@
+# governance/visual/atlas_v2.yaml — THE ATLAS: one card per stage, identical template (Tufte's small
+# multiples), one idea per card (Butcher), no chartjunk, and every claim traceable to a file or a
+# measurement. The HTML is GENERATED from this file: edit here, re-render, never re-draw.
+#
+# WHY A CARD AND NOT A BOX. A box on a canvas can hold four words; a decision needs the mechanism,
+# the rules, the knobs, the failure modes and the vocabulary for EVERY stage. So each stage is the
+# SAME card shape (compare like with like) and the poster only carries what fits on a poster.
+#
+# STATE VOCABULARY (the ONLY colour meaning — role is a separate text badge, never a colour):
+#   built    = wired, does work
+#   gate     = wired, and it can REFUSE something
+#   human    = only the owner can move it
+#   danger   = wired, and it LOSES evidence today
+#   unwired  = code exists, nothing calls it
+#   planned  = proposed, NO code yet
+#
+# ROLE badges: STAGE · GATE · OWNER · RECORD · RAIL · INSTRUMENT
+
+schema_version: "2.0"
+updated: "2026-11-26"
+
+layers:
+
+  # ════════════════════════════════════════════════════════════════════════════════════════════
+  - id: pipeline
+    title: "THE KNOWLEDGE PIPELINE"
+    subtitle: "Nine stages, three kinds of state. Read one card at a time; the poster is only the index."
+    cards:
+
+      - id: s0
+        no: "0"
+        title: "CONVERT"
+        role: STAGE
+        state: built
+        one_liner: "A book becomes text."
+        input: "EPUB / PDF / DOCX in the library"
+        output: "one .md per work  (books/md/…)"
+        mechanism:
+          - "Pandoc first, Docling for layout-heavy PDFs; each work gets its own conversion record."
+          - "The time budget is computed FROM the work (page count, size), never a fixed timeout."
+        rules:
+          - "A work that fails conversion is QUARANTINED with a reason, never silently dropped."
+          - "A short text is not automatically a failure: 250 words of 17,994 is flagged, not deleted (BUG-1423)."
+        knobs:
+          - "stage0.max_failed_ratio: 0.0"
+          - "stage0.conversion_budget.basis: the work itself"
+        fails:
+          - "~45 works are genuinely image-only and produce no text (D-3447) — OCR is the only admissible fix."
+        terms:
+          - "WORK = author | title (the identity corroboration is counted in)."
+        cost: "minutes per book · one pass · never repeated unless the source changes"
+
+      - id: s1
+        no: "1"
+        title: "CHUNK"
+        role: STAGE
+        state: built
+        one_liner: "Text becomes segments."
+        input: ".md per work"
+        output: "segments (452,410 on corpus-pass-20261124)"
+        mechanism:
+          - "Paragraph-aware splitting to a target size, then SHA-256 exact dedup across the whole run."
+        rules:
+          - "A segment keeps its work id — that is what makes 'two works agree' provable later."
+          - "Caption/alt-text prefilters run here; they remove figures from the text (BUG-1743) — which is why figures must be read from the .md, not from this checkpoint."
+        knobs:
+          - "stage1.max_segment_chars · min_segment_chars"
+        fails:
+          - "A book that converts to 250 words passes with almost nothing; flagged, not fixed, at S0."
+        terms:
+          - "SEGMENT: the atomic unit of evidence. It belongs to exactly one work."
+        cost: "~minutes · rebuilt EVERY batch · nothing here can be lost"
+
+      - id: s13
+        no: "1.3"
+        title: "PREFILTER"
+        role: GATE
+        state: gate
+        one_liner: "Is this segment worth a model call?"
+        input: "segments, in place"
+        output: "each segment marked EXTRACT or SKIP"
+        mechanism:
+          - "Regex only, no model: counts imperative verbs and procedural phrases; anti-patterns force SKIP."
+        rules:
+          - "EXTRACT needs imperatives ≥ 1 AND procedural phrases ≥ 1; everything else is SKIP."
+          - "THE RULE THIS STAGE CARRIES IS A WARNING: measured 2026-11-14 — it would SKIP 84.0% of all singletons, and 64.6% of already-committed FBs cite a cluster it SKIPs. It is a RECALL cut, not a noise cut. The declared decision is KEEP IT UNFED (config/filtering.yaml)."
+          - "'UNFED' = the rule is documented, published and NOT applied to the corpus. It exists to be available and refusable, not to run."
+        knobs:
+          - "filtering.min_text_chars: 80 · min_imperative_verbs: 1 · min_procedural_phrases: 1"
+          - "stage2.singleton_prefilter_enabled: false  (BUG-1747: it was true, and it made the leg unstartable)"
+        fails:
+          - "BUG-1747 (FIXED): the flag was armed while the ruling said unfed — a 12-day contradiction between two config files."
+        terms:
+          - "PREFILTER ≠ FILTER: it decides WHO GETS EXTRACTED, never what is true."
+        cost: "seconds · rebuilt every batch"
+
+      - id: s15
+        no: "1.5"
+        title: "EMBED + CLUSTER"
+        role: STAGE
+        state: built
+        one_liner: "Agreement becomes a shape."
+        input: "segments"
+        output: "clusters.jsonl + singletons.jsonl + a coverage proof"
+        mechanism:
+          - "bge-m3 embeddings (512-dim MRL head) → reciprocal nearest-neighbour edges (A∈topK(B) AND B∈topK(A)) → Louvain communities."
+          - "min cluster size 2, max 500, min work diversity 2; anything smaller becomes a SINGLETON record."
+          - "Coverage is verified: every segment appears exactly ONCE across clusters + singletons."
+        rules:
+          - "CONVERGENT requires ≥ 2 distinct WORKS, never 2 rows of one work."
+          - "A singleton is NOT a cluster: it is its own record (size 1) so the coverage proof can exist. It re-cuts next batch."
+        knobs:
+          - "faiss_threshold: 0.75 · neighbor_k: 50 · min_cluster_size: 2 · max_cluster_size: 500 · min_source_diversity: 2"
+          - "embed_model: bge-m3 · embed_dim: 512 · embed_text_truncation: 1500"
+        fails:
+          - "Metric change or a new book can MERGE clusters (fine) or SPLIT them (fine) — every change re-cuts identity, which is why the extraction key is the member list, not the cluster id."
+        terms:
+          - "CONVERGENT: ≥2 works. SINGLE-SOURCE: ≥2 segments, 1 work. SINGLETON: 1 segment."
+        cost: "~9 minutes · rebuilt EVERY batch"
+
+      - id: s2
+        no: "2"
+        title: "EXTRACT"
+        role: STAGE
+        state: built
+        one_liner: "A cluster becomes a claim — in three separate runs."
+        input: "clusters (or singletons), one LEG at a time"
+        output: "checkpoint.jsonl: one Foundation-Block-shaped row per extraction"
+        mechanism:
+          - "THREE LEGS: --only-convergent (4,721 clusters → 3,757 rows), --only-single-source (13,857), --only-singletons (42,772 records)."
+          - "Each leg has its OWN prompt, its own passage budget, and therefore its OWN content types — see the LEG/TYPE card."
+          - "Sampling is not reproducible by design (body survival 0% across reruns); identity is carried by concept_key, not by the words."
+        rules:
+          - "RESUME: 'the FBs are the record, the sidecars are an optimisation'. Three terminal states are skipped: extracted · summary-gated · null."
+          - "FINGERPRINT: six files. Edit any of them and resume of this run is REFUSED (BUG-614) — that is what keeps a 19-hour checkpoint honest."
+          - "ANTI-SLOP: the prompt forbids 'a summary of one passage' and 'a vague generalisation'; a summary gate and a passage gate then reject rows mechanically."
+        knobs:
+          - "passage_chars: convergent 400 · single_source 300 · singleton 2000 · probe 300"
+          - "max_workers: 1 · singleton_batch_size: 4 · checkpoint_every: 5 batches"
+        fails:
+          - "BUG-1744: three complete rows were thrown away for one missing key the driver already defaults."
+          - "Honest gap: there is no dedicated 'this is a generic description' classifier."
+        terms:
+          - "LEG = one of the three runs. FB = Foundation Block = the claim object."
+        cost: "~10 s per unit · the most expensive and least repeatable step in the system"
+
+      - id: s4
+        no: "4"
+        title: "MERGE + CLASSIFY"
+        role: STAGE
+        state: built
+        one_liner: "Rows become one row per cluster, with labels."
+        input: "S2 rows"
+        output: "S4 checkpoint: one FB per cluster + discipline / domains / labels"
+        mechanism:
+          - "Per-cluster merge to a single FB, then multi-label classification against the taxonomy."
+          - "A near-duplicate pass at definition cosine ≥ 0.92 removes rows it believes are the same."
+        rules:
+          - "Name uniqueness is enforced inside a run (D2069) so a duplicate cannot only surface at S6."
+          - "WHERE IT LOSES EVIDENCE: above 0.92 it keeps the row with more sources and DELETES the other, with its witnesses (BUG-1752)."
+        knobs:
+          - "stage4.dedup_cosine_threshold: 0.92 · max_failed_ratio: 0.01"
+        fails:
+          - "BUG-1752 (OPEN): a new book's corroboration can be deleted INSIDE the batch, before any gate is asked."
+        terms:
+          - "LABEL ≠ CLASS: labels are the published ontology; classes are what the extractor thought it was."
+        cost: "cheap per row · model-bound only for classification"
+
+      - id: s5
+        no: "5"
+        title: "VERIFY"
+        role: GATE
+        state: gate
+        one_liner: "Does this row follow from its own evidence?"
+        input: "S4 rows"
+        output: "each row PASS or QUARANTINE + epistemic_status, isor, verification_results"
+        mechanism:
+          - "DeBERTa-v3-large NLI, fail-closed: entailment of the claim against the row's own evidence passages."
+          - "The verdict writes only S5-owned columns; it never rewrites the ontology."
+        rules:
+          - "Fail-closed: an absent or uncertain verdict is not a pass (D2298)."
+          - "SCOPE: this is a WITHIN-ROW question. A contradiction is a BETWEEN-ROW relation, so S5 can never see one — asking it to would be the defect."
+        knobs:
+          - "stage5.nli_pass_threshold · nli_aggregation · stage6.commit_scope: verification_scoped"
+        fails:
+          - "Nothing about contradictions; nothing about two rows disagreeing. That is the missing channel, not a bug here."
+        terms:
+          - "PASS / QUARANTINE: the serving gate's two ends. 6,729 / 4,321 in the store today."
+        cost: "seconds per row · no engine (NLI runs on its own model)"
+
+      - id: s6
+        no: "6"
+        title: "COMMIT"
+        role: GATE
+        state: gate
+        one_liner: "Identity is decided here, not in S2."
+        input: "S5 rows"
+        output: "fbs rows + vec_fbs vectors + four receipt files"
+        mechanism:
+          - "concept gate (does this CONCEPT already exist?) → dedup gate (is it the same name+work duplicate?) → merge gate (new/unchanged/stronger/weaker/provenance) → write."
+          - "concept_key = sha256(sorted name tokens) — generation-invariant. fb_id = sha256(name|definition) — the storage key."
+        rules:
+          - "All three concept dispositions are NON-WRITES: skip · hold · supersede_review."
+          - "Verification-scoped: an existing row receives ONLY the S5 columns, so a stale checkpoint can never rewrite ratified ontology."
+          - "WHERE IT LOSES EVIDENCE TODAY: the incumbent is looked up across the WHOLE table — any run, any status, tombstone included. 1,243 of 4,251 rows (29.2%) refused; 406 (9.6%) by a QUARANTINED row (BUG-1750)."
+        knobs:
+          - "stage6.concept_key_gate.enabled: true · embedding_recall.enabled: true (review-only, threshold 0.85)"
+        fails:
+          - "BUG-1750 (OPEN, PRE-S6) — the scope of the lookup, above."
+          - "BUG-1751 (OPEN) — 'supersede_review' is a counter plus a receipt no module reads."
+        terms:
+          - "Incumbent = the row the gate names as the existing concept. Disposition = what the incoming row is allowed to do (nothing)."
+        cost: "seconds per row"
+
+      - id: acc
+        no: "✳"
+        title: "ACCUMULATE"
+        role: STAGE
+        state: unwired
+        one_liner: "The writer that would make 'append' real — built, tested, called by nothing."
+        input: "existing rows + new rows for the same concept"
+        output: "one row with a UNION of witnesses and a richer body"
+        mechanism:
+          - "pipeline/evidence_accumulator.py (D-3117): union source_ids, source_diversity = len, re-derive is_convergent, field-wise richer merge."
+          - "Idempotent and monotonic at that layer; default REPORT mode."
+        rules:
+          - "It is a JOIN over rows that already exist: $0, deterministic, no re-extraction."
+          - "No stage calls it — only its own tests and two checkers. That single fact is why 'wait until convergence' looks attractive."
+        knobs:
+          - "mode: report (default) · apply"
+        fails:
+          - "Being unplugged means a witness that arrives in a new batch is DROPPED, not appended."
+        terms:
+          - "ACCUMULATION ≠ RE-EXTRACTION: the first adds evidence to a claim, the second pays a model to say it again in different words."
+        cost: "seconds for the whole table"
+
+  # ════════════════════════════════════════════════════════════════════════════════════════════
+  - id: legtype
+    title: "WHY THE LEG DECIDES THE TYPE — AND WHY THAT IS NOW THE QUESTION"
+    subtitle: "The five content types are minted by the prompt, and the prompt is chosen by the leg. That is an architecture decision, not an epistemic one."
+    cards:
+      - id: rule
+        no: "A"
+        title: "THE RULE AS IT STANDS"
+        role: RECORD
+        state: built
+        one_liner: "Convergent clusters can only become principles."
+        input: "a cluster with ≥2 works"
+        output: "'principle' only — 3,757 of 3,757 convergent rows"
+        mechanism:
+          - "The convergent prompt asks for a synthesized Foundation Block and instructs the model to emit content_type 'principle' (BUG-231, by design)."
+          - "The single-source and singleton prompts teach all five types."
+        rules:
+          - "So a 'convergent process_template' is not refused anywhere — it is never PRODUCED."
+        knobs: []
+        fails:
+          - "Consequence, measured live: the best-evidenced content in the corpus is structurally restricted to ONE of five types, while 84 of 531 single-source rows are non-principle."
+        terms:
+          - "TYPE is minted per row by the prompt. TIER (convergent / single-source / singleton) is a property of the EVIDENCE."
+        cost: "—"
+
+      - id: matrix
+        no: "B"
+        title: "THE EVOLUTION MATRIX (what is possible today)"
+        role: RECORD
+        state: danger
+        one_liner: "Evidence can be promoted for free; type cannot move at all."
+        input: "—"
+        output: "—"
+        mechanism:
+          - "Cluster: singleton → single-source when a 2nd segment joins; → convergent when a 2nd WORK joins. Free, every batch."
+          - "Row: is_convergent is written ONCE by S1.5 from one run. No writer raises it later (the accumulator is unplugged)."
+          - "Type: growth_edge → principle requires the convergent leg to mint a principle AND the gate to let that row in. The gate refuses it as a re-word, and — sharper — the gate does not scope by content_type at all, so a concept's PRINCIPLE blocks its PROCESS_TEMPLATE."
+        rules:
+          - "The last clause is the structural one: cross-type evolution is impossible today for the same reason BUG-1750 exists."
+        knobs: []
+        fails:
+          - "Every scenario in the next card that crosses a type boundary fails for the SAME two causes: leg/prompt, and gate scope."
+        terms:
+          - "Cross-type evolution = the same concept, extracted at a higher tier, in a different content type."
+        cost: "—"
+
+      - id: scenarios
+        no: "C"
+        title: "THE TEN SCENARIOS THE OWNER ASKED ABOUT"
+        role: RECORD
+        state: planned
+        one_liner: "Six are reasonable, two are dubious, two already work."
+        input: "—"
+        output: "—"
+        mechanism:
+          - "1 singleton growth_edge → convergent principle: REASONABLE (a habit observed once, later corroborated as a law of practice). Needs accumulation + the door."
+          - "2 singleton growth_edge → convergent growth_edge: REASONABLE but low value — a growth edge is personal/contextual; corroboration does not make it a law."
+          - "3 single-source process_template → convergent process_template: REASONABLE AND HIGH VALUE — a procedure seen in two independent books is exactly what a procedure needs."
+          - "4 single-source principle → convergent principle: REASONABLE — this is the case the accumulator already implements."
+          - "5 single-source process_template → convergent principle: DUBIOUS — a procedure is not a law; promotion should upgrade SUPPORT, not change KIND."
+          - "6 single-source principle → convergent process_template: DUBIOUS — a law does not become a recipe by being corroborated; that is a mis-typed extraction, not an evolution."
+          - "7 single-source tool_instruction → convergent tool_instruction: REASONABLE, same logic as (3)."
+          - "8 convergent principle → single-source (demotion): REASONABLE and currently impossible — a witness that leaves the corpus should lower the tier."
+          - "9 any type → a SECOND row of the same concept at a higher tier: that is what the version trail (BUG-773) is for, not a mutation."
+          - "10 cross-type coexistence (a principle AND a process_template for one concept): REASONABLE and currently IMPOSSIBLE — the gate keys on name only."
+        rules:
+          - "The discriminator is not 'more evidence' — it is whether the TYPE is a property of the evidence (principle, corroboration-sensitive) or of the ACT (procedure, instruction, edge — corroboration-sensitive only for confidence)."
+        knobs: []
+        fails:
+          - "Nothing above can be built safely before the gate is scoped by status AND run AND content_type."
+        terms:
+          - "Promotion = same type, higher tier. Transmutation = different type. Only the first should ever be automatic."
+        cost: "—"
+
+  # ════════════════════════════════════════════════════════════════════════════════════════════
+  - id: governance
+    title: "THE SCAFFOLD — GOVERNANCE LAYER"
+    subtitle: "Not paperwork beside the pipeline: a set of triggers, each with a declared consequence."
+    cards:
+      - id: finger
+        no: "G1"
+        title: "CODE FINGERPRINT"
+        role: RAIL
+        state: gate
+        one_liner: "The checkpoint remembers the code that wrote it."
+        input: "an edit to a listed file"
+        output: "resume REFUSED for a run built under the old fingerprint"
+        mechanism:
+          - "A digest over a declared list: six files for S2, six for S6."
+          - "A run's checkpoint carries the digest it was written under; a mismatch is a hard refusal, not a warning."
+        rules:
+          - "The list is the boundary of 'what may change mid-run'. lane/supervisor scripts are deliberately OUTSIDE it (BUG-1745)."
+        knobs:
+          - "pipeline_config.yaml#stage2.fingerprint_files · #stage6.fingerprint_files"
+        fails:
+          - "Editing stage2_prompts.py to 'just fix a typo' orphans a 19-hour pass. That is the rail working."
+        terms:
+          - "Fingerprint ≠ hash of the repo: it is the declared SUBSET that changes the output."
+        cost: "instant"
+      - id: preflight
+        no: "G2"
+        title: "THE 12 COMMIT RAILS"
+        role: RAIL
+        state: gate
+        one_liner: "A commit is a claim; twelve checks have to agree."
+        input: "git commit"
+        output: "pass, or a named remedy"
+        mechanism:
+          - "repo integrity · recalibration pins · declaration consumers · R5 verdicts · registry receipt · session plan · gate oracle · registry style · task decidability · review class · declared call points · config audit."
+          - "The same 12 run as a pre-commit hook, so a different shell cannot skip them."
+        rules:
+          - "Each refusal names its OWN remedy; following it literally is the intended path."
+        knobs:
+          - "config/rail_registry.yaml#commit_boundary · governance/session_plan_*.yaml#may_touch"
+        fails:
+          - "A rail that fires correctly still costs a round trip; four this week each prevented a corpus-destroying act."
+        terms:
+          - "RAIL: a check with an exit code. A document has no exit code and is therefore not a rail."
+        cost: "~10 s"
+      - id: r5
+        no: "G3"
+        title: "R5 — GENERATOR ≠ VERIFIER"
+        role: RAIL
+        state: gate
+        one_liner: "The family that wrote it cannot bless it."
+        input: "a change to a deep-tier file (scripts/, pipeline/, tools/)"
+        output: "a whole-file APPROVE from a different model family, recorded with a digest"
+        mechanism:
+          - "Deterministic layers first (syntax, ruff, hardcoded-value scan), then one advisory reviewer draw."
+          - "A diff-scoped draw inside the whole-file cap is refused as unusable (BUG-1573)."
+        rules:
+          - "Fast tier (governance/, tests/) is not gated by this rail — which is why the atlas generator lives under governance/ and never touches the pipeline."
+        knobs:
+          - "r5_review_gate.yaml#tiers (fast: 2000 tokens · deep: 4000) · reviewer gpt-oss-20b"
+        fails:
+          - "Needs a model, so it cannot run while the extraction lane holds the single engine (BUG-1181)."
+        terms:
+          - "Family: a model lineage. Two Qwen variants are NOT two families."
+        cost: "one draw, minutes"
+      - id: govsync
+        no: "G4"
+        title: "GOV-SYNC — FOUR DERIVED FACES"
+        role: RAIL
+        state: gate
+        one_liner: "Every count has one home; the faces must equal it."
+        input: "an edit to any register"
+        output: "re-derived census lines, or a refusal naming the join fault"
+        mechanism:
+          - "Counts in MASTER-TASK-REGISTER, DECISION-LOG, the buglog index and the session seed are DERIVED, never typed."
+        rules:
+          - "Severity is read from the FIRST heading with a regex over exactly four tokens: CRITICAL, HIGH, MED, LOW. 'MEDIUM' silently reads as UNLABELLED and the sync refuses (BUG-757)."
+        knobs:
+          - "config/gov_sync.yaml#severity_tokens"
+        fails:
+          - "Two bugs were filed as '(MEDIUM)' this session and the sync caught both."
+        terms:
+          - "Face = one rendered view of a register. A face that disagrees is a second truth."
+        cost: "< 2 s"
+      - id: mint
+        no: "G5"
+        title: "THE OWNER'S WORDS"
+        role: OWNER
+        state: human
+        one_liner: "Four things an agent may draft and may never decide."
+        input: "a draft / a recommendation"
+        output: "a D-number, a gate decision, a scope, a protected-file edit"
+        mechanism:
+          - "① mint a D-number (an agent drafts; only the owner mints). ② the BUG-1750 fix direction. ③ the singleton scope (all / slice / defer). ④ any edit to a protected file."
+        rules:
+          - "Two drafts and two candidate rules are waiting on exactly this."
+        knobs: []
+        fails:
+          - "A recommendation that is not written as a question the owner can answer with one word is a hidden gate."
+        terms:
+          - "D-number: the only act that turns a draft into a binding decision."
+        cost: "your attention"
+      - id: missingrails
+        no: "G6"
+        title: "THE RAILS THAT DO NOT EXIST"
+        role: RAIL
+        state: planned
+        one_liner: "Three checks that would have caught this week's four findings."
+        input: "—"
+        output: "—"
+        mechanism:
+          - "check_committed_plan.py — every order has ref/action/verifier/status, numbered 1..N with no duplicates (BUG-1746 parts 2-3)."
+          - "check_bug_repro.py — a FIXED block must name a verifier that RESOLVES (D-3273 in mechanical form)."
+          - "resolve_concept_reviews.py — the supersede-review door, plus a rail refusing an unaddressed receipt (BUG-1751)."
+        rules:
+          - "All three are pure Python, $0, and each closes a 'verdict with no door'."
+        knobs: []
+        fails:
+          - "Until they exist, ORDER is parseable and UNENFORCED: nothing reads the plan."
+        terms:
+          - "'Verdict with no door' = a correct decision with no consumer."
+        cost: "2-4 s each"

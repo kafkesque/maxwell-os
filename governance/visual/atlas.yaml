@@ -1,3 +1,7 @@
+# ROLE OF THIS FILE (2026-11-26): this is the POSTER - one mental model, few words, colour = ROLE
+# (stage/gate/human). The DECISION artefact is governance/visual/atlas_v2.yaml -> atlas.html, where colour
+# means IMPLEMENTATION STATE only and the role is a text badge. Two artefacts, two jobs; do not merge them
+# and do not read a colour here as a state.
 # governance/visual/atlas.yaml — THE CONTENT of every diagram. The renderer owns geometry only.
 #
 # HOW TO UPDATE A DIAGRAM (the owner's requirement: no re-drawing, ever):

@@ -8466,8 +8466,17 @@ tasks:
     NLI so the verifier and the prompt cannot diverge.'
   source: D-3647
   gate: python3 scripts/check_depth_config_first.py
-  no_command_reason: instrument_missing
-  state: open
+  no_command_reason: null
+  state: done
+  narrowed:
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-27'
+      because: scripts/check_depth_config_first.py now exists and passes (built+committed ca8880e5 for T-475)
+  closed: '2026-11-27'
+  closure_evidence: 'MEASURED 2026-11-27: gate python3 scripts/check_depth_config_first.py -> ok rc 0; 5/5 S4 prompts render config definitions with no __DEPTH_ placeholder leaks or hardcoded physicist/chef/cooking/poet
+    depth prose; R5 4/4 APPROVE gpt-oss-20b-MXFP4-Q8 (depth_rubric 0b4c057c, check_depth_config_first 91eb526f, stage4_merged_call cea4bcce, stage4_merge 231f60af) at commit ca8880e5'
 - id: T-476
   priority: SHOULD
   mover: pipeline

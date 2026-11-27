@@ -64,19 +64,28 @@ def concept_incumbent(
     conn: sqlite3.Connection,
     key: str,
     exclude_fb_id: str,
+    run_id: str,
+    pass_status: str = _RECALL_PASS_STATUS,
 ) -> dict[str, Any] | None:
-    """The stored fbs row already holding `key` (concept_key) under a DIFFERENT fb_id, or None.
+    """The stored fbs row already holding `key` (concept_key) under a DIFFERENT fb_id in the SAME
+    run, or None.
 
     The store's `concept_key` column is the D-3118 Phase A identity field; this is the reader it was
-    built for and never got (D-3621 #4). Read-only by contract — the caller holds the connection and
-    its row_factory. Absent concept_key (a pre-Phase-A row, or a NULL) simply means "no match" (D-2957:
-    absent is not zero — never guessed).
+    built for and never got (D-3621 #4). BUG-1750 (a)+(b): the incumbent must be a SERVED row in the
+    INCOMING row's OWN run — exactly the guard the OFF tier `_vec0_nearest` (D-3624 (a)) already
+    applies. A non-PASS (QUARANTINE) row, a duplicate tombstone, or a different run's row must never
+    be named "the same concept" (the module's own contract at the top of this file). Cross-run repeats
+    belong to the batch-close accumulation pass (pipeline/evidence_accumulator.py, T-120), not here.
+    Read-only by contract — the caller holds the connection and its row_factory. Absent concept_key (a
+    pre-Phase-A row, or a NULL) simply means "no match" (D-2957: absent is not zero — never guessed).
     """
     if not key:
         return None
     cur = conn.execute(
-        "SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? ORDER BY rowid LIMIT 1",
-        (key, exclude_fb_id),
+        "SELECT * FROM fbs WHERE concept_key = ? AND fb_id != ? "
+        "AND status = ? AND duplicate_of IS NULL AND pipeline_run_id = ? "
+        "ORDER BY rowid LIMIT 1",
+        (key, exclude_fb_id, pass_status, run_id),
     )
     row = cur.fetchone()
     if row is None:
@@ -95,17 +104,21 @@ def decide(
 
     Args:
         conn: the open connection (read-only by this module's contract).
-        fb: the candidate row (an S5 checkpoint record), carrying a `concept_key` value.
+        fb: the candidate row (an S5 checkpoint record), carrying a `concept_key` and a
+            `pipeline_run_id` value (BUG-1750: the incumbent is scoped to this run).
         lab_cfg: the declared label ontology (loaded once by the caller when deciding many rows).
         provenance_cells: the provenance cells the caller's WRITE SET actually carries (D-3605).
 
     Returns:
         (disposition, detail, incumbent) where disposition is one of `DISPOSITIONS` when the concept
-        already exists under a different fb_id, or (None, "", None) when it does not (so the caller
-        falls through to its ordinary merge/insert path).
+        already exists under a different fb_id in the SAME run as a SERVED row, or (None, "", None)
+        when it does not (so the caller falls through to its ordinary merge/insert path). A
+        cross-run repeat is deliberately NOT named here (BUG-1750 (b)); it belongs to the batch-close
+        accumulation pass (T-120).
     """
     key = str(fb.get("concept_key") or "")
-    incumbent = concept_incumbent(conn, key, str(fb.get("fb_id") or ""))
+    run_id = str(fb.get("pipeline_run_id") or "")
+    incumbent = concept_incumbent(conn, key, str(fb.get("fb_id") or ""), run_id)
     if incumbent is None:
         return None, "", None
     disposition, detail = em.classify_reworded(fb, incumbent, lab_cfg, provenance_cells)
@@ -308,6 +321,9 @@ def _row(**over: Any) -> dict[str, Any]:
         "source_ids": ["a"],
         "source_books": ["Book A (Author One) (source).md"],
         "domains": ["systems"],
+        "pipeline_run_id": "run-a",
+        "status": _RECALL_PASS_STATUS,
+        "duplicate_of": None,
     }
     base.update(over)
     return base
@@ -459,7 +475,9 @@ def selftest() -> int:
 
     Each control is the case that must produce the disposition AND its pair that must differ: the same
     concept under a DIFFERENT fb_id is skip / hold / supersede_review (never an insert), an absent
-    concept is None (so the fb_id-keyed merge gate owns it), and the module is proven to never write.
+    concept is None (so the fb_id-keyed merge gate owns it), the module is proven to never write, and
+    (BUG-1750) the incumbent is scoped to a same-run served row — a QUARANTINED or different-run row is
+    never named.
 
     Returns:
         0 when every control held, 1 when any failed (fail-closed, never an approval).
@@ -473,16 +491,17 @@ def selftest() -> int:
     conn = sqlite3.connect(":memory:")
     conn.execute("CREATE TABLE fbs (fb_id TEXT PRIMARY KEY, concept_key TEXT, name TEXT, "
                  "epistemic_status TEXT, isor TEXT, verification_results TEXT, source_ids TEXT, "
-                 "source_books TEXT, domains TEXT)")
+                 "source_books TEXT, domains TEXT, status TEXT, duplicate_of TEXT, pipeline_run_id TEXT)")
 
     def _db_row(rec: dict[str, Any]) -> tuple[Any, ...]:
         return (rec["fb_id"], rec["concept_key"], rec["name"], rec["epistemic_status"],
                 json.dumps(rec["isor"]), json.dumps(rec["verification_results"]),
-                json.dumps(rec["source_ids"]), json.dumps(rec["source_books"]), json.dumps(rec["domains"]))
+                json.dumps(rec["source_ids"]), json.dumps(rec["source_books"]), json.dumps(rec["domains"]),
+                rec["status"], rec["duplicate_of"], rec["pipeline_run_id"])
 
     # The store already holds KEY1 under fb_id "stored-1" — the incumbent the incoming rows reword.
     incumbent = _row(fb_id="stored-1", concept_key="KEY1")
-    conn.execute("INSERT INTO fbs VALUES (?,?,?,?,?,?,?,?,?)", _db_row(incumbent))
+    conn.execute("INSERT INTO fbs VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", _db_row(incumbent))
 
     # (1) ABSENT concept — no stored row under this key: the reader returns None and the fb_id-keyed
     #     merge gate owns the decision (the reader must never invent a match).
@@ -547,6 +566,29 @@ def selftest() -> int:
     after = conn.execute("SELECT * FROM fbs").fetchall()
     check("(10) nothing the reader decided changed the control store", (len(after), after[0]),
           (1, _db_row(incumbent)))
+
+    # ── BUG-1750 (a)+(b): the deterministic incumbent is scoped to a SAME-RUN SERVED row ──
+    # A QUARANTINED row (already rejected by the serving gate) and a different run's row must never be
+    # named "the same concept" — the fix that stops a tombstone vetoing fresh evidence and a retired
+    # run refusing a new one. Cross-run repeats move to the batch-close accumulation pass (T-120).
+
+    # (19) a QUARANTINED incumbent is NOT named — a rejected row must not veto fresh evidence.
+    conn.execute("INSERT INTO fbs VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                 _db_row(_row(fb_id="quar-1", concept_key="KEY-Q",
+                              status=_RECALL_QUARANTINE_STATUS, pipeline_run_id="run-a")))
+    d = decide(conn, _row(concept_key="KEY-Q", pipeline_run_id="run-a"), None, em.PROVENANCE_CELLS)
+    check("(19) a QUARANTINED incumbent is NOT named (BUG-1750 (a))", d, (None, "", None))
+
+    # (20) a different-run PASS incumbent is NOT named — cross-run repeats belong to T-120.
+    conn.execute("INSERT INTO fbs VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                 _db_row(_row(fb_id="other-1", concept_key="KEY-R", pipeline_run_id="run-b")))
+    d = decide(conn, _row(concept_key="KEY-R", pipeline_run_id="run-a"), None, em.PROVENANCE_CELLS)
+    check("(20) a different-run PASS incumbent is NOT named (BUG-1750 (b))", d, (None, "", None))
+
+    # (21) a same-run PASS incumbent IS named — BUG-1689's rerun protection stays whole.
+    d = decide(conn, _row(concept_key="KEY1", pipeline_run_id="run-a"), None, em.PROVENANCE_CELLS)
+    check("(21) a same-run PASS incumbent IS named (BUG-1689 stays green)",
+          (d[0], d[2]["fb_id"]), ("concept_skip", "stored-1"))
 
     # ── D-3118 Phase B.2 — the gated embedding-recall tier (read-only, review-only, fail-closed) ──
     def _fake_embed_unit(texts: list[str]) -> np.ndarray:
@@ -621,8 +663,8 @@ def selftest() -> int:
     # ── D-3624 (a) live-vec0 controls (skipped, never failed, when sqlite-vec is unavailable) ──
     vec0_checks = _vec0_selftest(check)
 
-    checks = 18 + vec0_checks
-    print(f"stage6 concept gate (D-3118 Phase B deterministic + B.2 embedding recall / BUG-1689) selftest: {checks} controls")
+    checks = 21 + vec0_checks
+    print(f"stage6 concept gate (D-3118 Phase B deterministic + B.2 embedding recall / BUG-1689 / BUG-1750) selftest: {checks} controls")
     if failures:
         for f in failures:
             print(f"   ❌ {f}")
@@ -630,9 +672,10 @@ def selftest() -> int:
         return 1
     print("   ✅ all controls held - absent/same-fb_id are None, unchanged->skip, weakened->hold, "
           "strengthened/provenance->supersede_review, weakness outranks provenance, the reader never "
-          "writes, the gated recall tier recalls only at/above threshold as owner review (never merge), "
-          "degradations are censused for the receipt, and the vec0 rowid-IN pre-filter names only a "
-          "legitimate served incumbent")
+          "writes, the deterministic incumbent is scoped to a same-run served row (BUG-1750), the gated "
+          "recall tier recalls only at/above threshold as owner review (never merge), degradations are "
+          "censused for the receipt, and the vec0 rowid-IN pre-filter names only a legitimate served "
+          "incumbent")
     return 0
 
 

@@ -1,0 +1,33 @@
+# mcp2_boundary.yaml — THE MCP 2.0 protocol boundary (D-3645 / BUG-1753).
+#
+# WHY: C25 ("agent-agnostic — expose via MCP") named no protocol version, and maxwell_mcp_server.py
+# implemented a pre-2.0 surface with no declared version. The market research (MARKET_RESEARCH_20261127_MCP2.md)
+# codified a split verdict that had no register home: ADAPT the protocol MECHANICS, REJECT the cloud SURFACE.
+# A rule that lives in prose drifts (BUG-416 shape): the next reader could adopt an OAuth gateway or a remote
+# registry as "MCP best practice" and break C3 (sovereign) by accident. Direction of authority: THIS FILE,
+# never the prose. The gate `scripts/check_mcp2_boundary.py` asserts the server and this file agree.
+schema_version: '1.0'
+axis: mcp_boundary
+# The 2026-07-28 MCP 2.0 specification — NOT the 2025-06-18 revision.
+protocol_version: '2026-07-28'
+transport:                       # C1/C3/C22: local-first, no network surface
+  - stdio                       # first-class: subprocess I/O, no network
+  - streamable_http_localhost   # single HTTP transport, loopback only (no SSE legacy)
+adopt:                           # protocol MECHANICS behind C25 — improve agent-agnosticism and C1 cost
+  - stateless_core               # initialize/initialized handshake; no Mcp-Session-Id in the core
+  - server_discover              # server/discover RPC — a client learns the surface, no bespoke adapter
+  - meta_versioning              # _meta versioning on every object (mirrors R14)
+  - structured_output            # JSON Schema 2020-12 + structuredContent (C12 typed contracts)
+  - cacheable_lists              # ttlMs/cacheScope on tool listings (token/cost reduction)
+  - tasks_extension              # poll-based long-running results (survives BUG-1181)
+  - subscriptions_listen         # server-push streaming (pipeline progress without polling)
+  - mrtr                         # Multi Round-Trip Requests — the owner/human-gate loop
+  - opentelemetry_trace          # OTel trace in _meta (pipeline-monitor observability)
+reject:                          # cloud SURFACE — REJECTED, never deferred (C1/C3/C22 sovereignty)
+  - oauth_21_pkce                # remote auth surface = vendor control plane
+  - dcr_cimd                     # dynamic client registration / client-initiated metadata discovery
+  - cloud_oauth_gateways         # a third party in the local loop
+  - remote_registries            # discovery-by-DNS = external dependency
+  - server_cards_well_known      # .well-known discovery = external dependency
+  - mcp_apps                     # server-rendered UI bloat (C28)
+  - deprecated_roots_sampling_logging  # superseded by MRTR + OTel; keep archaeology, close the path

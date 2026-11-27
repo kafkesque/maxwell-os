@@ -10,6 +10,13 @@ extend-exclude = ["backup/", "agent/archive/", "external/"]
 select = ["E", "F", "I", "W", "UP", "B"]
 ignore = ["E501", "B008"]
 
+[tool.ruff.lint.per-file-ignores]
+# maxwell_mcp_server.py is a root-level standalone stdio server: it inserts the repo root onto
+# sys.path before its first-party imports so `python3 maxwell_mcp_server.py` runs from any cwd,
+# which makes every import after that line an E402. The seam is the path insert, not the imports,
+# and the same pattern is used (with per-import noqa) in mcp_doc_guard.py.
+"maxwell_mcp_server.py" = ["E402"]
+
 [tool.mypy]
 python_version = "3.12"
 warn_return_any = true

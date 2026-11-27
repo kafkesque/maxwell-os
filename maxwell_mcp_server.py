@@ -40,6 +40,28 @@ from typing import Any
 # Maxwell internal
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 PROJECT_ROOT: Path = Path(__file__).resolve().parent  # BUG-220-MCP: containment root for delegate_local file guard
+# MCP SDK
+from mcp.server import Server
+from mcp.server.stdio import stdio_server
+from mcp.types import TextContent, Tool
+
+from pipeline.corroboration import (
+    corroboration_tuple,  # D-2993/T-107: the graded measure's ONE home (BUG-767)
+)
+from pipeline.feedback import feedback_wire, get_fb_feedback_stats
+from pipeline.mcp2_boundary import (  # D-3645/T-479: the MCP 2.0 boundary, config-first, never re-typed here
+    adopt_mechanics,
+    protocol_version,
+    refuse_cloud_surface,
+    reject_surface,
+    transports,
+)
+from pipeline.ollama_embed import (
+    EmbeddingQuarantineError,  # D2196: engine-down raises this — the T-344 door catches-and-declares (semantic absent), never errors
+)
+from pipeline.omlx_delegate import (
+    delegate_omlx,  # BUG-063: file-grounded local delegation (C25)
+)
 from pipeline.pipeline_paths import (
     CANONICAL_RUN,
     DB_PATH,
@@ -52,7 +74,9 @@ from pipeline.pipeline_paths import (
     RELEVANCE_ABSTENTION_REASON,
     RELEVANCE_ABSTENTION_RECEIPT,
 )
-from pipeline.rerank import RERANK_MODEL  # D-3273: a measurement names its instrument (the logit's model)
+from pipeline.rerank import (
+    RERANK_MODEL,  # D-3273: a measurement names its instrument (the logit's model)
+)
 from pipeline.retrieve import (  # D-2980: the DISPATCHER, not the superseded RRF leg (D-2723/D-2724: vector+rerank
     # 0.900 recall vs hybrid-RRF 0.867). Declared in config/serving_call_sites.yaml.
     EvidencePack,
@@ -61,18 +85,25 @@ from pipeline.retrieve import (  # D-2980: the DISPATCHER, not the superseded RR
     relevance_of,
     search,
 )
-from pipeline.feedback import get_fb_feedback_stats, feedback_wire
-from pipeline.corroboration import corroboration_tuple  # D-2993/T-107: the graded measure's ONE home (BUG-767)
-from pipeline.omlx_delegate import delegate_omlx  # BUG-063: file-grounded local delegation (C25)
-from pipeline.sqlite_vec_loader import load_sqlite_vec  # BUG-1346: the shared sqlite-vec loader (D-2915) — the door's connection must LOAD it or its hybrid is lexical
-from pipeline.stamp import get_git_commit  # R14: stamp the recall payload with the commit it was ranked from
-from scripts.research_recall import declared, rank, rows_from_ledgers  # T-344: the THIN binding to the retrievable evidence class (ONE door: `rank` — the scoring stays in the module)
-from pipeline.ollama_embed import EmbeddingQuarantineError  # D2196: engine-down raises this — the T-344 door catches-and-declares (semantic absent), never errors
+from pipeline.sqlite_vec_loader import (
+    load_sqlite_vec,  # BUG-1346: the shared sqlite-vec loader (D-2915) — the door's connection must LOAD it or its hybrid is lexical
+)
+from pipeline.stamp import (
+    get_git_commit,  # R14: stamp the recall payload with the commit it was ranked from
+)
+from scripts.research_recall import (  # T-344: the THIN binding to the retrievable evidence class (ONE door: `rank` — the scoring stays in the module)
+    declared,
+    rank,
+    rows_from_ledgers,
+)
 
-# MCP SDK
-from mcp.server import Server
-from mcp.server.stdio import stdio_server
-from mcp.types import Tool, TextContent
+#: D-3645/T-479: the MCP 2.0 protocol version this door declares — from config (never hardcoded, C12).
+#: A client that cannot speak this spec must not be served by a surface that silently predates it (BUG-1753).
+MCP_PROTOCOL_VERSION: str = protocol_version()
+#: The ADAPT protocol mechanics behind C25 and the REJECT cloud surface (C1/C3/C22), both from config.
+MCP_ADOPT_MECHANICS: tuple[str, ...] = tuple(adopt_mechanics())
+MCP_REJECT_SURFACE: tuple[str, ...] = tuple(reject_surface())
+MCP_TRANSPORTS: tuple[str, ...] = tuple(transports())
 
 
 # ── Helpers ────────────────────────────────────────────────────────────
@@ -616,6 +647,7 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
 
 async def _run_server() -> None:
     """Run Maxwell MCP server via stdio transport."""
+    refuse_cloud_surface()  # D-3645/T-479: fail-closed before the door opens (cloud surface refused in config)
     async with stdio_server() as (read_stream, write_stream):
         await server.run(
             read_stream,

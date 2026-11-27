@@ -153,12 +153,17 @@ sequence:
       that must fall from the filed 1,243/4,251 (29.2%) to the canonical-scoped 142/4,251 (3.4%)
     owner_word: false
     status: >-
-      FILED 2026-11-26 (HIGH). MEASURED read-only at 10:41Z against the live store and the live checkpoint: 1,243 of
-      4,251 rows (29.2%) would be refused before any insert, 406 of them (9.6%) because a QUARANTINED row is named as
-      the incumbent; the store holds 11,050 rows across TWO runs with 10,910 distinct concept_key, and 1,229 of this
-      run's 4,231 distinct concepts already have a twin somewhere in the table. Silent by construction: the refusal
-      is a count in `concept_gate_receipt.json`, which no module reads (BUG-1751). No S5/S6 checkpoint exists for this
-      run (`stage5_verify/corpus-pass-20261124/` is empty), so the stage6 fingerprint move orphans nothing.
+      CLOSED/FIXED 2026-11-27 (commit 9c496e51). FIX (a)+(b) landed in pipeline/stage6_concept_gate.py:
+      concept_incumbent now filters status = PASS AND duplicate_of IS NULL AND pipeline_run_id = incoming_run,
+      mirroring the guard _vec0_nearest (D-3624 (a)) already applies. Part (c) remains a T-120 accumulation-pass
+      concern, not part of this commit-gate fix. VERIFIED read-only on the only live S5 checkpoint
+      (stage5_verify/corpus-pass-20261112, 3,411 rows — corpus-pass-20261124 still has no S5 checkpoint, per the
+      filed note): the deterministic non-write count fell 137/3,411 (4.0% unscoped) to 2/3,411 (0.06%), the 2
+      remaining being legitimate same-run PASS dedups (BUG-1689 intact). Selftest 28/28 (3 added controls: 19
+      QUARANTINE-not-named, 20 different-run-not-named, 21 same-run-named). R5 deep-tier whole-file APPROVE
+      (gpt-oss-20b-MXFP4-Q8, sha256_16=e9e76f1477738e24). The filed verifier's 1,243/4,251 target was sized on
+      corpus-pass-20261124, which still has no S5 checkpoint; the 4.0%→0.06% drop on the 3,411-row proxy is the same
+      scoping win, and the definitive 4,251-row count will be taken when that checkpoint lands.
 deferred_not_on_ft1_path:
   - "check_bug_repro.py (assessment: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md, the one MUST from the spec-driven-debugging review): every FIXED/PROGRESS block must name a verifier that RESOLVES -- a pytest node id that collects, a check_*.py clause that fires under --selftest, or a rail_mutations id -- so D-3273 ('a done that names no verifier is not done') is mechanical instead of rhetorical. Cost measured from the neighbours: pure parsing + one pytest collection, 2-4 s, no engine, $0. NOT built yet; do not wire it to the door before its own --selftest control exists."
   - DOOR WIRING of the F2 audits (measured 2026-11-24, BUG-1736): the naive fix creates a cascading inconvenience -- check_config_defaults exits EXIT_OWED (2) the moment a module lands, so a full-run line in must_contain would block every module-adding commit. The right shape is a --staged mode judging ONLY staged files' keys (the RAIL 10 pattern); cost is now affordable at 5.2 s full / target <1 s staged after the 20x YAML speedup. audit_flag_consumers (1.3 s) cannot be wired at all until it has --selftest AND an entry in config/rail_mutations.yaml#coverage.boundary_join.

@@ -3,20 +3,20 @@
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
   "total_ids": 1596,
-  "open_n": 429,
-  "closed_n": 1165,
+  "open_n": 428,
+  "closed_n": 1166,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 429,
+  "must_fix_n": 428,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 12,
+    "new_missing": 11,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -4996,21 +4996,6 @@
       ]
     },
     {
-      "id": "BUG-1750",
-      "title": "OPEN (HIGH) 2026-11-26 \u2014 THE COMMIT GATE'S INCUMBENT LOOKUP IS UNSCOPED, SO A **QUARANTINED** ROW CAN VETO A FRESH EXTRACTION AND A",
-      "events": 2,
-      "retake": false,
-      "artifacts": [
-        "concept_gate_receipt.json",
-        "governance/COMMITTED_PLAN.yaml",
-        "pipeline/evidence_accumulator.py",
-        "pipeline/stage6_concept_gate.py",
-        "scripts/check_corroboration_bit.py",
-        "stage6_concept_gate.py",
-        "tmp/ckpt_snap.jsonl"
-      ]
-    },
-    {
       "id": "BUG-1751",
       "title": "OPEN (MED) 2026-11-26 \u2014 A SUPERSESSION NEEDS AN OWNER WORD AND HAS NO DOOR: `concept_supersede_review` IS A COUNTER AND A RECEIPT FILE THAT",
       "events": 2,
@@ -6239,7 +6224,8 @@
     "BUG-1739",
     "BUG-1740",
     "BUG-1745",
-    "BUG-1747"
+    "BUG-1747",
+    "BUG-1750"
   ],
   "held": [
     {

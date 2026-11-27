@@ -606,6 +606,7 @@ may_touch:
 - governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/T390_PREVENTION_LOCATION_20261127.md   # 2026-11-27: T-390 answer - where each of the 5 corruption surfaces must be gated before its irreversible rung + the S0-S2 no-rerun posture
+- governance/DEPTH_CLASSIFICATION_PLAN_20261127.md   # 2026-11-27: depth classification logic/mechanism + integrated market research (3-stage compute: signal->select->verify)
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3285,3 +3286,12 @@ widening_log:
     why: >-
       the owner-ordered T-390 prevention-location answer + S0-S2 rerun posture; a root governance .md outside
       every glob (the plan names governance .md files individually), so it is named rather than globbed.
+- date: '2026-11-27'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: address depth classification logic/mechanism in detail and do extensive market research to improve depth accuracy/reliability/future-proofness/speed/quality. FORM widening: ONE named governance artifact, the depth plan that integrates the completed market research.'
+  addendum: 'DEPTH CLASSIFICATION GROUNDED. Depth is epistemic SCOPE (config/depth_classes.yaml, closed 1-4 ordinal ladder: universal/cross-domain/domain/specialized). Measured: 62.5% LLM depth accuracy, 46% agreement with 3-model vote, BUG-237 = the ONLY S4 semantic field with no NLI verification. Research gap verified: no mature 4-level abstraction-depth classifier exists. Adopted the 3-stage compute (SIGNAL specificity scalar Ko et al. 1811.05085 -> SELECT ordinal taxonomy-path LLM -> VERIFY depth NLI from level definitions), generator != verifier != signal, temp=0. Top-3 actions: (1) depth NLI verifier closes BUG-237, (2) specificity scalar cascade stage 0, (3) depth definitions config-first fixing D-3636. Human gates: closed-menu promotion + decisiveness-band calibration.'
+  additions:
+  - pattern: governance/DEPTH_CLASSIFICATION_PLAN_20261127.md
+    why: >-
+      the owner-ordered depth classification logic/mechanism + integrated market research; a root governance .md
+      outside every glob, named rather than globbed.

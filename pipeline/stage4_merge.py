@@ -56,6 +56,7 @@ with open(_CFG_PATH_S4, encoding='utf-8') as _f:
 
 import pipeline.source_quality as source_quality  # BUG-1465: source-quality stamp + hold gate (no model load)
 from pipeline.closed_menu import menu_hash as _closed_menu_hash  # R1/D-279: menu traceability stamp
+from pipeline.depth_rubric import render_depth_ladder  # D-3647/T-475: config-first depth ladder
 from pipeline.content_types import (  # D2323: config-first enum source (C12)
     DEFAULT_CONTENT_TYPE,
     NOISE_DROP_CONTENT_TYPE,  # D2616 Phase 0: disposition (drop) — never routed to principle
@@ -467,34 +468,9 @@ Rules:
 DEPTH CLASSIFICATION — ONTOLOGICAL, NOT STRUCTURAL:
 Depth describes how BROADLY the principle's CAUSAL MECHANISM applies across reality.
 This is a SEMANTIC judgment about the mechanism's scope, NOT about how many domains
-are listed. Use the PHYSICIST-CHEF-POET TEST:
+are listed. The closed ordinal ladder (definitions from config/depth_classes.yaml):
 
-  universal:     The mechanism applies to ALL systems — physical, biological, social, cognitive.
-                 Test: Would a physicist, a chef, AND a poet each encounter this mechanism
-                 in their own domain, WITHOUT borrowing domain-specific vocabulary?
-                 Examples: "Iterative refinement improves outcomes" (feedback→correction
-                 applies to physics experiments, recipes, AND poem revisions).
-                 "Irrevocable choices foreclose alternatives" (true in thermodynamics,
-                 cooking substitutions, AND narrative structure).
-
-  cross-domain:  The mechanism CONNECTS two or more DISTINCT disciplines via a shared
-                 causal structure. Must explicitly bridge domains that are normally separate.
-                 Test: Does this reveal a structural isomorphism between Domain A and Domain B?
-                 Examples: "Path dependency in technology adoption mirrors developmental
-                 canalization in biology" (economics ↔ biology via irreversibility).
-
-  domain:        The mechanism applies within ONE professional field or cluster of related
-                 fields. Requires domain-specific vocabulary or context to understand.
-                 Test: If you strip ALL domain jargon, does the mechanism become meaningless?
-                 Examples: "Color contrast creates visual hierarchy" (requires understanding
-                 of graphic design, visual perception in that context).
-                 "Strategic positioning requires customer insight" (requires markets, brands).
-
-  specialized:   The mechanism applies to a narrow sub-technique, tool-specific skill,
-                 or niche methodology within a single sub-field.
-                 Test: Would most practitioners IN the parent domain understand this?
-                 Examples: "Kerning pair adjustment improves readability" (typography sub-field).
-                 "Anchor point control in vector graphics" (graphics software feature).
+__DEPTH_LEVELS__
 
 CRITICAL: depth is NOT domain count. A design principle that spans 5 design-adjacent
 domains (graphic design, UX, branding, editorial, packaging) is STILL domain, NOT universal.
@@ -546,6 +522,9 @@ FEW-SHOT EXAMPLES (D2245 — cross-domain anchors):
    medicine, and finance via shared substitutability).
 
 Return ONLY a JSON object: {"discipline": "discipline_name", "domains": ["d1", "d2"], "depth": "universal|cross-domain|domain|specialized", "is_specialized": true/false, "evidence": "..."}"""
+CLASSIFY_SYSTEM_PROMPT = CLASSIFY_SYSTEM_PROMPT.replace(
+    "__DEPTH_LEVELS__", render_depth_ladder("  ")
+)  # D-3647/T-475: level definitions derive from config/depth_classes.yaml
 
 # ── D2454 (2026-08-27): inject the config-driven S4 classification golden. ──
 # The golden (config/golden/stage4_golden.yaml, authored D2451) replaces the
@@ -587,11 +566,8 @@ try:
             f"- domains: 1-7 domains from the CLOSED DOMAIN MENU where a practitioner would apply it, or '{_abstention}' if none fit.\n"
             "- is_specialized: true ONLY for a narrow sub-technique within a sub-field. Default false.\n"
             "- evidence: \"cited\" (grounded in source text) or \"axiomatic\" (self-evident truth).\n"
-            "\nDEPTH CLASSIFICATION — ONTOLOGICAL, NOT STRUCTURAL (physicist-chef-poet test):\n"
-            "  universal = mechanism applies to ALL systems (physics, cooking, poetry)\n"
-            "  cross-domain = bridges 2+ DISTINCT disciplines via shared structure\n"
-            "  domain = operates within one field, needs domain context\n"
-            "  specialized = narrow sub-technique within a single sub-field\n"
+            "\nDEPTH CLASSIFICATION — ONTOLOGICAL, NOT STRUCTURAL (closed ordinal ladder, config-first):\n"
+            + render_depth_ladder("  ") + "\n"
             "  DEFAULT to \"domain\" unless the mechanism clearly transcends it.\n"
             f"\nReturn ONLY a JSON object: {{\"discipline\": \"<CLOSED DISCIPLINE MENU label, verbatim, or '{_abstention}'>\", \"domains\": [\"1-7 CLOSED DOMAIN MENU labels, verbatim, or '{_abstention}'\"], "
             "\"depth\": \"universal|cross-domain|domain|specialized\", \"is_specialized\": true/false, "
@@ -614,11 +590,11 @@ def build_classify_prompt(
     raw labels to canonical taxonomy, using 'emerging' as fallback.
 
     D2220: DEPTH is now LLM-classified semantically (not derived from domain count).
-    The LLM applies the physicist-chef-poet test to determine ontological scope.
+    The LLM applies the config-first depth ladder to determine ontological scope.
     This replaces the structural derivation that caused 55% depth error rate.
 
     D2226 (Kimi audit fix): Now receives mechanism + boundary alongside name + definition.
-    The physicist-chef-poet test REQUIRES the mechanism to assess ontological scope —
+    The config-first depth ladder REQUIRES the mechanism to assess ontological scope —
     classification without mechanism produces depth errors. Previously only name +
     definition were passed, causing input-starvation and misclassification.
 
@@ -643,9 +619,7 @@ def build_classify_prompt(
         "2. What applied domains/fields/industries does this principle span?",
         "   (1-7 domains where a practitioner would apply this knowledge)",
         "3. DEPTH (ontological scope): universal, cross-domain, domain, or specialized?",
-        "   Apply the physicist-chef-poet test. Does the mechanism apply across ALL reality",
-        "   (universal), bridge two distinct disciplines via shared structure (cross-domain),",
-        "   operate within one field (domain), or describe a narrow sub-technique (specialized)?",
+        render_depth_ladder("   "),
         "   DEFAULT to \"domain\" unless the mechanism clearly transcends it.",
         "4. Is this a NARROW sub-technique or sub-field detail? (is_specialized: true/false)",
         "   - true = narrow technique, tool-specific skill, sub-field detail (e.g., \"Kerning Pair Adjustment\")",
@@ -2197,7 +2171,7 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
         # Otherwise fall back to separate classify call (original two-call path).
         # Stage 1: FREE scientific classification — LLM uses full knowledge,
         # unrestricted by canonical lists. Produces ontologically accurate raw labels,
-        # is_specialized flag, AND semantic depth via physicist-chef-poet test.
+        # is_specialized flag, AND semantic depth via the config-first depth ladder.
         # Stage 2: CANONICAL MAPPING — pipeline maps raw labels to taxonomy.
         # Stage 3: DEPTH — LLM-classified semantically (D2220), not derived from domain count.
         synonym_index = get_synonym_index()
@@ -2350,12 +2324,12 @@ def run_stage4(cluster_ids: list[int | str] | None = None, only_fb_ids: set[str]
             canonical_domains = ["emerging"]
 
         # ── Stage 3: USE LLM-CLASSIFIED DEPTH (D2220: semantic, not structural) ──
-        # D2220: Depth is now classified by the LLM using the physicist-chef-poet
-        # test (see CLASSIFY_SYSTEM_PROMPT). This replaces the structural derivation
-        # from domain count, which had a ~55% error rate (over-assigned "universal").
-        # The LLM judges ontological scope — whether the mechanism applies across all
-        # reality (universal), bridges two disciplines (cross-domain), operates within
-        # one field (domain), or is a narrow sub-technique (specialized).
+        # D2220: Depth is now classified by the LLM using the config-first depth
+        # ladder (see CLASSIFY_SYSTEM_PROMPT + pipeline/depth_rubric.py). This replaces
+        # the structural derivation from domain count, which had a ~55% error rate
+        # (over-assigned "universal"). The LLM judges ontological scope — whether the
+        # mechanism holds in every field (universal), holds in >= 2 fields (cross-domain),
+        # holds inside one field (domain), or is a narrow sub-technique (specialized).
         raw_depth = class_data.get("depth", "")
         # ── BUG-075: Focused depth call (D2247) ──
         # The LONG combined classify prompt degrades depth accuracy for ALL models

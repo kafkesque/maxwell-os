@@ -9,7 +9,7 @@ This replaces the two-call pattern:
   2. Classification (Phi-4-mini, ~7s) — discipline, domains, depth, evidence
 
 With a single call (~15-18s) producing ALL fields. The prompt includes both
-CRIBS enrichment instructions AND the physicist-chef-poet depth ontology.
+CRIBS enrichment instructions AND the config-first depth ladder (D-3647/T-475).
 
 R5 compliance: Uses Phi-4-mini-8bit (Microsoft family), distinct from S2 generator
 (Qwen/Alibaba) and S4 classifier (GPT-OSS/OpenAI). Different families per R5.
@@ -20,11 +20,16 @@ Usage:
 """
 
 import re
+import sys
 import time
 
-from pipeline.omlx_call import call_omlx_json
 from pipeline.content_types import writer_style_prompt_block  # BUG-1649: ONE home for the agreed writer forms
-import sys
+from pipeline.depth_rubric import (  # D-3647/T-475 config-first depth
+    depth_level_lines,
+    render_depth_ontology_block,
+    render_depth_prompt_rubric,
+)
+from pipeline.omlx_call import call_omlx_json
 
 MERGED_CRIBS_CLASSIFY_SYSTEM = """You enrich and classify a Foundation Block in a single response. You receive an FB
 with name, definition, mechanism, boundary, and consequence. Your job is to ADD enrichment
@@ -48,12 +53,7 @@ PART 2 — CLASSIFICATION:
     "graphic design", "organizational behavior", "data visualization", "entrepreneurship",
     "marketing", or "human resource management" as `discipline` — put them in `domains`.
   * Never emit the same label in BOTH fields. Each field draws from its own vocabulary.
-- depth: ontological scope using the physicist-chef-poet test:
-  universal = mechanism applies to ALL systems (physics, cooking, poetry)
-  cross-domain = bridges 2+ DISTINCT disciplines via shared mechanism
-  domain = operates within one field, requires domain context
-  specialized = narrow sub-technique within a sub-field
-  DEFAULT to "domain" unless mechanism clearly transcends it.
+__DEPTH_RUBRIC__
 - is_specialized: true ONLY for narrow sub-technique or tool-specific skill.
 - evidence: "cited" (grounded in source text) or "axiomatic" (self-evident truth)
 
@@ -81,6 +81,9 @@ Return ONLY a JSON object:
   "is_specialized": true or false,
   "evidence": "cited|axiomatic"
 }"""
+MERGED_CRIBS_CLASSIFY_SYSTEM = MERGED_CRIBS_CLASSIFY_SYSTEM.replace(
+    "__DEPTH_RUBRIC__", render_depth_prompt_rubric()
+)  # D-3647/T-475: depth rubric derives from config/depth_classes.yaml, never inline prose
 
 
 # ── D-2773 (2026-10-02): config-driven CLOSED discipline menu (BUG-622 fix, MEASURE-gated). ──
@@ -289,7 +292,7 @@ def _apply_definition_anchored_menu(system: str) -> str:
     block = definition_anchored_block()
     abstention = render_closed_menu()["abstention"]
     start_a = "- discipline: SINGLE most precise academic discipline."
-    end_a = "- depth: ontological scope"
+    end_a = render_depth_prompt_rubric().splitlines()[0]  # D-3647/T-475: depth anchor tracks config, never inline prose
     start_b = 'DO NOT use "emerging" as a discipline'
     end_b = "closest real academic field."
     if system.count(start_a) != 1 or system.count(end_a) != 1:
@@ -551,7 +554,7 @@ def ab_test_merged_vs_split(fb_data: dict, verbose: bool = True) -> dict:
     the separate two-call pattern. Compares:
       - field presence (all expected fields populated)
       - discipline specificity (not generic/emerging)
-      - depth consistency (passes physicist-chef-poet test)
+      - depth consistency (passes the config-first depth ladder)
       - latency (merged should be ~45% faster than separate sum)
 
     Returns:
@@ -623,11 +626,7 @@ def _likely_universal(fb_data: dict) -> bool:
 
 DEPTH_FOCUSED_PROMPT = """Classify the DEPTH of this Foundation Block (a convergent principle from multiple books).
 
-ONTOLOGY:
-- specialized: A narrow sub-technique within a sub-field, or a tool-specific skill. (e.g., optical kerning in typography)
-- domain: Operates within ONE field and requires that field's context. (e.g., price anchoring in behavioral economics)
-- cross-domain: Bridges 2+ DISTINCT disciplines via a SHARED mechanism. (e.g., feedback loops explaining homeostasis in biology AND equilibrium in org design)
-- universal: A law of nature or mathematics that applies to ALL systems. (e.g., entropy, power laws, scale invariance)
+__DEPTH_ONTOLOGY__
 
 DEFAULT to "domain" unless the mechanism clearly transcends a single discipline.
 DO NOT over-assign "universal" or "cross-domain" — most principles are domain-bound.
@@ -639,6 +638,9 @@ Mechanism: {mechanism}
 Type: {extraction_type}
 
 Answer EXACTLY ONE WORD: specialized, domain, cross-domain, or universal. No reasoning."""
+DEPTH_FOCUSED_PROMPT = DEPTH_FOCUSED_PROMPT.replace(
+    "__DEPTH_ONTOLOGY__", render_depth_ontology_block()
+)  # D-3647/T-475: level definitions derive from config/depth_classes.yaml
 
 # ── D2454 (2026-08-27): inject the config-driven depth few-shot (compact). ──
 # Fail-closed (D2463 pattern): enabled + missing/malformed/empty → raise.
@@ -664,10 +666,7 @@ except Exception as _s4_golden_err:  # C16: fail-loud — never silently skip an
 # "baseline" leaves prompts byte-identical; "v3_contrastive" applies the fix.
 _DEPTH_VARIANT_FORCED = (
     "Choose among EXACTLY these four labels, evaluating each before answering:\n"
-    "- universal  = mechanism applies to ALL systems (physics, cooking, poetry)\n"
-    "- cross-domain = bridges 2+ DISTINCT disciplines via a SHARED mechanism\n"
-    "- domain = operates within ONE field and requires that field's context\n"
-    "- specialized = narrow sub-technique within a sub-field or a tool-specific skill"
+    + "\n".join("- " + ln for ln in depth_level_lines())
 )
 _DEPTH_VARIANT_ANCHORS = (
     "BOUNDARY ANCHORS (disambiguation):\n"
@@ -915,15 +914,14 @@ CLASSIFICATION RULES (D2422 / BUG-197 — enforced, never mix the axes):
 - Never emit the same label in BOTH fields. Each field draws from its own vocabulary.
 - DO NOT use "emerging" as a discipline — use the most specific real discipline name.
 
-DEPTH ONTOLOGY (physicist-chef-poet test):
-- universal: mechanism applies to ALL systems (physics, cooking, poetry)
-- cross-domain: bridges 2+ DISTINCT disciplines via shared mechanism
-- domain: operates within one field, requires domain context
-- specialized: narrow sub-technique within a sub-field
+__DEPTH_ONTOLOGY__
 DEFAULT to "domain" unless mechanism clearly transcends it.
 
 Return ONLY a JSON array: [{"fb_index": 0, ...}, {"fb_index": 1, ...}, ...]
 One object per input FB. Match fb_index to input order."""
+BATCH_CRIBS_CLASSIFY_SYSTEM = BATCH_CRIBS_CLASSIFY_SYSTEM.replace(
+    "__DEPTH_ONTOLOGY__", render_depth_ontology_block()
+)  # D-3647/T-475: level definitions derive from config/depth_classes.yaml
 
 # ── D2454 (2026-08-27): inject the config-driven S4 classification golden. ──
 # Fail-closed (D2463 pattern): enabled + missing/malformed/empty → raise.
@@ -1206,11 +1204,7 @@ def classify_depth_focused(
 
 DEPTH_BATCH_SYSTEM = """Classify the DEPTH of each Foundation Block below.
 
-ONTOLOGY:
-- specialized: A narrow sub-technique within a sub-field, or a tool-specific skill. (e.g., optical kerning in typography)
-- domain: Operates within ONE field and requires that field's context. (e.g., price anchoring in behavioral economics)
-- cross-domain: Bridges 2+ DISTINCT disciplines via a SHARED mechanism. (e.g., feedback loops explaining homeostasis in biology AND equilibrium in org design)
-- universal: A law of nature or mathematics that applies to ALL systems. (e.g., entropy, power laws, scale invariance)
+__DEPTH_ONTOLOGY__
 
 DEFAULT to "domain" unless the mechanism clearly transcends a single discipline.
 DO NOT over-assign "universal" or "cross-domain" — most principles are domain-bound.
@@ -1218,6 +1212,9 @@ DO NOT over-assign "universal" or "cross-domain" — most principles are domain-
 For EACH FB, answer EXACTLY ONE WORD: specialized, domain, cross-domain, or universal. No reasoning.
 Return ONLY a JSON array of objects: [{"fb_index": <number>, "depth": "<one word>"}, ...]
 Match fb_index to the input order. One object per input FB."""
+DEPTH_BATCH_SYSTEM = DEPTH_BATCH_SYSTEM.replace(
+    "__DEPTH_ONTOLOGY__", render_depth_ontology_block()
+)  # D-3647/T-475: level definitions derive from config/depth_classes.yaml
 
 if S4_DEPTH_PROMPT_VARIANT == "v3_contrastive":
     DEPTH_BATCH_SYSTEM = _apply_depth_prompt_variant(DEPTH_BATCH_SYSTEM)

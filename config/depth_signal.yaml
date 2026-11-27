@@ -1,0 +1,89 @@
+# depth_signal.yaml - deterministic specificity/granularity scalar config (D-3647 / T-476).
+#
+# Single source of truth for the stage-1 SIGNAL of the 3-stage depth compute. The scalar is a
+# MODEL-FREE, deterministic re-implementation of Ko et al. 1811.05085 ("Domain Agnostic
+# Real-Valued Specificity Prediction"): specificity = "the amount and exactness of detail expressed
+# in language" (2610.01046). It is a WEAK anchor on technical docs (same-sentence rank agreement
+# -0.066..0.510, 2610.01046), so it is a PRIOR + abstention band, NEVER a hard rule (D-3647 clause 4).
+#
+# Direction of authority: THIS FILE, never inline prose. Every weight, threshold, lexicon and
+# length parameter the signal uses is declared here (C12). The ordinal-prior BOUNDARIES are not
+# here: they derive from the number of classes in config/depth_classes.yaml (equal-width over the
+# closed menu), so a 4->5 promotion re-bands automatically with no second calibration surface.
+schema_version: '1.0'
+axis: depth
+signal:
+  # Linear logistic model: s = sigmoid(scale * (pos - neg)) in (0,1), higher = more specific.
+  weights:
+    generality: 1.0     # abstract/universal words + hedges  -> lower s
+    specificity: 1.0    # acronyms / numbers / proper nouns  -> higher s
+    notation: 0.5       # notation-symbol character share    -> higher s
+    length: 0.5         # saturating log word count          -> higher s (weak; non-linear, Granuscore)
+  scale: 4.0            # logistic sharpness (deterministic calibration, not a model)
+  length:
+    max_words: 64       # saturation ceiling: length feature = log(1+words)/log(1+max_words)
+  acronym:
+    min_len: 2          # ALL-CAPS token length floor (named technique/instrument/corpus)
+    max_len: 6          # ALL-CAPS token length ceiling (longer caps are usually acronyms of acronyms)
+  notation_chars: '()[]{}<>=+-*/%_#@$&^~|'
+  # Lexicons (deterministic, model-free). Editable without touching code.
+  general_lexicon:
+    - every
+    - all
+    - always
+    - never
+    - any
+    - each
+    - both
+    - everything
+    - anything
+    - universally
+    - universal
+    - general
+    - generally
+    - fundamental
+    - fundamentally
+    - inherent
+    - inherently
+    - intrinsic
+    - invariant
+    - law
+    - laws
+    - principle
+    - principles
+    - necessary
+    - necessarily
+    - sufficient
+    - theorem
+    - axiom
+    - everywhere
+    - regardless
+    - irrespective
+    - essential
+    - essentially
+    - absolute
+    - unconditional
+  hedge_lexicon:
+    - may
+    - might
+    - could
+    - often
+    - typically
+    - usually
+    - sometimes
+    - tends
+    - tend
+    - likely
+    - approximately
+    - roughly
+    - few
+    - certain
+    - particular
+    - perhaps
+    - possibly
+  # Decisiveness band -> skip the LLM depth call. D-3647 clause 4: the skip-the-LLM-call band
+  # ships ONLY after a measured confusion matrix on a hand-checked depth subset (the T-412
+  # clause-1 rule). Until that calibration exists, the signal REPORTS the band and never acts on it.
+  skip:
+    enabled: false
+    threshold: 0.8     # normalized decisiveness in [0,1]; 1.0 = band center, 0.0 = on a boundary

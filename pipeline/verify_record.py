@@ -184,6 +184,9 @@ class VerificationOutcome:
     #: BUG-992: what S4 wrote (normally PENDING, or FAILED when S4 saw a defect of its own work). It is kept
     #: because D2184 trust is MONOTONIC — a row S4 already failed may not be upgraded by a later PASS.
     classification_prior: str = ""
+    #: T-477 (D-3647 stage 3): the NLI-corrected depth label. Empty means "not verified this
+    #: run" and the original S4 depth is preserved (never overwritten with an empty string).
+    depth_label: str = ""
 
     @property
     def classification_status(self) -> str:
@@ -203,7 +206,7 @@ class VerificationOutcome:
             A dict of column -> value, ready for an INSERT or an UPDATE. `pipeline_commit` is NOT included:
             provenance is the caller's duty (R14).
         """
-        return {
+        cells = {
             "verification_results": json.dumps(self.verification_results),
             "confidence_score": self.confidence_score,
             "needs_human_review": 1 if self.needs_human_review else 0,
@@ -220,6 +223,10 @@ class VerificationOutcome:
                 self.status, prior=getattr(self, "classification_prior", "")
             ),
         }
+        # T-477: persist the NLI-corrected depth ONLY when this run verified it (never an empty overwrite).
+        if self.depth_label:
+            cells["depth"] = self.depth_label
+        return cells
 
     def checkpoint_cells(self) -> dict[str, Any]:
         """Return the row's cells in the shape the S5 CHECKPOINT holds them (native types).
@@ -228,7 +235,7 @@ class VerificationOutcome:
             A dict of field -> value with `verification_results` a list, `isor` a dict and
             `needs_human_review` a bool (the shape every stored S5 record already has).
         """
-        return {
+        cells = {
             "verification_results": self.verification_results,
             "confidence_score": self.confidence_score,
             "needs_human_review": self.needs_human_review,
@@ -245,6 +252,10 @@ class VerificationOutcome:
                 self.status, prior=getattr(self, "classification_prior", "")
             ),
         }
+        # T-477: the NLI-corrected depth reaches the checkpoint (and therefore S6) only when verified.
+        if self.depth_label:
+            cells["depth"] = self.depth_label
+        return cells
 
 
 def classification_status_from_verdict(verdict: Any, prior: Any = "") -> str:
@@ -363,6 +374,28 @@ def verify_one_record(
         {"check_name": "factual", "passed": bool(fact_passed), "score": float(fact_score), "detail": str(fact_detail)}
     )
 
+    # 3b. DEPTH NLI (T-477 / D-3647 stage 3): verify/correct the S4 depth LABEL. Gated on the factual
+    #     path reaching the NLI (`method == "deberta-nli"`), i.e. the evidence is certifiable and clean —
+    #     otherwise a depth NLI would score against destroyed characters (the same BUG-1465 blindness the
+    #     source gate above closes). This is a FIELD correction, never a factual verdict: it rewrites
+    #     `depth`, not `status`.
+    depth_label = ""
+    if method == "deberta-nli":
+        try:
+            _d_label, _d_score, _d_detail, _d_low = stage5_verify.depth_check(fb)
+        except Exception as exc:  # noqa: BLE001 — a depth-NLI failure is a no-op, not an aborted run
+            _d_label, _d_score, _d_detail, _d_low = "", 0.0, f"depth NLI error — left as-is: {exc}", True
+        results.append(
+            {
+                "check_name": "depth",
+                "passed": bool(not _d_low),
+                "score": float(_d_score),
+                "detail": str(_d_detail),
+                "low_confidence": bool(_d_low),
+            }
+        )
+        depth_label = str(_d_label) if _d_label else ""
+
     # 4. enrichment is a SCORE INPUT, appended only when it fails (D2277/D2283 — never a verdict).
     enrich_passed, enrich_score, enrich_detail = stage5_verify._check_enrichment_quality(fb)  # noqa: SLF001
     if not enrich_passed:
@@ -412,4 +445,5 @@ def verify_one_record(
         # The RAW prior, not a derived copy: the property is the single derivation, so `status` and the
         # trust verdict cannot disagree by being computed twice (BUG-992/C21).
         classification_prior=str(fb.get("classification_status") or ""),
+        depth_label=depth_label,
     )

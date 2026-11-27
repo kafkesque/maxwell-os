@@ -447,6 +447,94 @@ def deberta_check(fb: dict) -> tuple[bool, float, str]:
     return _passed, _score, _detail
 
 
+def depth_check(fb: dict) -> tuple[str, float, str, bool]:
+    """D-3647 stage 3 (VERIFY) / T-477: NLI-verify the S4 depth LABEL, fail-closed.
+
+    The hypothesis for each level is its DEFINITION (``config/depth_classes.yaml`` via
+    ``pipeline.depth_rubric.depth_nli_hypotheses``); the premise is the FB's source text.
+    The chosen level is tested FIRST; if it fails OR-entail/AND-no-contra, the adjacent
+    MORE-CONSERVATIVE level (higher id) is tested, descending toward ``specialized``. The
+    first entailing level wins. If NO level entails, the label is fail-closed to the most
+    conservative level (``specialized``) and ``low_confidence`` is set — a mislabeled depth
+    can then never reach the served corpus (BUG-237).
+
+    Uses the SAME DeBERTa encoder as ``deberta_check`` (no BUG-1181 collision), the SAME
+    config-driven threshold (C12) and the SAME OR-entail/AND-no-contra aggregation (D-2822).
+
+    Returns (verified_depth, score, detail, low_confidence). ``verified_depth`` is always a
+    legal ``depth_classes.yaml`` label, so ``validate_fb_depth`` never rejects it.
+    """
+    from pipeline.depth_rubric import depth_nli_hypotheses, load_depth_classes
+    from pipeline.schema_accessor import fb_depth, fb_source_texts, fb_source_texts_shown
+
+    debert, _ = _load_dual_encoders()
+    if debert is None:
+        return fb_depth(fb), 0.0, "DeBERTa not loaded — depth left as-is (no NLI)", True
+
+    _eps = fb_source_texts_shown(fb) or fb_source_texts(fb)
+    if not _eps:
+        _sps = fb.get("source_principles", [])
+        _eps = [p.get("principle_text", "") for p in _sps if p.get("principle_text")]
+    if not _eps:
+        return fb_depth(fb), 0.0, "No evidence — depth left as-is (no NLI)", True
+
+    chosen = fb_depth(fb)
+    _classes = sorted(load_depth_classes()["classes"], key=lambda c: c["id"])
+    ladder = [c["label"] for c in _classes]
+    if chosen not in ladder:
+        chosen = ladder[-1]  # unrecognized label -> most conservative (fail-closed)
+    _start = ladder.index(chosen)
+    _thresh = S5_NLI_PASS_THRESHOLD  # config-driven (C12), D-2822 calibrated
+
+    # Clean premises once (mirrors deberta_check's garbage skip, D2506/B2).
+    _clean: list[str] = []
+    for _ep in _eps[:8]:
+        if not _ep.strip() or _is_garbage_passage(_ep):
+            continue
+        _clean.append(_ep[:S5_NLI_MAX_PREMISE_CHARS])
+    if not _clean:
+        return chosen, 0.0, "No clean evidence — depth left as-is (no NLI)", True
+
+    _hyps = depth_nli_hypotheses()
+    _last_detail = ""
+    _last_score = 0.0
+    for _label in ladder[_start:]:  # chosen -> specialized (increasing conservatism)
+        _hyp = str(_hyps.get(_label, ""))[:S5_NLI_MAX_HYPOTHESIS_CHARS]
+        if not _hyp:
+            continue
+        _ent: list[float] = []
+        _neu: list[float] = []
+        _con: list[float] = []
+        for _prem in _clean:
+            try:
+                _e, _n, _c = _nli_pair_scores(_prem, _hyp, raise_on_error=True)
+            except NLIInferenceError:
+                continue
+            if _e == 0.0 and _n == 0.0 and _c == 0.0:
+                continue
+            _ent.append(_e)
+            _neu.append(_n)
+            _con.append(_c)
+        if not (_ent or _neu or _con):
+            _last_detail = f"NLI scoring failed for level {_label}"
+            continue
+        _passed, _score, _detail = _aggregate_verdict(_ent, _con, _neu, _thresh)
+        _last_detail = _detail
+        _last_score = _score
+        if _passed:
+            if _label != chosen:
+                _detail = (
+                    f"DEPTH RE-LABELED {chosen} -> {_label}: chosen level not entailed; "
+                    f"adjacent more-conservative level entails ({_detail})"
+                )
+            return _label, _score, _detail, False
+    # None entailed -> fail-closed to the most conservative level + low-confidence flag.
+    return ladder[-1], _last_score, (
+        f"DEPTH FAIL-CLOSED to {ladder[-1]}: no level entails "
+        f"({_last_detail or 'no clean NLI signal'})"
+    ), True
+
+
 # nli_evidence_check REMOVED (D2298) — superseded by deberta_check(); referenced deleted
 # nli_entailment (F821). DeBERTa-v3-large is the sole NLI verifier.
 

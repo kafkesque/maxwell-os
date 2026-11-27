@@ -8505,8 +8505,17 @@ tasks:
     fail-closed to the most conservative level or emit a low-confidence flag. Uses the already-loaded DeBERTa encoder (transformers/MPS), so no BUG-1181 collision.'
   source: D-3647 / BUG-237
   gate: python3 scripts/check_depth_verification.py
-  no_command_reason: instrument_missing
-  state: open
+  no_command_reason: null
+  state: done
+  narrowed:
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-27'
+      because: scripts/check_depth_verification.py now exists and passes (built+committed 8261bb43 for T-478)
+  closed: '2026-11-27'
+  closure_evidence: 'MEASURED 2026-11-27: gate python3 scripts/check_depth_verification.py -> ok rc 0 (depth label entailment-checked, never inspected; depth_check ONE home gated on deberta-nli; no inspection-only
+    route to serving; scanned 827 files); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 sha256_16=842dca7403cce7ab at commit 8261bb43'
 - id: T-478
   priority: SHOULD
   mover: pipeline
@@ -8515,8 +8524,17 @@ tasks:
     the served corpus by any route and that no path derives depth from the FB text alone. This is the DONE-WHEN for T-477 and the anti-mute control for the depth NLI stage.'
   source: D-3647
   gate: python3 scripts/check_depth_verification.py --selftest
-  no_command_reason: instrument_missing
-  state: open
+  no_command_reason: null
+  state: done
+  narrowed:
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-27'
+      because: scripts/check_depth_verification.py now exists and passes --selftest (built+committed 8261bb43)
+  closed: '2026-11-27'
+  closure_evidence: 'MEASURED 2026-11-27: gate python3 scripts/check_depth_verification.py --selftest -> ok rc 0 (mislabeled depth fixture re-labeled by entailment, empty verification emits no depth cell,
+    filled one reaches both faces); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 sha256_16=842dca7403cce7ab at commit 8261bb43'
 - id: T-479
   priority: SHOULD
   mover: pipeline

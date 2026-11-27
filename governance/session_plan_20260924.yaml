@@ -607,6 +607,7 @@ may_touch:
 - governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/T390_PREVENTION_LOCATION_20261127.md   # 2026-11-27: T-390 answer - where each of the 5 corruption surfaces must be gated before its irreversible rung + the S0-S2 no-rerun posture
 - governance/DEPTH_CLASSIFICATION_PLAN_20261127.md   # 2026-11-27: depth classification logic/mechanism + integrated market research (3-stage compute: signal->select->verify)
+- pyproject.toml   # 2026-11-27: T-479 - ruff per-file-ignores E402 for the root-level stdio server maxwell_mcp_server.py (the seat-specific remedy; the seam is the sys.path insert, same shape as mcp_doc_guard.py)
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3295,3 +3296,12 @@ widening_log:
     why: >-
       the owner-ordered depth classification logic/mechanism + integrated market research; a root governance .md
       outside every glob, named rather than globbed.
+- date: '2026-11-27'
+  actor: assistant
+  owner_ack: 'the owner''s instruction this turn: "ADOPT MCP 2.0 protocol mechanics and REJECT the cloud surface, config-first, with python3 scripts/check_mcp2_boundary.py --selftest and full gate passing, R5 review, preflight, commit/push" (T-479/D-3645). FORM widening: ONE named root file, pyproject.toml, so the R5 lint layer (ruff E402) can accept the root-level stdio server maxwell_mcp_server.py without per-import noqa markers.'
+  addendum: 'T-479 (D-3645) MCP 2.0 boundary landed with all four T-479 Python files carrying R5 deep-tier APPROVE and ruff "All checks passed!": config/mcp2_boundary.yaml (protocol_version 2026-07-28; transports stdio + streamable_http_localhost; adopt mechanics; reject cloud surface), pipeline/mcp2_boundary.py (the rendering authority + refuse_cloud_surface() as a pure predicate so the gate selftest can import it without booting the MCP server), scripts/check_mcp2_boundary.py (the T-390-shaped gate with --selftest, scanning server/renderer CODE for cloud tokens and CONFIG only for data values outside the reject key), maxwell_mcp_server.py (declares MCP_PROTOCOL_VERSION from config accessors and calls refuse_cloud_surface() as the first act of _run_server). maxwell_mcp_server.py is a root-level standalone stdio server that inserts the repo root onto sys.path before first-party imports, so every import after that line is an E402. The seat-specific remedy is `[tool.ruff.lint.per-file-ignores] "maxwell_mcp_server.py" = ["E402"]` in pyproject.toml, not per-import noqa markers (which conflict with ruff isort inside parenthesized import blocks). pyproject.toml is outside every glob (the plan names root files individually), hence named rather than globbed. No config/*.yaml, no pipeline module, no governed register is newly granted.'
+  additions:
+  - pattern: pyproject.toml
+    why: >-
+      the ruff lint home; the E402 per-file-ignore for the root-level stdio server is a config-first,
+      seat-specific remedy, and the plan names root files individually rather than globbing them.

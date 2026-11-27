@@ -8545,4 +8545,8 @@ tasks:
   source: D-3645 / BUG-1753
   gate: python3 scripts/check_mcp2_boundary.py
   no_command_reason: instrument_missing
-  state: open
+  state: done
+  closed: '2026-11-27'
+  closure_evidence: 'MEASURED 2026-11-27: gate python3 scripts/check_mcp2_boundary.py --selftest -> ok rc 0 (protocol 2026-07-28 + local-only transports + full ADAPT/REJECT surface); full gate python3 scripts/check_mcp2_boundary.py
+    -> ok rc 0 (server declares version from config and refuses cloud surface before the door opens); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 for pipeline/mcp2_boundary.py sha256_16=18d5bd178f628eae,
+    scripts/check_mcp2_boundary.py sha256_16=3220b2fbba5dd2b6, maxwell_mcp_server.py sha256_16=89f4871a14f40421; ruff All checks passed; preflight 13/13 green; landed at commit 16792e90 (plan widened 76157b45)'

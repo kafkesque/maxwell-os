@@ -25,7 +25,7 @@
 # one moves, edit it HERE and re-render. The renderer never reads the pipeline, deliberately.
 
 schema_version: "1.0"
-updated: "2026-11-26"
+updated: "2026-11-27"
 
 diagrams:
 
@@ -43,7 +43,7 @@ diagrams:
           - id: s0
             kind: stage
             text: "S0 · CONVERT\nEPUB / PDF → .md (Pandoc, Docling)"
-            note: "budget computed FROM the work, never a magic number (D-3076). 1,096 works in the library; ~45 genuinely textless (D-3447)."
+            note: "budget computed FROM the work, never a magic number (D-3076). 1,096 works in the library; ~45 genuinely textless (D-3447). T-390: decoder loss (U+FFFD) + truncation (STUB) are baked into the .md HERE — the S0 convert output (encoding axis + max_text_bytes) is the best gate; today only the S1 passage_gate backstops."
           - id: s0b
             kind: stage
             text: "S0.5 · METADATA\nauthor · title → canonical work id"
@@ -56,10 +56,14 @@ diagrams:
             kind: gate
             text: "S1.3 · PREFILTER (--in-place)\nEXTRACT only if imperatives≥1 AND procedural≥1"
             note: "declared in config/filtering.yaml. Measured 2026-11-14 and again 2026-11-26: it would SKIP 84% of singletons and 64.6% of committed FBs cite a cluster it SKIPs → a RECALL cut, so the ruling is KEEP IT UNFED (BUG-1747)."
+          - id: s1scram
+            kind: missing
+            text: "S1 · detect_scrambled.py (T-412, 19150ba7)\nbuilt — nothing calls it yet"
+            note: "fragment_severance = max(soft_hyphen_share, mid_clause_share, page_glue_share) — measures FRAGMENT-SEVERANCE, not word order. Calibrated on a 24-row hand-checked subset, threshold 0.01 → precision 1.0, recall 0.8333, F1 0.9091. Wires in before embed, same shape as passage_gate (additive hold)."
           - id: s15
             kind: stage
             text: "S1.5 · EMBED + CLUSTER\nbge-m3 (dim 512) → reciprocal R-NN → Louvain"
-            note: "threshold 0.75, neighbour_k 50, min_cluster 2, max 500, min work diversity 2. Cheap + FULLY REBUILT every batch (~9 min): nothing here can be lost."
+            note: "threshold 0.75, neighbour_k 50, min_cluster 2, max 500, min work diversity 2. Cheap + FULLY REBUILT every batch (~9 min): nothing here can be lost. T-390: this rung is the point of no return — corrupted text in the index cannot be un-baked, so dirty/lossy must be REPAIRED before embed, not labelled after."
           - id: art15
             kind: artifact
             text: "ON DISK: clusters.jsonl · singletons.jsonl\n+ coverage proof: every segment exactly ONCE"
@@ -85,7 +89,7 @@ diagrams:
           - id: s2gates
             kind: gate
             text: "S2's ANTI-SLOP LAYERS\nprompt GROUNDING rules · is_summary gate · passage gate"
-            note: "passage gate: ≥2 admissible passages, ≥2 sentences, ≤3 leading enumerators, residue patterns (BUG-1471/D-3508). HONEST GAP: no dedicated 'generic description' classifier."
+            note: "passage gate: ≥2 admissible passages, ≥2 sentences, ≤3 leading enumerators, residue patterns (BUG-1471/D-3508). HONEST GAP: no dedicated 'generic description' classifier. T-390: passage_gate is the S1 fail-closed BACKSTOP for U+FFFD decoder loss — the PRIMARY gate belongs at S0 convert output, not here."
           - id: s2resume
             kind: gate
             text: "RESUME CONTRACT + CODE FINGERPRINT\nTHE FBs ARE THE RECORD; the sidecars are an optimisation"
@@ -99,7 +103,7 @@ diagrams:
           - id: s4
             kind: stage
             text: "S4 · MERGE + CLASSIFY\none FB per cluster → discipline / domains / labels"
-            note: "MinHash/cosine dedup 0.92 — it KEEPS the richer-sourced row and DROPS the other. BUG-1752: the loser's WITNESSES go with it."
+            note: "MinHash/cosine dedup 0.92 — it KEEPS the richer-sourced row and DROPS the other. BUG-1752: the loser's WITNESSES go with it. T-390: S4 also stamps source_quality (DIRTY · STUB · SCRAMBLED, fragment_share ≥ 0.35, two_column_suspect) — a late stamp is a label, not a stop."
           - id: s4danger
             kind: danger
             text: "S4 TODAY: evidence deleted inside the batch\n(no union of source_ids on a merge)"
@@ -107,7 +111,7 @@ diagrams:
           - id: s5
             kind: stage
             text: "S5 · VERIFY — DeBERTa-v3-large NLI, fail-closed\n'does THIS row follow from THIS row's evidence?'"
-            note: "a WITHIN-ROW question. A contradiction is a BETWEEN-ROW relation, so S5 can never see one — that is its scope, not its defect."
+            note: "a WITHIN-ROW question. A contradiction is a BETWEEN-ROW relation, so S5 can never see one — that is its scope, not its defect. T-390: S5 now reads the source_quality stamp and quarantines on source_uncertifiable BEFORE the verifier runs (check_source_quality_consumption.py: 'S5 reads it: YES')."
           - id: s5row
             kind: decision
             text: "per row: PASS / QUARANTINE\nepistemic_status · isor · verification_results"
@@ -141,7 +145,7 @@ diagrams:
           - id: store
             kind: state
             text: "STORE: fbs + vec_fbs (sqlite-vec)\n11,050 rows · 2 runs · PASS / QUARANTINE"
-            note: "fb_id = sha256(name|definition) is the STORAGE key (generation-sensitive); concept_key is the MATCH key (generation-invariant). Pipeline output is never deleted (R-D410)."
+            note: "fb_id = sha256(name|definition) is the STORAGE key (generation-sensitive); concept_key is the MATCH key (generation-invariant). Pipeline output is never deleted (R-D410). T-390 limb (b) OWED to the delta pass (owner word 2026-11-18): a source_quality column, distinct from classification_status, so a held row can never reach the served corpus."
       - label: "4. SERVING + GOVERNANCE"
         nodes:
           - id: ptr
@@ -198,11 +202,23 @@ diagrams:
             kind: planned
             text: "A TEMPORAL / VERSIONED EDGE\n'when did we come to believe this?'"
             note: "BUG-773's append-only revision trail is the prerequisite: a body may only be replaced without being destroyed once versions exist."
+          - id: s0qa
+            kind: planned
+            text: "S0 CONVERT-OUTPUT GATE (T-390, stage0_qa.py DESIGN)\nencoding axis · max_text_bytes · layout reading-order"
+            note: "the one rung where 're-convert' beats 're-acquire'. Encoding (U+FFFD count + charset-normalizer + ftfy.badness), max_text_bytes (STUB hold), layout (Surya/RT-DocLayout reading-order diff + multi-column interleave). Design only."
+          - id: repair
+            kind: planned
+            text: "S0/S1 REPAIR, PRE-EMBED (T-390) — NO CODE\nstrip markup · de-join word-joins · strip page glue + soft-hyphen"
+            note: "DIRTY is a repair class (D-3478), not a label: strip markup_line_patterns, de-join join_patterns, strip page_number_glue + soft_hyphen at S0 convert or S1.3. S4's stamp must read 'what remains after repair', never be the repair itself."
+          - id: depth
+            kind: planned
+            text: "S5 · DEPTH NLI — 3-STAGE COMPUTE (closes BUG-237)\nSIGNAL → SELECT → VERIFY · three model families, temp=0"
+            note: "depth = epistemic SCOPE, a closed 1–4 ordinal ladder (config/depth_classes.yaml): universal / cross-domain / domain / specialized. BUG-237: depth is the ONLY S4 semantic field with no NLI check (46% agreement). SIGNAL specificity scalar s∈[0,1] (Ko et al. 1811.05085, weak anchor + decisiveness band) → SELECT ordinal taxonomy-path LLM anchored by s → VERIFY depth NLI from the level's definition (OR-entail / AND-no-contra, adjacent-level fallback)."
     edges:
       s0: [s0b]
       s0b: [s1]
       s1: [s13]
-      s13: [s15]
+      s13: [s1scram]
       s15: [art15]
       art15: [s2]
       s2: [s2conv, s2ss, s2sing]
@@ -235,6 +251,10 @@ diagrams:
       recallcount: [ck]
       srcrel: [store]
       temporal: [store]
+      s1scram: [s15]
+      s0qa: [s0]
+      repair: [s15]
+      depth: [s5]
     captions:
       - "THREE KINDS OF STATE (this is why the answers to 'do we re-run?' differ): (1) IMMUTABLE SOURCES — .md + the store; (2) CHEAP DERIVED — S1/S1.3/S1.5, rebuilt whole every batch, ~9 min, loss impossible; (3) EXPENSIVE DERIVED — S2, accumulated and NEVER recomputed (a re-run reproduces 0% of bodies, D-3621)."
       - "WHAT THAT MEANS FOR A NEW BATCH: S1/S1.3/S1.5 run again from scratch (cheap, safe); S2 runs ONLY on inputs whose member list changed (--delta-from); S4/S5/S6 run per row. Nothing is re-extracted 'because a batch arrived'."
@@ -510,7 +530,7 @@ diagrams:
           - id: p_modules
             kind: stage
             text: "pipeline/*.py — the shared organs\nidentity · serving gate · edition merge · accumulator"
-            note: "dedup_identity (keys), serving_gate (ladders), edition_merge (5 classes), stage6_concept_gate (the reader), evidence_accumulator (the writer nobody calls)."
+            note: "dedup_identity (keys), serving_gate (ladders), edition_merge (5 classes), stage6_concept_gate (the reader), evidence_accumulator (the writer nobody calls), detect_scrambled (T-412, 19150ba7 — fragment-severance detector, built, not yet wired)."
           - id: p_scripts
             kind: stage
             text: "scripts/ — rails and instruments\ncheck_*.py · bug_status · gov_sync · preflight"
@@ -519,7 +539,7 @@ diagrams:
         nodes:
           - id: d_config
             kind: gate
-            text: "config/*.yaml — every number\npipeline_config · filtering · content_types · serving_gate"
+            text: "config/*.yaml — every number\npipeline_config · filtering · content_types · serving_gate · depth_classes"
             note: "C12: if a value CAN be configurable it MUST be here. The config audit refuses hardcoded values in pipeline modules."
           - id: d_decisions
             kind: state

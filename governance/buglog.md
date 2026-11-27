@@ -12,7 +12,7 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 34 / SHOULD 85 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 33 / SHOULD 86 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
 >
 > Decisions NEEDING ACTION: **86** of 1742 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 10 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1742, D-2987/BUG-765)
 >

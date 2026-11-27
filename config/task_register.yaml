@@ -7007,7 +7007,7 @@ tasks:
         ceiling counts it
 - id: T-412
   priority: MUST
-  state: open
+  state: done
   mover: pipeline
   title: BUILD THE STRUCTURAL SCRAMBLED DETECTOR - the one detector gap the passage gate cannot close
   why: 'D-3503 clause 6 / BUG-1487: U+FFFD marks irrecoverable DECODER loss only. A SCRAMBLED book can carry destroyed word order that emits no replacement character at all, and the SCRAMBLED class is the
@@ -7036,6 +7036,11 @@ tasks:
       date: '2026-11-17'
       because: the 82-row triage verified this instrument name from the row's own words; D-3544 requires the declaration to NAME its instrument, and D-3547 makes the payment honest because the outstanding
         ceiling counts it
+  closed: '2026-11-27'
+  closure_evidence: detector BUILT and R5-approved (pipeline/detect_scrambled.py, commit) as the task asked; D-3644 then REJECTED its S1 wiring at corpus scale (fragment_severance holds 45,420/451,393 =
+    10.06% of passages at threshold 0.01 — a mass deletion, not a gate). The build is therefore closed as done and the residual gap — a coherence/topic-jump discriminator on a representative panel — re-scopes
+    to T-474.
+  closed_by: pipeline
 - id: T-413
   priority: SHOULD
   state: open
@@ -8436,5 +8441,19 @@ tasks:
     Improves S4 merge accuracy and dedup quality.'
   source: D-3646
   gate: python3 scripts/check_coordination_table.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-474
+  priority: SHOULD
+  mover: pipeline
+  title: BUILD A COHERENCE/TOPIC-JUMP INTERLEAVE DISCRIMINATOR ON A REPRESENTATIVE PANEL - the re-scoped T-412 gap (fragment_severance REJECTED at corpus scale)
+  why: 'D-3644 re-scopes the SCRAMBLED detection gap BUG-1487 names. The fragment_severance detector (T-412) was REJECTED because at threshold 0.01 it holds 10.06% of passages - all three components (mid_clause_share,
+    soft_hyphen_share, page_glue_share) are individually confounded at corpus scale. The repairable U+00AD hyphenation leakage routes to S0/S1 repair, the book-level source_quality SCRAMBLED stamp + S5
+    consume + S6 column is the backstop for genuine two-column interleave, and THIS task is the residual future work: a passage-level detector that discriminates coherence/topic-jump, calibrated on a representative
+    panel, and accepts the BUG-1181 residency cost of a resident model in the currently model-free S1 admission path.'
+  source: D-3644 / BUG-1487
+  gate: python3 pipeline/detect_interleave.py - (1) calibrated on a REPRESENTATIVE panel that includes index pages, front-matter hyphenation, and chunk-boundary-severed passages; (2) confusion matrix published
+    before any threshold is adopted; (3) discriminates coherence/topic-jump, never fragment_severance; (4) accepts the BUG-1181 residency cost of a resident model in the S1 admission path; (5) ADD-holds
+    only, never releases a U+FFFD hold.
   no_command_reason: instrument_missing
   state: open

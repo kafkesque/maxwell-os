@@ -12,18 +12,18 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1740 decisions (census stamp 1ece988f58f0bebc, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 34 / SHOULD 85 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **84** of 1740 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 8 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1740, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **86** of 1742 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 10 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1742, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
+> Open BUGS by severity (population = the census's 428 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 220 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 428 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -40,7 +40,7 @@ measurement so the next act can be a single, attributable one.
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 > | T-381 | 🔴 MUST | 🔴 open | PRE-FLIGHT FOR LANES 2 AND 3 - every extraction setting is unmeasured, and the only big lever was measured and | MEASURED 2026-11-14, read-only during the live lane, no model called: prefilter 41,889 sin |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -52,6 +52,8 @@ measurement so the next act can be a single, attributable one.
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3646 | PLANNED | ORCHESTRATION / GOVERNANCE | D-3646 adopt the five ranked @aiDotEngineer improvements as tasks |
+> | D-3645 | PLANNED | MCP 2.0 ADOPTION / C25 | D-3645 MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface |
 > | D-3644 | PLANNED | CORRUPTION / S1 ADMISSION | D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+0 |
 > | D-3641 | PLANNED | MODEL ROUTING / VERIFIER S | D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact |
 > | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
@@ -62,14 +64,12 @@ measurement so the next act can be a single, attributable one.
 > | D-3011 | PROPOSED | AGENT / HARNESS POLICY | None |
 > | D-3010 | PROPOSED | STORE / HYGIENE | None |
 > | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
-> | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
-> | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
 >
-> _the face is a VIEW: 12 of 84 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 86 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 426 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 428 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -62181,5 +62181,38 @@ PREREQUISITE for any type-evolution work — otherwise every such row is refused
 
 **What is NOT changed by this:** no re-extraction and no corpus re-run. The convergent leg's 3,757 rows stay valid; a
 convergent `process_template` would be NEW rows from a NEW prompt, not a correction of old ones.
+
+### BUG-1753 OPEN (MED) 2026-11-27 — THE MCP SURFACE PREDATES MCP 2.0, SO ITS PROTOCOL MECHANICS ARE UNVERSIONED AND THE CLOUD SURFACE IS UNEVALUATED — THE ADAPT/REJECT VERDICT HAS NO REGISTER HOME
+
+`maxwell_mcp_server.py` implements a pre-2.0 MCP surface, and C25 ("agent-agnostic — expose via MCP") names no
+protocol version. The market research this session (`governance/MARKET_RESEARCH_20261127_MCP2.md`) codifies a verdict
+that is durable knowledge with no register home: **ADAPT** the protocol mechanics (stateless core, `server/discover`,
+`_meta` versioning, STDIO first-class, Streamable HTTP, subscriptions/listen, MRTR for human gates, structured output
+JSON Schema 2020-12 + `structuredContent`, cacheable lists, tasks extension, OpenTelemetry) and **REJECT** the cloud
+surface (OAuth 2.1/PKCE/DCR/CIMD, cloud OAuth gateways, remote registries, Server Cards `.well-known`, MCP Apps,
+deprecated Roots/Sampling/Logging) because it violates C1/C3/C22 sovereignty.
+
+**Why it matters now:** without a decision the MCP surface drifts silently — a future reader could adopt an OAuth
+gateway or a remote registry as "MCP best practice" and break the sovereignty promise (C3) by accident, because nothing
+records that the cloud surface is REJECTED, not merely deferred.
+
+**Owed:** a decision minting the ADAPT/REJECT verdict (bugs: this one); then adopt the ADAPT mechanics behind C25's
+protocol boundary and explicitly refuse the cloud surface in config, never in prose alone.
+
+### BUG-1754 OPEN (LOW) 2026-11-27 — FIVE HIGH-LEVERAGE IMPROVEMENTS FROM THE @AIDOTENGINEER SURVEY ARE CODIFIED IN MARKET RESEARCH BUT REGISTERED AS NO TASK, SO THEY HAVE NO EXECUTION PATH
+
+The video survey this session (`governance/MARKET_RESEARCH_20261127_AIDOTENGINEER.md`) ranks five improvements by
+cost/time/accuracy leverage: (1) ablation audit of governance docs (split `governance/AGENT_RULES.md` +
+`CONSTITUTION.md` + config thresholds into checkable claims, run the generator with/without each, prune the ~70%-known
+lines); (2) local decision-model layer for bounded pipeline steps (extend the DeBERTa NLI pattern from
+`stage5_verify.py` to `stage1_3_prefilter.py`/`stage4_merge.py`); (3) SMT/SAT consistency check on governance rails
+(formalize session-plan rails + decision-register rules to SMT-LIB); (4) closed-loop self-testing + mutation-testing +
+weekly prune; (5) coordination tables + memory dreaming for S2/S4.
+
+**Why it matters now:** the research is committed (ab2c28c6) but none of the five is a task, so they are durable
+knowledge with no gate and no owner — the exact shape in which a finding is "known but never done".
+
+**Owed:** a decision recording the ranked adoption verdict (bugs: this one); then one task per improvement (or one
+consolidated task), each with a gate.
 
 

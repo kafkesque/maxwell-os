@@ -48297,3 +48297,68 @@ decisions:
     passages.'
   verification: The corpus-audit repro (governance/evidence/detect_scrambled_corpus_forensic_20261127.md) prints ~45,420 holds at threshold 0.01; T-412 gate is amended to require a representative panel;
     the S0/S1 repair step strips U+00AD + de-joins before embed.
+- id: D-3645
+  date: '2026-11-27'
+  state: PLANNED
+  category: MCP 2.0 ADOPTION / C25
+  bugs:
+  - BUG-1753
+  files:
+  - governance/MARKET_RESEARCH_20261127_MCP2.md
+  - maxwell_mcp_server.py
+  title: D-3645 MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface
+  decision: 'The MCP 2.0 research verdict is split. ADAPT the protocol mechanics that make the MCP boundary more
+
+    agent-agnostic and lower-cost without leaving local compute: the stateless core, server/discover, _meta
+
+    versioning, STDIO first-class, Streamable HTTP, subscriptions/listen, MRTR for human gates, structured output
+
+    (JSON Schema 2020-12 + structuredContent), cacheable lists, the tasks extension, and OpenTelemetry. REJECT the
+
+    cloud surface outright - OAuth 2.1/PKCE/DCR/CIMD, cloud OAuth gateways, remote registries, Server Cards
+
+    (.well-known), MCP Apps, and deprecated Roots/Sampling/Logging - because each routes data or auth through a
+
+    vendor-controlled path and violates C1/C3/C22. This resolves BUG-1753 (the MCP surface is unversioned and the
+
+    cloud surface unevaluated). Adoption is opt-in behind C25 and gated on the engine, never a corpus rerun.
+
+    '
+  clauses:
+  - 'PROTOCOL MECHANICS ADOPTED BEHIND C25: stateless core, structured output, cacheable lists and tasks extension improve agent-agnosticism and C1 cost with zero cloud dependency.'
+  - 'CLOUD SURFACE REJECTED, NOT DEFERRED: OAuth gateways, DCR/CIMD, remote registries, Server Cards and MCP Apps are sovereignty violations (C1/C3/C22), refused in config, never in prose alone.'
+  - 'NO CORPUS RERUN: this changes the MCP boundary and serving surface, never S0-S6; adoption is gated on the engine like every other model-bound change.'
+  verification: maxwell_mcp_server.py declares a protocol version and refuses the cloud surface; no OAuth/DCR/registry path enters config without a superseding decision.
+- id: D-3646
+  date: '2026-11-27'
+  state: PLANNED
+  category: ORCHESTRATION / GOVERNANCE / SELF-TESTING
+  bugs:
+  - BUG-1754
+  files:
+  - governance/MARKET_RESEARCH_20261127_AIDOTENGINEER.md
+  title: D-3646 adopt the five ranked @aiDotEngineer improvements as tasks
+  decision: 'The video survey ranks five improvements and this record adopts them as the execution order, resolving
+
+    BUG-1754 (findings with no execution path). In ranked order: (1) ablation audit of governance docs - split
+
+    AGENT_RULES.md/CONSTITUTION.md/config thresholds into checkable claims and prune the ~70%-known lines; (2)
+
+    local decision-model layer - extend the DeBERTa NLI pattern already in stage5_verify.py to
+
+    stage1_3_prefilter.py and stage4_merge.py (the cloud Jev product is refused, the PATTERN transfers to a local
+
+    model); (3) SMT/SAT consistency check on session-plan rails and decision-register rules before they gate a
+
+    commit; (4) closed-loop self-testing + mutation-testing + weekly prune (extends the existing
+
+    check_rail_mutations.py); (5) coordination tables + memory dreaming for S2/S4 (extends the MUTATION_JOURNAL
+
+    substrate). Each becomes a task with a gate; none is a corpus rerun and none requires a cloud model.
+
+    '
+  clauses:
+  - 'ABLATION FIRST: governance-doc ablation is the cheapest accuracy/context win and must precede any new rule so the loader is not grown before it is measured.'
+  - 'LOCAL ONLY: the decision-model pattern transfers to a local classifier (bge-m3/DeBERTa); the cloud Jev product is REFUSED (C1/C3/C22).'
+  - 'NO CORPUS RERUN: all five are harness/governance/orchestration changes, never S0-S6 re-extraction.'
+  verification: five tasks minted in the task register, each citing D-3646 and carrying a gate; no cloud-model path introduced.

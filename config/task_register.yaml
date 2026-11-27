@@ -8388,3 +8388,53 @@ tasks:
   state: open
   gate: python3 scripts/check_depth_balance.py
   no_command_reason: instrument_missing
+- id: T-469
+  priority: SHOULD
+  mover: pipeline
+  title: ABLATION AUDIT THE GOVERNANCE DOCS - split AGENT_RULES.md + CONSTITUTION.md + config thresholds into checkable claims and prune the ~70%-known lines
+  why: 'D-3646 improvement 1 (Petrov): a skill is ~70% lines the model already knows. Run a fixed task suite with vs without each claim and emit teaches / already-known / makes-worse, then prune the known
+    lines to reclaim context and sharpen compliance (C12). Cheapest accuracy/context win and the direct attack on governance bloat that slows every turn.'
+  source: D-3646
+  gate: python3 scripts/check_governance_ablation.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-470
+  priority: SHOULD
+  mover: pipeline
+  title: EXTEND THE LOCAL DECISION-MODEL LAYER - move stage1_3_prefilter.py and stage4_merge.py bounded classification onto a local fast classifier (bge-m3/DeBERTa) as stage5_verify.py already does
+  why: 'D-3646 improvement 2 (Glean/Weitekamp): replace bounded classify/rank/route steps with a decision model for ~8x latency/cost cut. The PATTERN transfers to a LOCAL classifier; the cloud Jev product
+    is refused (C1/C3/C22).'
+  source: D-3646
+  gate: python3 scripts/check_local_decision_layer.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-471
+  priority: WORTH
+  mover: pipeline
+  title: ADD AN SMT/SAT CONSISTENCY CHECK ON GOVERNANCE RAILS - formalize session-plan rails + decision-register rules to SMT-LIB and flag contradictory rules before they gate a commit
+  why: 'D-3646 improvement 3 (Kiro): an unclear/contradictory spec drops accuracy 20-40% and leaves 60-90% of valid code wrong. A pre-commit step that flags "cannot both hold" contradictions hardens the
+    session-plan-rail gate and the C12d review rule.'
+  source: D-3646
+  gate: python3 scripts/check_rail_smt.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-472
+  priority: SHOULD
+  mover: pipeline
+  title: CLOSE THE SELF-TESTING LOOP - record every pipeline run as an eval trace, mutation-test the rules/thresholds, and prune dead config weekly
+  why: 'D-3646 improvement 4 (Duolingo + Maersk + Lloyd): a lifecycle manager finds untested stages, opens self-fix PRs, and a human gates merge; break one rule/threshold and require a red test; prune dead
+    config weekly (C19). Extends the existing check_rail_mutations.py and the MUTATION_JOURNAL substrate.'
+  source: D-3646
+  gate: python3 scripts/check_self_test_loop.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-473
+  priority: WORTH
+  mover: pipeline
+  title: ADD COORDINATION TABLES + MEMORY DREAMING FOR S2/S4 - let the S2 lead agent maintain a cluster-to-FB-claims table and repair conflicting/poisoned FBs before S5
+  why: 'D-3646 improvement 5 (Anthropic 1000-agent): a coordination table (SQLite) with dynamic subagent reassignment, then "dreaming" over merged transcripts to detect and repair conflicting/poisoned FBs.
+    Improves S4 merge accuracy and dedup quality.'
+  source: D-3646
+  gate: python3 scripts/check_coordination_table.py
+  no_command_reason: instrument_missing
+  state: open

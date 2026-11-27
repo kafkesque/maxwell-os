@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1593,
-  "open_n": 426,
+  "total_ids": 1595,
+  "open_n": 428,
   "closed_n": 1165,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 426,
+  "must_fix_n": 428,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 9,
+    "new_missing": 11,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -5033,6 +5033,30 @@
         "governance/visual/atlas_v2.yaml",
         "pipeline/principle_index.py",
         "pipeline/stage4_merge.py"
+      ]
+    },
+    {
+      "id": "BUG-1753",
+      "title": "OPEN (MED) 2026-11-27 \u2014 THE MCP SURFACE PREDATES MCP 2.0, SO ITS PROTOCOL MECHANICS ARE UNVERSIONED AND THE CLOUD SURFACE IS UNEVALUATED \u2014",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "governance/MARKET_RESEARCH_20261127_MCP2.md",
+        "maxwell_mcp_server.py"
+      ]
+    },
+    {
+      "id": "BUG-1754",
+      "title": "OPEN (LOW) 2026-11-27 \u2014 FIVE HIGH-LEVERAGE IMPROVEMENTS FROM THE @AIDOTENGINEER SURVEY ARE CODIFIED IN MARKET RESEARCH BUT REGISTERED AS NO",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "CONSTITUTION.md",
+        "governance/AGENT_RULES.md",
+        "governance/MARKET_RESEARCH_20261127_AIDOTENGINEER.md",
+        "stage1_3_prefilter.py",
+        "stage4_merge.py",
+        "stage5_verify.py"
       ]
     }
   ],

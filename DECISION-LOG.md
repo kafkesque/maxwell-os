@@ -13,18 +13,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1740 decisions (census stamp 1ece988f58f0bebc, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 34 / SHOULD 85 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **84** of 1740 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 8 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1740, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **86** of 1742 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 10 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1742, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
+> Open BUGS by severity (population = the census's 428 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 220 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 428 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (120) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -41,7 +41,7 @@
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 > | T-381 | 🔴 MUST | 🔴 open | PRE-FLIGHT FOR LANES 2 AND 3 - every extraction setting is unmeasured, and the only big lever was measured and | MEASURED 2026-11-14, read-only during the live lane, no model called: prefilter 41,889 sin |
 >
-> _the face is a VIEW: 12 of 120 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -53,6 +53,8 @@
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3646 | PLANNED | ORCHESTRATION / GOVERNANCE | D-3646 adopt the five ranked @aiDotEngineer improvements as tasks |
+> | D-3645 | PLANNED | MCP 2.0 ADOPTION / C25 | D-3645 MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface |
 > | D-3644 | PLANNED | CORRUPTION / S1 ADMISSION | D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+0 |
 > | D-3641 | PLANNED | MODEL ROUTING / VERIFIER S | D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact |
 > | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
@@ -63,14 +65,12 @@
 > | D-3011 | PROPOSED | AGENT / HARNESS POLICY | None |
 > | D-3010 | PROPOSED | STORE / HYGIENE | None |
 > | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
-> | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
-> | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
 >
-> _the face is a VIEW: 12 of 84 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 86 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 426 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 428 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -19009,3 +19009,30 @@ re-scopes T-412. It is PLANNED, not RATIFIED: the reversal changes a MUST task's
 It does not build the coherence discriminator (that stays gated on BUG-1181 acceptance), does not authorise any
 S0–S2 rerun (the no-rerun posture is unchanged), and does not dispose of the built detector file — it stays in the
 tree as the recorded, rejected attempt, and the task register carries the re-scope.
+## D-3645 (PLANNED 2026-11-27) — MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface
+
+The MCP 2.0 research (`governance/MARKET_RESEARCH_20261127_MCP2.md`) is now a split verdict. ADOPT the protocol
+mechanics that make the MCP boundary more agent-agnostic at zero marginal cost and without leaving local compute:
+the stateless core, `server/discover`, `_meta` versioning, STDIO first-class, Streamable HTTP, subscriptions/listen,
+MRTR for human gates, structured output (JSON Schema 2020-12 + `structuredContent`), cacheable lists, the tasks
+extension, and OpenTelemetry. REJECT the cloud surface outright — OAuth 2.1/PKCE/DCR/CIMD, cloud OAuth gateways,
+remote registries, Server Cards (`.well-known`), MCP Apps, and the deprecated Roots/Sampling/Logging — because each
+would route data or auth through a vendor-controlled path and break C1/C3/C22 sovereignty.
+
+This closes BUG-1753: the MCP surface is now versioned in intent, and the cloud surface is refused rather than
+silently available to a future reader. Adoption is opt-in behind C25 and gated on the engine, never a corpus rerun.
+## D-3646 (PLANNED 2026-11-27) — adopt the five ranked @aiDotEngineer improvements as tasks
+
+The video survey (`governance/MARKET_RESEARCH_20261127_AIDOTENGINEER.md`) ranks five improvements, and this record
+adopts them in execution order, closing BUG-1754 (findings with no execution path):
+
+1. Ablation audit of governance docs — split `AGENT_RULES.md`/`CONSTITUTION.md`/config thresholds into checkable
+   claims and prune the ~70%-known lines. Cheapest accuracy/context win; must precede any new rule.
+2. Local decision-model layer — extend the DeBERTa NLI pattern already in `stage5_verify.py` to
+   `stage1_3_prefilter.py` and `stage4_merge.py`. The cloud Jev product is refused; the PATTERN transfers to a local
+   model (bge-m3/DeBERTa).
+3. SMT/SAT consistency check on session-plan rails and decision-register rules before they gate a commit.
+4. Closed-loop self-testing + mutation-testing + weekly prune (extends the existing `check_rail_mutations.py`).
+5. Coordination tables + memory dreaming for S2/S4 (extends the MUTATION_JOURNAL substrate).
+
+Each becomes a task with a gate. None is a corpus rerun; none requires a cloud model.

@@ -235,6 +235,20 @@ HEADER_RE = re.compile(r"^#{2,3}\s+(BUG-\d+)\b[\s:—‑-]*(.*)$")
 # with three hashes (BUG-426 HIGH/UNRESOLVED, BUG-427 LOW) were silently absent from the machine
 # register and therefore from the C15 count and every handoff. A parser must not be able to lose a bug.
 
+# The PRE-TIERED buglog: the LIVE buglog's own header declares it the "Archive (full history)" home
+# (governance/buglog.md line ~3, and MASTER-TASK-REGISTER.md line ~3). A bug consolidated OUT of the live
+# tiered log during 2026-09-03 tiering is NOT absent - it is a HISTORICAL record whose home is this archive.
+# The citation-resolution rail (scripts/check_id_resolution.py) joins BOTH, so a surface that cites a
+# pre-consolidation number (BUG-149, BUG-083 ...) resolves instead of reading as a fabrication (D-405).
+ARCHIVE_BUGLOG = REPO / "archive" / "governance_pre_tiered_2026-09-03" / "buglog.md"
+# The archive's heading grammar differs from the live one: it prefixes severity with an EMOJI token
+# (`## 🟢 BUG-109 — ...`, `## 🔴 BUG-188 — ...`) and writes sub-100 ids with LEADING ZEROS (`### BUG-001:`,
+# `### BUG-055:`, `## 🟢 BUG-095 — ...`). HEADER_RE above requires BUG- right after the hashes+whitespace, so
+# it cannot see `## 🟢 BUG-109` (the emoji sits in between). The optional `(?:[^\s]+\s+)?` swallows ONE
+# severity/emoji token; `_normalize` in the citation rail then strips the leading zeros. A decision heading
+# (`## 📌 D2438 — ...`) is excluded because the captured token must be `BUG-` (D-2978/D-2986, measured 2026-11-26).
+ARCHIVE_BUG_HEADER_RE = re.compile(r"^#{2,3}\s+(?:[^\s]+\s+)?(BUG-\d+)\b")
+
 # ── BUG-481: THE DIVERGENCE PROBE ────────────────────────────────────────────────────────────────────
 # MEASURED 2026-09-25 (the bug's own audit): a status event is a HEADER, so a closure written as a BODY
 # paragraph is invisible and the register OVER-REPORTS open. MEASURED AGAIN 2026-10-25: the eight ids BUG-481

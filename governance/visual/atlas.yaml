@@ -431,7 +431,7 @@ diagrams:
         nodes:
           - id: regs
             kind: state
-            text: "REGISTERS\n1,736 decisions · 1,593 bugs · 119 open tasks"
+            text: "REGISTERS\n1,736 decisions · 1,593 bugs · 120 open tasks"
             note: "each has ONE home. A count restated in prose is a second home and is what gov_sync refuses."
           - id: buglog
             kind: state

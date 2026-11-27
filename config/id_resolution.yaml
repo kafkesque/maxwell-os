@@ -1,0 +1,128 @@
+# config/id_resolution.yaml - the FULL-TREE cited-ID-resolution rail's ONE home for its rules.
+#
+# WHY THIS FILE EXISTS. The ID-slop audit that surfaced "26 D-numbers cited-but-nowhere" was measured with a
+# regex that required the dash spelling (`\bD-\d+\b`), while config/decisions.yaml carries 691 records whose
+# `id:` is written WITHOUT the dash (659 numeric `D2000` + 32 letter-suffixed `D271a`). The dash-requiring regex
+# reads 1,045 of 1,736 records, so the
+# audit reported 26 dangling D-ids of which only 5 were real - a measurement defect, not a governance defect.
+# The two rails that DO exist cover two surfaces only: scripts/check_decision_membership.py joins DECISION-LOG.md's
+# ENTRY forms to the register (0 faults) and the register's OWN internal citations (BUG-1108). No rail joins every
+# D-/BUG-/T- token cited in the OTHER claim surfaces (MASTER-TASK-REGISTER.md, aggregated_remaining_tasks.md, the
+# context index, the atlas) against the canonical registers. That is the gap this rail closes: a citation whose
+# subject is absent is an assertion (D-405), and a working file may not rest on one.
+#
+# DIRECTION OF AUTHORITY. This file owns WHICH surfaces are claim surfaces, WHICH tokens are pinned known-non-
+# records, and whether a dangling citation is a report or a refusal. Code owns neither. Register PATHS are NOT
+# re-declared here: they are imported from their one homes (DECISIONS_YAML, bug_status.HEADER_RE over buglog.md,
+# task_register.REGISTER) so a path cannot drift between this rail and the rails that already read them (D-2646).
+#
+# REPORT-ONLY FIRST (D-2949/D-2951). A regex cannot separate a decision citation from an iron-rule reference
+# (R-D410), a config value (the "D150 cap"), or a list label (D1/D2/D3). So the rail REPORTS every dangling token
+# WITH its citing file, for owner/classifier resolution, and flips to FATAL only after the owner rules each class.
+# RESOLVED 2026-11-26, in order of root cause:
+#   1. MEASUREMENT DEFECT — the dash-requiring regex under-counted the register (1,045 vs 1,736). Fixed by parsing
+#      the register's `id:` cells and normalising, not by widening the regex.
+#   2. PRE-CONSOLIDATION BUG NUMBERS (35) — the live buglog's own header declares archive/governance_pre_tiered_*
+#      as "Archive (full history)"; the 35 cited BUG- ids resolve against the ARCHIVE's emoji/leading-zero headings
+#      (ARCHIVE_BUG_HEADER_RE), not as live debt. Zero bug-family citations remain.
+#   3. D- FALSE POSITIVES (5 + config values) — section headings D-273/D-274 (beside D-271/D-272/D-275), phantom
+#      D-2537, fixture D-2650, candidate D-3119, config value D150, dead slash-pair siblings D1804/D3251, typo
+#      D3330S, plan-internal T-7B: pinned BY IDENTITY below (D-405).
+#   4. DATED HISTORY (T-297/T-298) — already DROPPED in the register by D-3442; they live only in DECISION-LOG.md's
+#      append-only HISTORY region ("makes NO LIVE CLAIM", D-2981), which the rail now scopes out (GOV-HISTORY
+#      sentinel), not as debt to MINT/DROP/REPOINT.
+#   5. REGISTER GAP (T-15) — a real archived task (golden depth expansion) dropped in the T-6..T-45 numbering gap;
+#      MINTED back into config/task_register.yaml from the archived SPEC, so its five citations resolve.
+# The census is now ZERO dangling citations, so report_only is false: a new dangling citation FAILS the rail.
+
+schema_version: '1'
+
+# Claim surfaces: files where a D-/BUG-/T- token is a CLAIM about what exists. A citation in one of these must
+# resolve in the canonical register (or be pinned below). Policy/rules files (config/*.yaml, decisions_policy.yaml)
+# are DELIBERATELY NOT surfaces: they name ids as RULES (iron-rule references, config values, list labels) that a
+# citation join must not fire on (BUG-540). agent/session_seed.yaml is DERIVED by gov_sync, so it restates counts
+# the registers already own (D-2981) and is not a claim surface either.
+surfaces:
+- MASTER-TASK-REGISTER.md
+- DECISION-LOG.md
+- governance/aggregated_remaining_tasks.md
+- governance/CONTEXT_INDEX.md
+- governance/AGENT_RULES.md
+- governance/visual/atlas.yaml
+- governance/DESIGN_PRINCIPLES.md
+- governance/COMMITTED_PLAN.yaml
+
+# The token grammars (one home). The D- pattern matches BOTH spellings (D-2978 and D2978) because the register
+# carries both (691 unhyphenated: 659 numeric + 32 letter-suffixed), and carries the negative lookbehind for R-D410
+# (an iron-rule reference, not a
+# decision citation). BUG-/T- patterns also match the dashless form for the same reason.
+#
+# SUFFIX CASE (D-2978, measured 2026-11-26). The D- suffix is [A-Za-z] (BOTH cases), because the 32 letter-suffixed
+# register ids are written LOWERCASE in the raw `id:` cell (D271a..D275c, D2177a, D2190a) and the surfaces cite them
+# lowercase ("D-274f", "D272g"). normalized_id() upper-cases them, so the canonical register keys are D271A..D275C —
+# a grammar that consumes ONLY uppercase would SKIP these ~50 real citations (a blind spot: a phantom "D-274z" would
+# never fire). The two TRAILING-LOWERCASE tokens whose suffix is NOT a register id — "D-327s" (possessive of D-327)
+# and "D-339b" (subsection of D-339) — are therefore pinned BY IDENTITY below (D327S/D339B), never "read as prose" by
+# the grammar. The T- pattern REQUIRES the dash, because the dashless T\d+ tokens in the surfaces are NOT task ids:
+# "T0"/"T2" are TIER labels, "T11" in "FROZEN-S5-T11-20260922" is a frozen-snapshot name, and "t11" is a pipeline-run
+# id (the join is case-sensitive). A register task id is always "T-NNN" (T-1..T-468, R-1) with no letter suffix.
+patterns:
+  decision: '\b(?<!R-)D-?\d{3,4}[A-Za-z]?\b'
+  bug: '\bBUG-?\d+\b'
+  task: '\bT-\d+[A-Z]?\b'
+
+# Pinned BY IDENTITY, never by a count (D-405): a ceiling would let a NEW orphan hide inside it. The list may only
+# SHRINK - a pinned id that becomes a record, or that the surfaces stop citing, is a STALE declaration and fails
+# the rail. MEASURED 2026-11-26 against the 1,736-record register:
+#   D-271/D-272/D-273/D-274/D-275 - DATED SECTION HEADINGS for groups of lettered records (D271a-d, D272a-g,
+#     D273a-h, D274a-h, D275a-c) that ARE in the register. D-271/D-272/D-275/D637 are already pinned in
+#     config/decisions_policy.yaml#membership.legacy_orphan_ids; D-273/D-274 are the SAME class and were NOT pinned.
+#   D637 - a dated owner ruling recorded in governance/, not a minted record (already pinned in membership).
+#   D-2537 - the phantom already described as dangling in DECISION-LOG.md line 265 and filed as BUG-761/D-2986;
+#     its three remaining citations are SELF-DESCRIBING ("D-2537 is an id no record carries"), so the pin covers
+#     them while the re-point to D-2979 finishes.
+#   D-2650 - a FIXTURE id (config/decisions_policy.yaml#reference_rail.reserved_fixture_ids notes D-2650/D-2651
+#     were drawn from the live space before the D-9000 reservation); cited in MASTER-TASK-REGISTER.md line 606 as
+#     the range "D-2650..D-2656". A RANGE citation must be re-pointed, so this pin is the honest interim.
+#   D-3119 - cited in DECISION-LOG.md line 5304 as "(candidate D-3119)": a forward reference that names a CANDIDATE,
+#     honest on its face, to be minted or dropped when the candidate is decided.
+#   D150 - a CONFIG VALUE, not a decision: "the D150 cap" is the per-FB domain cardinality ceiling
+#     (config/owner_domain_rulings_20261008.yaml line 32 names it verbatim). The 3-digit grammar cannot separate it
+#     from a decision citation, so it is pinned BY IDENTITY, not by a count (D-405).
+#   D1804 - TRUE SLOP, stale slash-pair duplicate: "omlx_guard_ceiling = 55GB (D1804/D2208)" in
+#     governance/AGENT_RULES.md line 171. D2208 IS a record (ACTIVE BUGFIX); D1804 is its dead sibling. REPOINT to
+#     D2208 (owner action, D-3034); pinned as the honest interim until the face is re-pointed.
+#   D3251 - TRUE SLOP, stale slash-pair duplicate of D2262 ("Goose MacWebContentsOcclusion fix documented", ACTIVE
+#     PERF): cited as "D2262/D3251" (DECISION-LOG.md line 386) and "D3251/D2262" (MASTER-TASK-REGISTER.md line 268).
+#     REPOINT to D2262; pinned until the face is re-pointed.
+#   D3330S - ACKNOWLEDGED HISTORICAL TYPO, already repaired: DECISION-LOG.md line 14788 NAMES the pre-repair token
+#     "T-327 (a typo, `D3330S`)". The register cell is now source=['BUG-1275','D-3330'] — D3330 IS a record
+#     (ACTIVE). The narrative's backticked token is a MENTION of a fixed typo, not a live citation.
+#   T-7B - a PLAN-INTERNAL task id ("T-007b-v2" in aggregated_remaining_tasks.md line 775), not a register task id
+#     (config/task_register.yaml carries T-1..T-468, R-1; no T-7B). A different id space, pinned BY IDENTITY.
+#   D327S - PROSE, not a record: DECISION-LOG.md line 531 "D-327s RELATIVE verdict" is the ENGLISH POSSESSIVE of the
+#     record D-327. The [A-Za-z] suffix grammar reads the possessive 's' as a suffix, so it is pinned (D-405).
+#   D339B - PROSE, not a record: CONTEXT_INDEX.md line 739 "— D-339b" is a SUBSECTION reference of the record D-339,
+#     not a lettered id. The [A-Za-z] suffix grammar reads the subsection letter, so it is pinned (D-405).
+allow_ids:
+- D-271
+- D-272
+- D-273
+- D-274
+- D-275
+- D637
+- D-2537
+- D-2650
+- D-3119
+- D150
+- D1804
+- D3251
+- D3330S
+- T-7B
+- D327S
+- D339B
+
+# report_only: false = a dangling citation NOT in allow_ids FAILS the rail (exit 1). true = it is REPORTED and the
+# rail stays green over known debt (D-2949/D-2951). FLIPPED FALSE 2026-11-26: the census is ZERO dangling citations
+# after the archive-join, GOV-HISTORY scoping, T-15 mint, and pin-by-identity rulings above, so the rail is FATAL.
+report_only: false

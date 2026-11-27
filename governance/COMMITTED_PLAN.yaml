@@ -13,8 +13,8 @@ updated: '2026-11-26'
 #        read), never from memory. A `done` that names no verifier is refused at preflight.
 #        Re-ranking from memory is the exact drift this file exists to retire (BUG next-step-re-derivation).
 
-source_register: config/task_register.yaml     # authoritative WHAT/WHY (119 open tasks)
-source_bugs: governance/buglog.md              # authoritative bug state (409 open)
+source_register: config/task_register.yaml     # authoritative WHAT/WHY (120 open tasks)
+source_bugs: governance/buglog.md              # authoritative bug state (426 open)
 human_gates: governance/CONTEXT_INDEX.md       # HUMAN GATE REGISTER (owner-word items)
 
 sequence:

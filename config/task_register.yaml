@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-23'
+updated: '2026-11-27'
 tasks:
 - id: T-1
   priority: MUST
@@ -8375,4 +8375,16 @@ tasks:
     that rate what claim any downstream precision figure may make, and correct the figures that overstate it. The instrument''s own control comes FIRST: the same cluster twice in ONE process must agree,
     or the instrument is measuring the sampler''s drift, not the model''s.'
   source: D-3588 (T-394 clause 4 re-scope), D-3474, R7 (temp 0.0), 2026-11-19
+  no_command_reason: instrument_missing
+- id: T-15
+  priority: SHOULD
+  mover: pipeline
+  title: GOLDEN DEPTH EXPANSION — balance the positive-set depth axis (universal vs specialized) so each carries enough examples to gate the depth classifier without a saturated or lopsided golden pool
+  why: 'The depth axis is the least-verified golden axis and the positive set is lopsided: the universal and specialized depth classes are under-represented relative to the cross-domain and domain classes
+    that dominate the pool, so a depth reading rests on too few positive examples per class. (D-2292 names the expansion; D-2369 records the first step of the rebalance.)'
+  source:
+  - D-2292
+  - D-2369
+  state: open
+  gate: python3 scripts/check_depth_balance.py
   no_command_reason: instrument_missing

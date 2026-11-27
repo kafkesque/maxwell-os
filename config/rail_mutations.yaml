@@ -190,6 +190,12 @@ coverage:
     # of a mutation is a commit-boundary rail whose rule has never been SEEN to fail. APPENDED (never re-sorted)
     # for the same reason as every row above: the boundary grows, and a re-sort would hide which row arrived when.
     - scripts/check_config_audit.py
+    # D-2978/D-2986 (BUG-761), MEASURED 2026-11-26 by running the gate: the commit boundary now names
+    # `python3 scripts/check_id_resolution.py` (RAIL 14) and this list did not, so the gate refused its own
+    # coverage with the BUG-1370 limb (c) shape, one rail over - a member of must_contain that is not the subject
+    # of a mutation is a commit-boundary rail whose rule has never been SEEN to fail. APPENDED (never re-sorted)
+    # for the same reason as every row above: the boundary grows, and a re-sort would hide which row arrived when.
+    - scripts/check_id_resolution.py
 budget:
   max_seconds_per_runner: 120 # a slower runner has an UNCONTROLLED INPUT (class iii of D-2665) -> OWNER-OWED, loud
 mutations:
@@ -2447,3 +2453,24 @@ mutations:
       DIFFERENT direction stay green - the clean-exit direction (a green instrument must not be refused) and the
       --strict presence (the flag that makes a breach a refusal rather than a report) - so exactly ONE rule is being
       seen, and the repair direction (restore the forward) remains lawful and quiet.
+
+  - id: a_dangling_citation_is_load_bearing
+    subject: scripts/check_id_resolution.py
+    op: replace
+    find: '            out.append((line_no, canonical, family))'
+    replace: '            pass  # MUTATION (D-2978): the dangling-citation join stops reading'
+    runner: scripts/check_id_resolution.py
+    runner_args: [--selftest]
+    expect: red
+    mutated_rc: 1
+    marker: '  FAIL selftest/a_surface_citing_a_phantom_decision_id_fires'
+    why: >-
+      D-2978/D-2986 (BUG-761). This rail became RAIL 14 of the commit boundary, so the standing rule
+      (D-2676/D-2679) asks for the one thing that makes a boundary line more than decoration: a mutation that reds
+      the rule the boundary now refuses on. The rule is the JOIN itself - a D-/BUG-/T- token cited in a claim
+      surface that resolves in NO canonical register is an assertion (D-405), and the exact BUG-761 shape is a
+      census that reported "26 D-numbers cited-but-nowhere" of which only 5 were real because the measuring regex
+      read the register as 1,045 records when it holds 1,736. The mutation deletes the append itself, so every
+      "a surface citing a phantom X fires" control goes RED. Its siblings that exercise the QUIET direction stay
+      green - the canonical-only surface, the pinned allow id, the iron-rule R-D410 negative lookbehind - so
+      exactly ONE rule is being seen, and the repair direction (restore the join) remains lawful and quiet.

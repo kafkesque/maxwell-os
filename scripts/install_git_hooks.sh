@@ -99,6 +99,14 @@ python3 scripts/check_declared_call_points.py || exit 1
 # --strict) ran on the LADDER but not at the door, so a new hardcoded value landed green (BUG-1674). The wrapper
 # forwards the strict check and propagates a non-zero instrument exit: a RED instrument is a RED boundary.
 python3 scripts/check_config_audit.py || exit 1
+# RAIL 14 - refuse a commit whose claim surfaces cite a D-/BUG-/T- token that resolves in NO canonical register
+# (D-2978/D-2986/BUG-761). The ID-slop audit that reported "26 D-numbers cited-but-nowhere" measured with a
+# dash-requiring regex that read config/decisions.yaml as 1,045 records when it holds 1,736 (691 hyphenless
+# `id: D2000` records were invisible), so 21 of the 26 were a MEASUREMENT defect, not debt. The census is now
+# ZERO dangling citations (config/id_resolution.yaml#report_only: false), so a new dangling citation is FATAL
+# (D-3034); the flip to FATAL was a one-line config edit (C12). Reads the WORKTREE (a whole-tree invariant, like
+# check_repo_integrity), not the staged index.
+python3 scripts/check_id_resolution.py || exit 1
 # RAIL 4 - refuse a commit whose staged paths are outside the session plan. Never bypass with --no-verify.
 exec python3 scripts/check_session_plan.py --staged
 HOOK

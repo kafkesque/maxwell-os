@@ -1141,6 +1141,18 @@ commit_boundary:
   #: instrument exit is a non-zero wrapper exit — is the exact thing that was missing, and its own --selftest plus
   #: a mutation in config/rail_mutations.yaml#mutations keep it SEEN to fail (D-2676).
   - 'python3 scripts/check_config_audit.py'
+  #: RAIL 14 (D-2978/D-2986, BUG-761) — THE FULL-TREE CITED-ID-RESOLUTION RAIL AT THE COMMIT BOUNDARY. The ID-slop
+  #: audit that reported "26 D-numbers cited-but-nowhere" was measured with a dash-requiring regex that read
+  #: config/decisions.yaml as 1,045 records when it holds 1,736 (691 hyphenless `id: D2000` records were invisible),
+  #: so the census reported 26 dangling D-ids of which only 5 were real. The two rails that already existed cover
+  #: only DECISION-LOG.md and the register's OWN internal citations; no rail joined every D-/BUG-/T- token cited in
+  #: the OTHER claim surfaces (MASTER-TASK-REGISTER.md, aggregated_remaining_tasks.md, CONTEXT_INDEX.md,
+  #: AGENT_RULES.md, the atlas, DESIGN_PRINCIPLES.md, COMMITTED_PLAN.yaml) against the canonical registers. A
+  #: citation whose subject is absent is an assertion (D-405). The rail reads the WORKTREE (the claim-surface
+  #: population is a whole-tree invariant, like check_repo_integrity), not the staged index. The census is now
+  #: ZERO dangling citations and config/id_resolution.yaml#report_only is false, so a new dangling citation FAILS
+  #: the rail — the flip to FATAL was a one-line config edit, not a code change (C12/D-3034).
+  - 'python3 scripts/check_id_resolution.py'
   #: BUG-1000/BUG-1260 - THE HOOK'S PATH IS A DECLARED CLOSURE, and this is the section that says so. The hook
   #: prepends the PINNED interpreter's directory (scripts/resolve_python.sh, whose value is
   #: config/pipeline_config.yaml#run.python_bin) and inherits the rest. The prelude used to be the ONE part of the

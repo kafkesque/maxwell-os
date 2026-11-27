@@ -12,18 +12,18 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 33 / SHOULD 86 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1743 decisions (census stamp 90616682f6822517, 2026-11-27) · 1596 bugs (429 open / 1165 closed / 2 held; highest OPEN = BUG-1755) · 130 open tasks (MUST 33 / SHOULD 91 / WORTH 6; OWNER-moved 0, pipeline-moved 130; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **86** of 1742 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 10 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1742, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **87** of 1743 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 11 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1743, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 428 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 220 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 428 open.
+> Open BUGS by severity (population = the census's 429 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 221 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 429 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -40,7 +40,7 @@ measurement so the next act can be a single, attributable one.
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 > | T-381 | 🔴 MUST | 🔴 open | PRE-FLIGHT FOR LANES 2 AND 3 - every extraction setting is unmeasured, and the only big lever was measured and | MEASURED 2026-11-14, read-only during the live lane, no model called: prefilter 41,889 sin |
 >
-> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -52,6 +52,7 @@ measurement so the next act can be a single, attributable one.
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3647 | PLANNED | S4/S5 DEPTH / VERIFICATION | D-3647 adopt the 3-stage depth compute and give the config-first depth work its own id (correcting t |
 > | D-3646 | PLANNED | ORCHESTRATION / GOVERNANCE | D-3646 adopt the five ranked @aiDotEngineer improvements as tasks |
 > | D-3645 | PLANNED | MCP 2.0 ADOPTION / C25 | D-3645 MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface |
 > | D-3644 | PLANNED | CORRUPTION / S1 ADMISSION | D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+0 |
@@ -63,13 +64,12 @@ measurement so the next act can be a single, attributable one.
 > | D-3012 | PROPOSED | DELEGATION / PREMISE | None |
 > | D-3011 | PROPOSED | AGENT / HARNESS POLICY | None |
 > | D-3010 | PROPOSED | STORE / HYGIENE | None |
-> | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
 >
-> _the face is a VIEW: 12 of 86 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 87 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 428 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 429 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->
@@ -62214,5 +62214,25 @@ knowledge with no gate and no owner — the exact shape in which a finding is "k
 
 **Owed:** a decision recording the ranked adoption verdict (bugs: this one); then one task per improvement (or one
 consolidated task), each with a gate.
+
+### BUG-1755 OPEN (MED) 2026-11-27 — THE DEPTH PLAN, THE FORENSIC AUDIT AND THE SESSION-PLAN ADDENDUM ALL CITE D-3636 AS "CONFIG-FIRST DEPTH RUBRIC", BUT D-3636 IS "A RATE IS NOT A VERDICT" (BUG-1727) — A FABRICATED CITATION PROPAGATED THROUGH THREE GOVERNANCE SURFACES
+
+`governance/DEPTH_CLASSIFICATION_PLAN_20261127.md` (lines 88, 108), `governance/evidence/FORENSIC_AUDIT_20261127_IMPLEMENTATION_PATH.md`
+(Finding B + Verdict), and `governance/session_plan_20260924.yaml` (addendum line 3292) all cite "D-3636" as the id of
+the config-first depth-rubric work ("the depth rubric cannot be generated config-first"). The register's D-3636 is
+unrelated: **"a rate is not a verdict (BUG-1727)"** — an evaluation-integrity decision about Clopper-Pearson bounds on
+bench draws. The config-first depth-rubric de-hardcoding has NO decision id and never did; it is a C12 (config-first)
+standing-rule violation, which is a TASK, not a decision.
+
+**Why it matters now:** this is the BUG-1504 shape one level up — a fabricated citation is permanent from the first byte,
+and here it is a *decision* id (not a task id) that three governance surfaces now read as the authority for a work item
+that the register does not contain. A future reader who "fixes D-3636" will open "a rate is not a verdict" and act on the
+wrong thing, or worse, treat the depth work as already-decided when no decision exists. The collision was introduced this
+session when the depth plan was written before checking the next-free-id against the actual register.
+
+**Owed:** (1) log the collision here; (2) register the four depth implementation steps as TASKS (config-first rubric,
+`depth_signal.py`, `stage5_verify.py` depth NLI closing BUG-237, `check_depth_verification.py`); (3) correct the three
+surfaces to cite the task ids + C12 instead of the fabricated D-3636; (4) keep D-3636 as "a rate is not a verdict" and
+never re-assign it (ids are append-only, D-2660).
 
 

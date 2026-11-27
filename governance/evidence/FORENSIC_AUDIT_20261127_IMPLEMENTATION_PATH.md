@@ -33,12 +33,13 @@ note on `depth_signal.py` is about the SIGNAL stage, and it is correct there (a 
 re-impl is model-free; a Granuscore variant would need bge-m3 on the *Ollama* scheduler, which is
 separate from oMLX and already resident for S1.5 — acceptable but an added dependency).
 
-**Finding B (sequencing hard-rule, already in the plan, reaffirmed): D-3636 must land first.**
+**Finding B (sequencing hard-rule, already in the plan, reaffirmed): the config-first depth rubric
+(D-3647 / T-475) must land first.**
 The depth prompt rubric in `stage4_merged_call.py` (lines ~51–67, "physicist-chef-poet test") and
 the future NLI hypotheses are two renderings of one fact. If the NLI hypotheses are built from
 `config/depth_classes.yaml` *before* the prompt is, the prompt and the verifier can disagree on the
 same level's meaning (a self-consistent blindness of the BUG-1465 shape). The plan already orders
-D-3636 first; do not invert it.
+the config-first rubric first; do not invert it.
 
 **Finding C (no cap risk):** `stage5_verify.py` is 65,790 chars against the 100,000 whole-file cap
 (~34k headroom). The depth NLI addition does not cross RAIL 11's cap. No review-class change.
@@ -86,8 +87,8 @@ it. This is a *structural* fact to plan around, not an accident to fix mid-lane.
 
 ## Verdict
 
-No blocker prevents *pre-writing* the engine-free code (depth D-3636 fix, `depth_signal.py` lexical
-scalar, the depth NLI loop extension, `stage0_qa.py` cheap axes). But the **commit boundary is the
-engine**, and the **first post-lane act is BUG-1750, not depth**. Depth and T-390 land after BUG-1750,
-each as a separate diff-scoped act, with D-3636 first and the S6 column last (after BUG-1750 releases
-`stage6_commit.py`).
+No blocker prevents *pre-writing* the engine-free code (the config-first depth rubric D-3647/T-475,
+`depth_signal.py` lexical scalar, the depth NLI loop extension, `stage0_qa.py` cheap axes). But the
+**commit boundary is the engine**, and the **first post-lane act is BUG-1750, not depth**. Depth and
+T-390 land after BUG-1750, each as a separate diff-scoped act, with the config-first rubric first and
+the S6 column last (after BUG-1750 releases `stage6_commit.py`).

@@ -2,21 +2,21 @@
   "schema_version": "1.2",
   "source": "governance/buglog.md",
   "parser": "scripts/bug_status.py",
-  "total_ids": 1595,
-  "open_n": 428,
+  "total_ids": 1596,
+  "open_n": 429,
   "closed_n": 1165,
   "held_n": 2,
   "c15_threshold": 5,
   "c15_must_append_to_handoffs": true,
   "divergent_n": 0,
-  "must_fix_n": 428,
+  "must_fix_n": 429,
   "waived_n": 0,
   "waived": [],
   "waiver_expired": [],
   "waiver_faults": [],
   "waiver_decision": "D-3613",
   "retake_n": {
-    "new_missing": 11,
+    "new_missing": 12,
     "legacy_missing": 352
   },
   "retake_gate_after_id": "BUG-1620",
@@ -5056,6 +5056,20 @@
         "governance/MARKET_RESEARCH_20261127_AIDOTENGINEER.md",
         "stage1_3_prefilter.py",
         "stage4_merge.py",
+        "stage5_verify.py"
+      ]
+    },
+    {
+      "id": "BUG-1755",
+      "title": "OPEN (MED) 2026-11-27 \u2014 THE DEPTH PLAN, THE FORENSIC AUDIT AND THE SESSION-PLAN ADDENDUM ALL CITE D-3636 AS \"CONFIG-FIRST DEPTH RUBRIC\",",
+      "events": 1,
+      "retake": false,
+      "artifacts": [
+        "check_depth_verification.py",
+        "depth_signal.py",
+        "governance/DEPTH_CLASSIFICATION_PLAN_20261127.md",
+        "governance/evidence/FORENSIC_AUDIT_20261127_IMPLEMENTATION_PATH.md",
+        "governance/session_plan_20260924.yaml",
         "stage5_verify.py"
       ]
     }

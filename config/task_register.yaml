@@ -8457,3 +8457,56 @@ tasks:
     only, never releases a U+FFFD hold.
   no_command_reason: instrument_missing
   state: open
+- id: T-475
+  priority: SHOULD
+  mover: pipeline
+  title: DE-HARDCODE THE DEPTH RUBRIC - derive the S4 prompt rubric AND the NLI hypotheses from config/depth_classes.yaml, deleting the hardcoded physicist-chef-poet block
+  why: 'D-3647 stage 0 (C12 config-first): stage4_merged_call.py lines 51-67 hardcode the depth rubric ("physicist-chef-poet test") while the level definitions already live in config/depth_classes.yaml.
+    Two renderings of one fact is the BUG-1465 self-consistent-blindness shape - the prompt and the verifier can disagree on the same level. This is the sequencing hard-rule: it must land before any depth
+    NLI so the verifier and the prompt cannot diverge.'
+  source: D-3647
+  gate: python3 scripts/check_depth_config_first.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-476
+  priority: SHOULD
+  mover: pipeline
+  title: BUILD pipeline/depth_signal.py - a deterministic specificity/granularity scalar (Ko et al. re-impl, model-free) as the depth ordinal prior + decisiveness band
+  why: 'D-3647 stage 1 (SIGNAL): a real-valued specificity scalar s in [0,1] over source_text, re-implemented locally (no model load per BUG-1181). It is taxonomy-independent, so a 4->5 level promotion
+    never touches it. Per 2610.01046 specificity is a WEAK anchor on technical docs, so it is a prior + abstention band, never a hard rule. Output feeds stage 2 SELECT.'
+  source: D-3647
+  gate: python3 pipeline/depth_signal.py --validate
+  no_command_reason: instrument_missing
+  state: open
+- id: T-477
+  priority: SHOULD
+  mover: pipeline
+  title: EXTEND stage5_verify.py WITH DEPTH NLI - every depth label gets a fail-closed entailment check from its level definition (closes BUG-237)
+  why: 'D-3647 stage 3 (VERIFY): depth is the ONLY S4 semantic field with no independent verification (BUG-237, 46.0% agreement with the 3-model vote). Build the hypothesis from the chosen level definition
+    in config/depth_classes.yaml (premise = source_text) and apply the existing OR-entail/AND-no-contra aggregation. If the chosen level fails, test the adjacent more-conservative level; if none entail,
+    fail-closed to the most conservative level or emit a low-confidence flag. Uses the already-loaded DeBERTa encoder (transformers/MPS), so no BUG-1181 collision.'
+  source: D-3647 / BUG-237
+  gate: python3 scripts/check_depth_verification.py
+  no_command_reason: instrument_missing
+  state: open
+- id: T-478
+  priority: SHOULD
+  mover: pipeline
+  title: BUILD scripts/check_depth_verification.py - the T-390-shaped gate proving a depth label is entailment-checked, never inspected
+  why: 'D-3647 stage 3 gate: feed a held/mislabeled depth fixture through S5 and prove the depth label is entailment-checked, not inspected. The pass condition is that a mislabeled depth label cannot reach
+    the served corpus by any route and that no path derives depth from the FB text alone. This is the DONE-WHEN for T-477 and the anti-mute control for the depth NLI stage.'
+  source: D-3647
+  gate: python3 scripts/check_depth_verification.py --selftest
+  no_command_reason: instrument_missing
+  state: open
+- id: T-479
+  priority: SHOULD
+  mover: pipeline
+  title: ADOPT MCP 2.0 ADAPT MECHANICS AND REFUSE THE CLOUD SURFACE - version the MCP boundary in config, never in prose alone
+  why: 'D-3645: maxwell_mcp_server.py implements a pre-2.0 MCP surface with no protocol version. ADAPT the protocol mechanics (stateless core, server/discover, _meta versioning, STDIO first-class, Streamable
+    HTTP, subscriptions/listen, MRTR, structured output JSON Schema 2020-12 + structuredContent, cacheable lists, tasks extension, OpenTelemetry) and REJECT the cloud surface (OAuth 2.1/PKCE/DCR/CIMD, cloud
+    OAuth gateways, remote registries, Server Cards, MCP Apps, deprecated Roots/Sampling/Logging) because it violates C1/C3/C22. Gated on the engine (R5 review of the .py change).'
+  source: D-3645 / BUG-1753
+  gate: python3 scripts/check_mcp2_boundary.py
+  no_command_reason: instrument_missing
+  state: open

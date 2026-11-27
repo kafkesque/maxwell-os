@@ -85,8 +85,8 @@ Verdicts that bind the design (from the verified table):
 
 **Why this is future-proof:** the scalar is taxonomy-independent (continuous ordinal), so a
 4 → 5 level promotion does not touch it; the level definitions live only in `depth_classes.yaml`
-and *both* the ordinal prompt *and* the NLI hypotheses are generated from them (fixing D-3636
-"the depth rubric cannot be generated config-first"); a promotion is a YAML edit, not a code
+and *both* the ordinal prompt *and* the NLI hypotheses are generated from them (fixing the
+config-first depth rubric — D-3647, task T-475); a promotion is a YAML edit, not a code
 change.
 
 ## 5. Top-3 highest-leverage actions (accuracy → speed → cost)
@@ -105,9 +105,9 @@ change.
 
 ## 6. Implementation steps (files, in order)
 
-1. **Fix D-3636 first** — derive the depth prompt rubric *and* the NLI hypotheses from
-   `config/depth_classes.yaml`; delete the hardcoded physicist-chef-poet prose from
-   `stage4_merged_call.py`. One source, two consumers.
+1. **Fix the config-first depth rubric first (D-3647 / T-475)** — derive the depth prompt rubric
+   *and* the NLI hypotheses from `config/depth_classes.yaml`; delete the hardcoded
+   physicist-chef-poet prose from `stage4_merged_call.py`. One source, two consumers.
 2. **`pipeline/depth_signal.py`** (new) — the specificity/granularity scalar (Ko et al. re-impl,
    no model load per BUG-1181), config-driven, with the decisiveness band.
 3. **`stage5_verify.py`** — add the depth NLI check (hypothesis from the chosen level's definition).

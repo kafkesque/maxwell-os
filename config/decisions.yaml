@@ -48362,3 +48362,52 @@ decisions:
   - 'LOCAL ONLY: the decision-model pattern transfers to a local classifier (bge-m3/DeBERTa); the cloud Jev product is REFUSED (C1/C3/C22).'
   - 'NO CORPUS RERUN: all five are harness/governance/orchestration changes, never S0-S6 re-extraction.'
   verification: five tasks minted in the task register, each citing D-3646 and carrying a gate; no cloud-model path introduced.
+- id: D-3647
+  date: '2026-11-27'
+  state: PLANNED
+  category: S4/S5 DEPTH / VERIFICATION
+  bugs:
+  - BUG-237
+  - BUG-1755
+  files:
+  - governance/DEPTH_CLASSIFICATION_PLAN_20261127.md
+  - config/depth_classes.yaml
+  - pipeline/stage4_merged_call.py
+  - pipeline/stage5_verify.py
+  title: D-3647 adopt the 3-stage depth compute and give the config-first depth work its own id (correcting the fabricated D-3636 citation)
+  decision: 'The depth plan (governance/DEPTH_CLASSIFICATION_PLAN_20261127.md, researched this session against verified
+
+    arXiv sources) adopts a 3-stage compute for the depth axis, the ONLY S4 semantic field with no independent
+
+    verification (BUG-237: production depth agrees with the 3-model vote only 46.0%). Stage 1 SIGNAL: a
+
+    deterministic specificity/granularity scalar (Ko et al. 1811.05085 re-impl, no model load per BUG-1181) as an
+
+    ordinal prior plus a decisiveness band. Stage 2 SELECT: the LLM ordinal taxonomy-path call anchored by the
+
+    scalar and the four level definitions pulled from config/depth_classes.yaml. Stage 3 VERIFY: extend
+
+    stage5_verify.py with level-definition NLI hypotheses (premise = source_text) so every depth label gets a
+
+    fail-closed entailment check. All three stages are different model families, all temp=0. This record also
+
+    RESOLVES BUG-1755: the config-first depth-rubric de-hardcoding (deriving the prompt rubric AND the NLI
+
+    hypotheses from depth_classes.yaml, deleting the hardcoded physicist-chef-poet block in
+
+    stage4_merged_call.py lines 51-67) is a C12 standing-rule violation and therefore a TASK under THIS id, never a
+
+    re-use of D-3636 (which is "a rate is not a verdict", BUG-1727). The closed 1-4 menu is promotion-gated by the
+
+    owner; a promotion is a YAML edit, not a code change.
+
+    '
+  clauses:
+  - 'THREE STAGES, THREE FAMILIES: SIGNAL (deterministic scalar, model-free) -> SELECT (LLM ordinal) -> VERIFY (DeBERTa NLI); generator != verifier != signal, all temp=0.'
+  - 'CONFIG-FIRST DEPTH: the ordinal prompt rubric and the NLI hypotheses both derive from config/depth_classes.yaml; the hardcoded physicist-chef-poet block in stage4_merged_call.py is deleted.'
+  - 'CLOSES BUG-237: depth is the only unverified S4 semantic field; the NLI stage makes every depth label entailment-checked, never inspected.'
+  - 'DECISIVENESS BAND IS CALIBRATED, NEVER HUNCHED: the skip-the-LLM-call band ships only after a measured confusion matrix on a hand-checked depth subset (the T-412 clause-1 rule).'
+  - 'CLOSED MENU: the 1-4 ladder is promotion-gated by the owner (C8-G1/G2/G3); no 5th level without a taxonomy promotion.'
+  - 'NO RERUN: depth is S4/S5 only; it applies to the next S4/S5 pass or a scoped re-verification, never a S0-S2 re-extraction.'
+  verification: four tasks minted citing this record (config-first rubric, depth_signal.py, stage5_verify.py depth NLI, check_depth_verification.py); the three governance surfaces that cited the fabricated
+    D-3636 are corrected to cite this record and the tasks.

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "2617c354df22ce7a0223f104531480ec7aa9894eebf4db525d4a903205ac9343",
+  "source_sha256": "3982d27b7ca5f9204f8a0a5fbf021e0ac70257811e00e27c9f3d1737527bb8cc",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "b750803b74ac3b1e",
-  "total_decisions": 1742,
+  "decisions_sha256_16": "90616682f6822517",
+  "total_decisions": 1743,
   "summary": {
-    "total": 1742,
+    "total": 1743,
     "proposed": 26,
     "draft": 1,
     "active": 980,
@@ -18,7 +18,7 @@
     "resolved": 457,
     "open": 33,
     "ratified": 170,
-    "planned": 10,
+    "planned": 11,
     "revoked": 0,
     "abandoned": 0,
     "by_category": {
@@ -735,6 +735,7 @@
       "S2/S4 BODY-TEXT GROUNDING / ANTI-PARAPHRASE / ANTI-HALLUCINATION (C16, R5, R7, D-3609, D-3624, BUG-1655, BUG-614)": 1,
       "S4 COST LEVER / REJECTED ON MEASUREMENT (C12, C16, R7; closes the D2365/X10 item the consequential order scheduled next)": 1,
       "S4 PROMPT CONTRACT / RETIREMENT (C8-G1, C12, C16, C21; closes the debt D-327 left open)": 1,
+      "S4/S5 DEPTH / VERIFICATION": 1,
       "S5 / VERIFICATION / NLI": 1,
       "S5 VERIFICATION RELATION / FALSIFIED LIMB (C12, C16, R5, D-3617, D-3607, BUG-288)": 1,
       "S5 VERIFICATION RELATION / THREE-LIMB ONTOLOGY (C12, C21, R5, D2323, D-3607, D-2863, D-3616)": 1,

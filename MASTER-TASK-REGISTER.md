@@ -11,18 +11,18 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1742 decisions (census stamp b750803b74ac3b1e, 2026-11-27) · 1595 bugs (428 open / 1165 closed / 2 held; highest OPEN = BUG-1754) · 125 open tasks (MUST 33 / SHOULD 86 / WORTH 6; OWNER-moved 0, pipeline-moved 125; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1743 decisions (census stamp 90616682f6822517, 2026-11-27) · 1596 bugs (429 open / 1165 closed / 2 held; highest OPEN = BUG-1755) · 130 open tasks (MUST 33 / SHOULD 91 / WORTH 6; OWNER-moved 0, pipeline-moved 130; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **86** of 1742 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 10 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1742, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **87** of 1743 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 11 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1743, D-2987/BUG-765)
 >
-> Open BUGS by severity (population = the census's 428 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 220 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 428 open.
+> Open BUGS by severity (population = the census's 429 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 221 · 🟩 LOW 63 · UNLABELLED 0 (BUG-757) of 429 open.
 >
 > **OWNER LANE (0) — what ONLY YOU can move; the pipeline cannot advance these, each needs YOUR word:**
 >
 > | id | pri | what YOU decide | the gate |
 > |---|---|---|---|
 >
-> **PIPELINE LANE (125) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
+> **PIPELINE LANE (130) — what the agent will do next, ordered by priority then id (the register's two fields; source: config/task_register.yaml):**
 >
 > | id | pri | state | task | evidence |
 > |---|---|---|---|---|
@@ -39,7 +39,7 @@
 > | T-380 | 🔴 MUST | 🔴 open | Run the corpus pass over the works admission has already deposited, under its own run id, after proving the S1 |  |
 > | T-381 | 🔴 MUST | 🔴 open | PRE-FLIGHT FOR LANES 2 AND 3 - every extraction setting is unmeasured, and the only big lever was measured and | MEASURED 2026-11-14, read-only during the live lane, no model called: prefilter 41,889 sin |
 >
-> _the face is a VIEW: 12 of 125 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 130 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **STANDING RULES — in effect, never close (1):**
 >
@@ -51,6 +51,7 @@
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3647 | PLANNED | S4/S5 DEPTH / VERIFICATION | D-3647 adopt the 3-stage depth compute and give the config-first depth work its own id (correcting t |
 > | D-3646 | PLANNED | ORCHESTRATION / GOVERNANCE | D-3646 adopt the five ranked @aiDotEngineer improvements as tasks |
 > | D-3645 | PLANNED | MCP 2.0 ADOPTION / C25 | D-3645 MCP 2.0 is ADAPT for protocol mechanics and REJECT for the cloud surface |
 > | D-3644 | PLANNED | CORRUPTION / S1 ADMISSION | D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+0 |
@@ -62,13 +63,12 @@
 > | D-3012 | PROPOSED | DELEGATION / PREMISE | None |
 > | D-3011 | PROPOSED | AGENT / HARNESS POLICY | None |
 > | D-3010 | PROPOSED | STORE / HYGIENE | None |
-> | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
 >
-> _the face is a VIEW: 12 of 86 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 87 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
-> _the face is a VIEW: 12 of 428 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 429 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 <!-- GOV-INDEX:END -->
 
 <!-- GOV-HISTORY:START (D-2981/D-2986) - below this line a face makes NO LIVE CLAIM: the INDEX sections are declared HAND INDEXES (row-joined on every run of the rail, never the authority) and the rest is DATED HISTORY (append-only). The DERIVED block above is the ONE authority for the current state. -->

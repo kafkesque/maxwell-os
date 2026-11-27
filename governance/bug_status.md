@@ -2,10 +2,10 @@
 
 Re-derive with `python3 scripts/bug_status.py` (source: `governance/buglog.md`).
 
-**428 open** / 1165 closed / 2 held of 1595 ids.
-**MUST_FIX 428 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
+**429 open** / 1165 closed / 2 held of 1596 ids.
+**MUST_FIX 429 / WAIVED 0** (D-3613: a decided not-to-fix bug leaves MUST_FIX by a scoped, dated, owner-signed waiver in `config/repair_waivers.yaml`; it stays OPEN in the register, because the register records what happened, not what was decided about it).
 C15 append-to-handoffs required: **True** (threshold 5).
-Re-take gate (D-3600): **11 new / 352 legacy** open id(s) carry no runnable re-take command
+Re-take gate (D-3600): **12 new / 352 legacy** open id(s) carry no runnable re-take command
 (boundary BUG-1620; the legacy ceiling is shrink-only, so this number may fall and may not rise).
 
 **DIVERGENT 0** open id(s) whose OWN last paragraph claims a
@@ -442,6 +442,7 @@ closure that no header event records (BUG-481). They stay counted OPEN - the hea
 | BUG-1752 | OPEN (MED) 2026-11-26 — S4's DEDUP **DROPS** THE LOSER AND ITS WITNESSES INSTEAD OF UNIONING THEM (cos >= 0.92), SO A NEW BOOK'S | 2 | no |
 | BUG-1753 | OPEN (MED) 2026-11-27 — THE MCP SURFACE PREDATES MCP 2.0, SO ITS PROTOCOL MECHANICS ARE UNVERSIONED AND THE CLOUD SURFACE IS UNEVALUATED — | 1 | no |
 | BUG-1754 | OPEN (LOW) 2026-11-27 — FIVE HIGH-LEVERAGE IMPROVEMENTS FROM THE @AIDOTENGINEER SURVEY ARE CODIFIED IN MARKET RESEARCH BUT REGISTERED AS NO | 1 | no |
+| BUG-1755 | OPEN (MED) 2026-11-27 — THE DEPTH PLAN, THE FORENSIC AUDIT AND THE SESSION-PLAN ADDENDUM ALL CITE D-3636 AS "CONFIG-FIRST DEPTH RUBRIC", | 1 | no |
 
 **HELD 2** id(s) the owner has DECIDED not to work now. They are
 not repaired and not hidden: they leave `open` so the burndown means what it says, and they

@@ -605,6 +605,7 @@ may_touch:
 - governance/GOLD_SET_OWNER_ADDENDUM_20261125.json   # 2026-11-25: the owner's word SETTLED, recorded as an ADDENDUM because the returned CSV is their signed record and is never mutated (BUG-1739)
 - governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
 - governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md   # 2026-11-24: the owner asked for a tick-box ratification sheet; the standing-route decision their answer created; the debugging-video assessment
+- governance/T390_PREVENTION_LOCATION_20261127.md   # 2026-11-27: T-390 answer - where each of the 5 corruption surfaces must be gated before its irreversible rung + the S0-S2 no-rerun posture
 will_not_touch:
 - governance/F11_*
 - governance/ANCHOR_RULER_CONSOLIDATED_*.csv
@@ -3275,3 +3276,12 @@ widening_log:
     why: >-
       the self-contained evaluation brief handed verbatim to Claude/ChatGPT/Kimi; a root .md artifact the owner
       explicitly ordered updated, outside every glob (the plan names root .md files individually).
+- date: '2026-11-27'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: answer T-390 (where each of the 5 corruption surfaces must be gated before it is irreversible), and re-examine whether anything in S0-S2 should be rerun given all current development. FORM widening: ONE named governance artifact, the T-390 prevention-location + S0-S2 no-rerun posture.'
+  addendum: 'T-390 answered with the irreversibility ladder (S0 convert bakes in decoder loss + truncation; S1.5 embed is the point of no return for knowledge; S6 commit makes corruption retrievable). Five surfaces placed: decoder loss -> S0 convert output (encoding axis); truncation -> S0 convert output (max_text_bytes); dirty/lossy -> S0/S1 repair pre-embed (not an S4 label); scrambled rows -> S4 stamp + S5 consume (built) + S6 column (owed to delta); two-column interleave -> S1 detect_scrambled (built this turn, unwired) + S0 layout (design). Net: S5 is now best, S6 owed, the other three are not-best and need S0/S1 gating/repair, none of it a rerun.'
+  additions:
+  - pattern: governance/T390_PREVENTION_LOCATION_20261127.md
+    why: >-
+      the owner-ordered T-390 prevention-location answer + S0-S2 rerun posture; a root governance .md outside
+      every glob (the plan names governance .md files individually), so it is named rather than globbed.

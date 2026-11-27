@@ -1,0 +1,172 @@
+# T-390 — Where each corruption surface must be caught (and whether current prevention is best)
+
+Owner question, answered with the pipeline as it exists on 2026-11-27. Every "built /
+designed / owed" below was read this turn, not recalled.
+
+## The irreversibility ladder (the one idea that decides every placement)
+
+Corruption is cheap to stop until it crosses an irreversible transformation; after that it is
+a re-acquisition problem, not a detection problem. The ladder, earliest to latest:
+
+| # | Stage | What it bakes in irreversibly |
+|---|-------|-------------------------------|
+| 0 | S0 convert | the `.md` — decoder loss (U+FFFD) and truncation (STUB) are written to disk here; after this the character / content is gone and only re-acquisition recovers it |
+| 1 | S1 chunk | segment boundaries are locked (text is still recoverable — a re-chunk is possible, which is exactly what T-413 forbids as a full rerun) |
+| 2 | S1.5 embed | corrupted text enters the vector index — **the point of no return for knowledge**, because S2 clusters on embeddings and extracts FBs from whatever was embedded |
+| 3 | S2 extract | FBs are extracted from (possibly corrupted) clusters |
+| 4 | S4 merge/classify | FBs stamped + classified; a late stamp is a label, not a stop |
+| 5 | S5 verify | NLI self-certifies — and a self-referential verifier cannot see a passage that agrees with its own destroyed source |
+| 6 | S6 commit | corrupted rows become retrievable trusted knowledge |
+
+The rule that follows: **a surface must be gated at the earliest stage where (a) it is reliably
+detectable and (b) catching it there stops it before its irreversible rung.** A gate one rung
+late is a backstop, not a prevention.
+
+---
+
+## Surface 1 — decoder loss (U+FFFD / mojibake)
+
+*What it is.* U+FFFD is emitted when a byte cannot be decoded; the original character is gone
+forever. `passage_gate.py` (built) documents it: "the one signal that a source passage has
+IRRECOVERABLY lost characters."
+
+*Where it becomes irreversible.* S0 convert — the replacement char is written into the `.md`.
+
+*Current prevention.* Only `pipeline/passage_gate.py` at S1 (per-segment, before embed). It
+stops the loss reaching S2 (correct backstop) but catches it a full stage *after* the loss
+became irreversible, and cannot distinguish "re-convert this EPUB" from "re-acquire this book".
+
+*Is it best?* **No.** The correct primary location is **S0 convert output**, before the `.md` is
+written: the encoding axis of the five-axis `stage0_qa.py` design (U+FFFD count +
+charset-normalizer + ftfy.badness). That is the one point where the gate can say "re-convert"
+instead of "hold and re-acquire". Keep the S1 passage_gate as the fail-closed backstop for
+anything that slips S0.
+
+## Surface 2 — truncation (STUB)
+
+*What it is.* A conversion produced a near-empty `.md` (≤1000 bytes) while its sibling container
+is real (≥1 MB). 5 of 1,531 books.
+
+*Where it becomes irreversible.* S0 convert — a stub is a conversion failure, trivially
+detectable the moment the output is written.
+
+*Current prevention.* `stage0_5_extract_metadata.py` counts stub/unreadable coverage (built),
+and `source_quality.py` labels STUB at S4 (built). Neither is a fail-closed gate at S0.
+
+*Is it best?* **No.** The correct location is **S0 convert output** — `max_text_bytes` check that
+holds near-empty output immediately, before a stub ever reaches chunk/embed. The S4 STUB stamp
+is the right *backstop* (it catches stubs whose sibling has since vanished), but spending an
+entire S0–S3 run on a known-empty book is pure waste, and the S0.5 coverage count is a metric,
+not a gate.
+
+## Surface 3 — dirty / lossy (artifacts)
+
+*What it is.* Two orthogonal things that must not be merged (C12, and it is the whole of
+D-3469's anti-collapse rule):
+- **DIRTY (non-lossy)** — markup leakage (56.9%), whitespace-loss word-joins (23.2%),
+  page-number glue (12.5%), soft-hyphen splits (3.2%). Characters are intact → **repairable**.
+- **DIRTY_LOSSY** — U+FFFD present (24 of 569 DIRTY books, 4.2%). Characters destroyed → this is
+  Surface 1, not a repair.
+
+*Where it becomes irreversible.* S1.5 embed — if the markup/joins/glue are not cleaned before
+embed, they are baked into the vectors and every downstream FB is extracted from artifacted text.
+
+*Current prevention.* `source_quality.py` labels DIRTY as "served, NOT certifying" at S4. There
+is **no repair stage anywhere** — the artifacts ride into the embed unchanged.
+
+*Is it best?* **No.** The correct location is **S0/S1 repair, before embed**: strip the
+`markup_line_patterns`, de-join `join_patterns`, strip `page_number_glue` and `soft_hyphen`
+during S0 convert or S1 prefilter (S1.3). DIRTY is a *repair* class (D-3478), and a repair that
+happens at S4 is a label on a corpse. Keep the S4 stamp as "what remains after repair", never as
+the repair itself.
+
+## Surface 4 — scrambled rows (downstream contamination)
+
+*What it is.* Rows that were extracted from scrambled sources and then **re-certified by S5's
+self-consistency blindness** — the verifier checked the FB against the same scrambled passage it
+came from. Measured: 286/286 SCRAMBLED-source FBs passed S5 untouched; 1,359 of 7,649 committed
+rows are ALL-source corrupt, 758 live-retrievable as trusted knowledge.
+
+*Where it becomes irreversible.* S6 commit — once committed with no reason column, the corrupt
+row is retrievable trusted knowledge.
+
+*Current prevention.* This is T-390 itself. `source_quality.py` stamps at S4 (built); **S5 now
+reads the stamp and quarantines on `source_uncertifiable` before the verifier runs** (verified
+this turn via `scripts/check_source_quality_consumption.py`: "S5 reads it: YES"); the S6 store
+column (limb b) is **OWED, deferred to the delta pass by owner word 2026-11-18**.
+
+*Is it best?* **S5 is now correct.** The remaining gap is S6: the store must carry a
+`source_quality` column so a held row can never reach the served corpus by any route, and the
+column must stay distinct from `classification_status` (they answer different questions:
+source-certifiability vs classification-trust). That limb lands with the delta, not now.
+
+## Surface 5 — two-column interleave (the source mechanism)
+
+*What it is.* Clean ASCII in the wrong order — the left and right columns are each intact, woven
+line-by-line. It emits no U+FFFD, no mojibake, no garbage run, so artifact-character gates
+(BUG-181#1) score it 0.0 and pass it. This is the *source* defect that produces Surface 4's rows.
+
+*Where it becomes irreversible.* S1.5 embed — the woven text enters the index; after that S2
+extracts from it and no verifier can see the weave.
+
+*Current prevention.* `source_quality.py` labels SCRAMBLED at S4 (book-level, `fragment_share >=
+0.35`, two_column_suspect layer). S4 is **after** S2 extraction — too late to prevent embed
+contamination. This turn landed `pipeline/detect_scrambled.py` (commit `19150ba7`): a
+passage-level `fragment_severance = max(soft_hyphen_share, mid_clause_share, page_glue_share)`
+detector, calibrated on a 24-row hand-checked subset at threshold 0.01 → precision 1.0, recall
+0.8333, F1 0.9091. It is **built but not yet wired into the S1 gate flow**.
+
+*Is it best?* **No — and the fix is now in hand but unfinished.** The correct locations are:
+1. **S1 passage-level `detect_scrambled` (primary)** — wire it into the admission path *before
+   embed*, in the same shape as `passage_gate.py` (additive hold, never release a U+FFFD hold).
+   This is the one detector that sees the weave, and it runs at the exact rung where the weave
+   would otherwise become irreversible.
+2. **S0 layout reading-order (book-level first pass)** — the layout axis of `stage0_qa.py`
+   (Surya/RT-DocLayout reading-order diff + multi-column interleave check). Design only, not
+   built. It is the cheap book-level pre-screen that can flag a whole book before chunking.
+3. **S4 source_quality SCRAMBLED stamp (backstop)** — keep it; it is the label that catches
+   anything the passage detector's two false negatives (low-severity weaves carrying no
+   soft-hyphen, no lowercase fragment, no page glue) let through, and it is what S5 already
+   consumes.
+
+---
+
+## Net verdict on "is current prevention the best?"
+
+| Surface | Best location | Current | Verdict |
+|---------|--------------|---------|---------|
+| decoder loss | S0 convert output | S1 passage_gate only | **not best** — add S0 encoding axis; keep S1 backstop |
+| truncation | S0 convert output | S0.5 count + S4 label | **not best** — add S0 `max_text_bytes` gate |
+| dirty/lossy | S0/S1 repair (pre-embed) | S4 label only, no repair | **not best** — add S0/S1 repair; keep S4 stamp |
+| scrambled rows | S4 stamp + S5 consume + S6 column | S4 + S5 done; S6 owed | **S5 best; S6 owed to delta** |
+| two-column interleave | S1 detect_scrambled (built) + S0 layout | S4 stamp only; detector unwired | **not best** — wire detector at S1; add S0 layout |
+
+The two detectors that were missing are now either built (`detect_scrambled`, this turn) or
+specified (`stage0_qa.py` five-axis gate, design). What remains is **wiring** (S1 detector, S6
+column), **repair** (S0/S1 dirty cleanup), and **S0 convert-time gating** (encoding + stub +
+layout). None of these is a rerun — see below.
+
+---
+
+# S0–S2 rerun posture (the "should anything be rerun?" question)
+
+Given every development to date, **no full S0–S2 rerun is warranted.** The no-rerun principle
+holds (T-413 grow-by-addition; BUG-1433 insertion instability; BUG-1689 a rerun re-inserts its
+own principles; BUG-1632 a corpus cut orphans half the S2 quota). But three *additive, scoped*
+corrections are in scope, and none of them is a re-chunk:
+
+1. **Additive scrambled hold at S1** — wiring `detect_scrambled.py` into the admission path
+   applies to the **next delta pass (T-413)**, never to a re-chunk of the baseline. It can also
+   run as a *scoped scan* over the existing S1 checkpoint to name which already-chunked segments
+   should be held, without re-keying any baseline segment.
+
+2. **Scoped re-extract of corrupt sources only** (the already-approved post-hoc remediation) —
+   let the running S2 corpus-pass finish; retroactive hold via the S5 source_quality gate (now
+   built and consumed); re-extract only the corrupt sources, never the corpus.
+
+3. **Additive S0 backfill for T-396 provenance stamp** — the provenance stamp is a backfill of
+   existing S0 checkpoints, not a re-convert.
+
+What must **not** happen: re-running S0/S1/S1.5/S2 to "apply the new detectors". Every one of
+the new gates is additive and forward-looking; retrofitting them is a scan + hold, not a rerun.
+The depth work (S4/S5) and the visual/governance work touch nothing in S0–S2.

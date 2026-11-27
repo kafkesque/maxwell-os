@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1739 decisions (census stamp b618a3e38a613435, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1740 decisions (census stamp 1ece988f58f0bebc, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **83** of 1739 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 7 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1739, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **84** of 1740 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 8 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1740, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
 >
@@ -53,6 +53,7 @@
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3644 | PLANNED | CORRUPTION / S1 ADMISSION | D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+0 |
 > | D-3641 | PLANNED | MODEL ROUTING / VERIFIER S | D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact |
 > | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
 > | D-3121 | DEFERRED | INFRASTRUCTURE / RUNTIME | Qwen3.6-35B-A3B evaluated for generator role - DEFER swap (measure-gated); no omlx upgrade (confirms |
@@ -64,9 +65,8 @@
 > | D-3009 | PROPOSED | MODEL / PORTFOLIO | None |
 > | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
 > | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
-> | D-3006 | PROPOSED | MODEL / SELECTION | None |
 >
-> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 84 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
@@ -18972,3 +18972,40 @@ the corpus by owner approval, via the MANUAL owner lane (D-3450): scripts/plan_a
 unadmitted set read-only, then it is folded into the corpus pass worklist before any corpus-closed claim. The .md
 owner reading notes stay excluded by not_a_work_kinds [md], which BUG-1412 already fixed. This decision completes the
 journals:notes disposition by ratifying the pdf/docx-admission side; it does not close the corpus.
+## D-3644 (PLANNED 2026-11-27) — the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped
+
+The detector built under T-412 (commit `19150ba7`, `fragment_severance = max(soft_hyphen_share, mid_clause_share,
+page_glue_share)`) was measured over the live S1 checkpoint before wiring, and the measurement rejects it: at the
+published threshold `0.01` it would HOLD 45,420 of 451,393 scored passages — 10.06% of the corpus. A fail-closed
+gate that drops one passage in ten is a mass deletion, not a gate.
+
+The reason is that the three component signals are each individually confounded at corpus scale, and the 24-row
+calibration subset (12 hand-picked Jung + 12 clean Range) hid all three confounds by omission — it held no index
+pages, no front-matter hyphenation, and no chunk-boundary-severed passage, so every clean row scored 0.000 and the
+receipt measured "soft hyphen present vs absent", not "interleave vs clean". Decomposition: `mid_clause_share` fires
+on legitimate chunk-boundary severance (stage1_chunk splits mid-sentence), `soft_hyphen_share` on justified-text
+hyphenation leakage (U+00AD at the printed line break, one coherent stream), `page_glue_share` on index-page
+references — none of which is the two-column weave the detector was built to catch. The genuine interleave signal
+(coherence/topic-jump) was never in the detector.
+
+The corrected path is a three-way split of what was previously one claim:
+
+1. **The repairable U+00AD class goes to repair, not to a hold.** Justified-text hyphenation is coherent and
+   correctly ordered; it is DIRTY (repairable), per the repair-class ruling. Strip U+00AD and de-join in the
+   S0/S1 repair step before embed. This removes the largest confound and fixes the repairable share outright.
+2. **Genuine interleave stays on the book-level backstop.** source_quality stamps SCRAMBLED at S4
+   (`fragment_share >= 0.35`), S5 already consumes it, and the S6 `source_quality` column (owed to the delta)
+   closes the retrieval route. That backstop remains correct even after repair destroys the soft-hyphen signal.
+3. **Any future passage-level detector must discriminate, not count hyphens.** It must be calibrated on a
+   representative panel (index pages, front-matter hyphenation, chunk-boundary severance) and must accept the
+   residency cost of a resident model in the currently model-free, deterministic S1 admission path (the BUG-1181
+   class: an unload of any resident model stops the scheduler every resident shares).
+
+This record reverses the "wire detect_scrambled at S1" direction that the T-390 document previously carried and
+re-scopes T-412. It is PLANNED, not RATIFIED: the reversal changes a MUST task's direction and awaits owner word.
+
+## What this does NOT decide
+
+It does not build the coherence discriminator (that stays gated on BUG-1181 acceptance), does not authorise any
+S0–S2 rerun (the no-rerun posture is unchanged), and does not dispose of the built detector file — it stays in the
+tree as the recorded, rejected attempt, and the task register carries the re-scope.

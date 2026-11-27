@@ -3,6 +3,17 @@
 Owner question, answered with the pipeline as it exists on 2026-11-27. Every "built /
 designed / owed" below was read this turn, not recalled.
 
+> **CORRECTION (2026-11-27, commit `9e1abab3`):** the "wire `detect_scrambled` at S1" claim in
+> Surface 5 below is **superseded**. A read-only corpus-scale audit of the detector over the live
+> S1 checkpoint (`stage1_chunk/corpus-pass-20261124/checkpoint.jsonl`) found it would HOLD
+> **45,420 of 451,393 passages (10.06%)** at its published threshold `0.01` — a mass deletion,
+> not a gate. All three component signals are confounded at corpus scale (chunk-boundary
+> severance, justified-hyphen leakage, index-page references). The corrected path is in Surface 5
+> below and in `governance/evidence/detect_scrambled_corpus_forensic_20261127.md`. Net effect:
+> the two-column-interleave verdict changes from "wire detector at S1" to "route U+00AD to S0/S1
+> repair + keep S4/S5/S6 backstop + re-scope T-412 to a coherence discriminator with a
+> representative panel". No other surface's verdict changes.
+
 ## The irreversibility ladder (the one idea that decides every placement)
 
 Corruption is cheap to stop until it crosses an irreversible transformation; after that it is
@@ -114,20 +125,33 @@ extracts from it and no verifier can see the weave.
 contamination. This turn landed `pipeline/detect_scrambled.py` (commit `19150ba7`): a
 passage-level `fragment_severance = max(soft_hyphen_share, mid_clause_share, page_glue_share)`
 detector, calibrated on a 24-row hand-checked subset at threshold 0.01 → precision 1.0, recall
-0.8333, F1 0.9091. It is **built but not yet wired into the S1 gate flow**.
+0.8333, F1 0.9091. **A read-only corpus-scale audit (commit `9e1abab3`) then REJECTED wiring it:**
+at threshold 0.01 it holds 45,420 of 451,393 passages (10.06%), because all three component
+signals are confounded at corpus scale (see `governance/evidence/detect_scrambled_corpus_forensic_20261127.md`).
 
-*Is it best?* **No — and the fix is now in hand but unfinished.** The correct locations are:
-1. **S1 passage-level `detect_scrambled` (primary)** — wire it into the admission path *before
-   embed*, in the same shape as `passage_gate.py` (additive hold, never release a U+FFFD hold).
-   This is the one detector that sees the weave, and it runs at the exact rung where the weave
-   would otherwise become irreversible.
-2. **S0 layout reading-order (book-level first pass)** — the layout axis of `stage0_qa.py`
-   (Surya/RT-DocLayout reading-order diff + multi-column interleave check). Design only, not
-   built. It is the cheap book-level pre-screen that can flag a whole book before chunking.
-3. **S4 source_quality SCRAMBLED stamp (backstop)** — keep it; it is the label that catches
-   anything the passage detector's two false negatives (low-severity weaves carrying no
-   soft-hyphen, no lowercase fragment, no page glue) let through, and it is what S5 already
-   consumes.
+*Is it best?* **No — and the path below corrects the earlier "wire it at S1" claim.** The
+corrected locations are:
+1. **S0/S1 repair of the U+00AD leakage (primary for the repairable class)** — the soft-hyphen
+   signal the detector leaned on is mostly *justified-text hyphenation leakage* ("knowl·edge of
+   the human mind"), which is coherent, correctly-ordered, and **repairable** DIRTY (D-3478
+   "DIRTY is a repair class"). Strip U+00AD + de-join in the S0/S1 repair step (Surface 3),
+   *before embed*. This removes the largest confound and fixes the repairable share outright.
+2. **S4 source_quality SCRAMBLED stamp + S5 consume + S6 column (backstop for genuine interleave)**
+   — the book-level `fragment_share >= 0.35` stamp already catches the genuine two-column weave
+   (it fired on 286/286 SCRAMBLED-source FBs), S5 already quarantines on it, and the S6
+   `source_quality` column (owed to the delta) closes the retrieval route. This backstop remains
+   correct even after repair destroys the soft-hyphen signal.
+3. **Re-scoped T-412 passage detector (future, gated)** — a passage-level interleave detector must
+   discriminate coherence/topic-jump, not hyphen presence, and must be calibrated on a
+   REPRESENTATIVE panel (index pages, front-matter hyphenation, chunk-boundary severance). That
+   signal is neural, which would introduce a resident model into the currently model-free,
+   deterministic S1 admission path and collide with the BUG-1181 residency/scheduler class
+   (AGENT_RULES §5: an unload of ANY resident model stops the scheduler every resident shares) —
+   so T-412 stays OPEN until either (a) a deterministic coherence proxy passes a representative
+   panel, or (b) the residency cost of one bounded detector is explicitly accepted against
+   AGENT_RULES §5 / BUG-1181. The S0 layout reading-order axis of `stage0_qa.py`
+   (Surya/RT-DocLayout) remains the cheap deterministic book-level pre-screen for the weave,
+   independent of the hyphen confound.
 
 ---
 
@@ -139,12 +163,14 @@ detector, calibrated on a 24-row hand-checked subset at threshold 0.01 → preci
 | truncation | S0 convert output | S0.5 count + S4 label | **not best** — add S0 `max_text_bytes` gate |
 | dirty/lossy | S0/S1 repair (pre-embed) | S4 label only, no repair | **not best** — add S0/S1 repair; keep S4 stamp |
 | scrambled rows | S4 stamp + S5 consume + S6 column | S4 + S5 done; S6 owed | **S5 best; S6 owed to delta** |
-| two-column interleave | S1 detect_scrambled (built) + S0 layout | S4 stamp only; detector unwired | **not best** — wire detector at S1; add S0 layout |
+| two-column interleave | S0/S1 repair (U+00AD) + S4/S5/S6 backstop + re-scoped T-412 | S4 stamp only; detector built but REJECTED at corpus scale | **not best** — route U+00AD to repair; keep S4/S5/S6 backstop; re-scope T-412 |
 
-The two detectors that were missing are now either built (`detect_scrambled`, this turn) or
-specified (`stage0_qa.py` five-axis gate, design). What remains is **wiring** (S1 detector, S6
-column), **repair** (S0/S1 dirty cleanup), and **S0 convert-time gating** (encoding + stub +
-layout). None of these is a rerun — see below.
+The missing pieces are now specified and either built or corrected: `detect_scrambled` was
+built then REJECTED at corpus scale (forensic `9e1abab3` — re-scope, not wire);
+`stage0_qa.py` five-axis gate is designed. What remains is **repair** (S0/S1 dirty cleanup incl.
+U+00AD strip + de-join), **S0 convert-time gating** (encoding + stub + layout), **S6 column**
+(source_quality, owed to the delta), and **T-412 re-scoping** (coherence discriminator +
+representative panel). None of these is a rerun — see below.
 
 ---
 
@@ -155,10 +181,11 @@ holds (T-413 grow-by-addition; BUG-1433 insertion instability; BUG-1689 a rerun 
 own principles; BUG-1632 a corpus cut orphans half the S2 quota). But three *additive, scoped*
 corrections are in scope, and none of them is a re-chunk:
 
-1. **Additive scrambled hold at S1** — wiring `detect_scrambled.py` into the admission path
-   applies to the **next delta pass (T-413)**, never to a re-chunk of the baseline. It can also
-   run as a *scoped scan* over the existing S1 checkpoint to name which already-chunked segments
-   should be held, without re-keying any baseline segment.
+1. **Additive S0/S1 repair of the U+00AD / dirty artifacts** — stripping soft hyphens and
+   de-joining runs in the S0/S1 repair step against the **next delta pass (T-413)**, never a
+   re-chunk of the baseline; it can also run as a *scoped scan* over the existing S1 checkpoint
+   to name which already-chunked segments carry repairable U+00AD, without re-keying any baseline
+   segment. (The earlier "wire `detect_scrambled` at S1" plan is REJECTED by the corpus audit.)
 
 2. **Scoped re-extract of corrupt sources only** (the already-approved post-hoc remediation) —
    let the running S2 corpus-pass finish; retroactive hold via the S5 source_quality gate (now

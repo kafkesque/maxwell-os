@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "source_path": "config/decisions.yaml",
-  "source_sha256": "5d65c8b3f27dd278d896f9eec01c896a0d7adb7d800a34d856886618e2969a03",
+  "source_sha256": "0ff71bcb6eebd3bb440a2cfd5bc0ca725c4e16e855509c542e69bb8a47e8831e",
   "written_by": "scripts/recompute_decision_summary.py",
-  "decisions_sha256_16": "b618a3e38a613435",
-  "total_decisions": 1739,
+  "decisions_sha256_16": "1ece988f58f0bebc",
+  "total_decisions": 1740,
   "summary": {
-    "total": 1739,
+    "total": 1740,
     "proposed": 26,
     "draft": 1,
     "active": 980,
@@ -18,7 +18,7 @@
     "resolved": 457,
     "open": 33,
     "ratified": 170,
-    "planned": 7,
+    "planned": 8,
     "revoked": 0,
     "abandoned": 0,
     "by_category": {
@@ -181,6 +181,7 @@
       "CORRECTION / DECLARATION DRIFT / DISK FLOOR / INSTRUMENT CHOICE / D-3407 / D-3399 / BUG-1363 / BUG-1315": 1,
       "CORRECTNESS": 5,
       "CORROBORATION / SOURCE KIND": 1,
+      "CORRUPTION / S1 ADMISSION": 1,
       "COST / CAPACITY / WORKLOAD ACCOUNTING / CLOSURE CRITERION / BUG-1338 / BUG-1339 / D-3023 / D-3034 / D-3273 / C12 / C16": 1,
       "COST / HORIZON / MEASUREMENT INTEGRITY / BUG-1338 / D-3273 / D-3101 / C12 / C16": 1,
       "CROSS-RUN DUPLICATES / CERTIFIED MEASUREMENT (C12, C16, D-3615, D-3616, BUG-1677)": 1,

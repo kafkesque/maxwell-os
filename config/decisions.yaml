@@ -48270,3 +48270,30 @@ decisions:
   - 'NO CORPUS-CLOSED CLAIM YET: the corpus may not be declared full/aligned until the journals:notes pdf/docx set is enumerated and folded into the corpus pass worklist.'
   verification: python3 scripts/plan_admission.py --plan prints a non-empty digest-keyed worklist for journals:notes pdf/docx; the set is merged into the corpus pass worklist with source/source_sha256/md_target
     shape.
+- id: D-3644
+  date: '2026-11-27'
+  state: PLANNED
+  category: CORRUPTION / S1 ADMISSION
+  bugs:
+  - BUG-1487
+  files:
+  - pipeline/detect_scrambled.py
+  - governance/evidence/detect_scrambled_corpus_forensic_20261127.md
+  - governance/T390_PREVENTION_LOCATION_20261127.md
+  title: D-3644 the structural scrambled detector is REJECTED at corpus scale and T-412 re-scoped - route U+00AD to S0/S1 repair, keep the S4/S5/S6 backstop for genuine interleave
+  decision: 'A read-only corpus-scale audit of pipeline/detect_scrambled.py over the live S1 checkpoint (stage1_chunk/corpus-pass-20261124/checkpoint.jsonl) at its published threshold 0.01 HOLDs 45,420
+    of 451,393 passages (10.06%): a mass deletion, not a gate. This re-scopes the SCRAMBLED detection gap that BUG-1487 names (the class that emits no U+FFFD and is invisible to a severity-only gate). All
+    three fragment_severance components are individually confounded at corpus scale - mid_clause_share (35,260 holds, legitimate chunk-boundary severance), soft_hyphen_share (6,839, justified-text hyphenation
+    leakage), page_glue_share (4,670, index-page references) - and the 24-row calibration subset hid the confound because it held no index pages, no front-matter hyphenation, and no chunk-boundary-severed
+    passage. The detector is therefore REJECTED for S1 wiring, and T-412 is re-scoped: (1) route the repairable U+00AD/hyphenation leakage to the S0/S1 repair step (D-3478: DIRTY is a repair class); (2)
+    keep the book-level source_quality SCRAMBLED stamp + S5 consume + S6 column as the backstop for genuine two-column interleave; (3) any future passage-level interleave detector must discriminate coherence/topic-jump,
+    be calibrated on a REPRESENTATIVE panel, and accept the BUG-1181 residency cost of a resident model in the currently model-free, deterministic S1 admission path.'
+  clauses:
+  - 'DETECTOR REJECTED, NOT WIRED: fragment_severance is three individually-confounded signals bolted by a max; at threshold 0.01 it holds 10.06% of the corpus, so it must not enter S1 admission.'
+  - 'U+00AD IS A REPAIR CLASS: justified-text hyphenation leakage is coherent and repairable - strip U+00AD and de-join in the S0/S1 repair step before embed, never hold it as interleave.'
+  - 'BACKSTOP IS THE BOOK-LEVEL STAMP: genuine two-column interleave is caught by source_quality SCRAMBLED (fragment_share >= 0.35) + S5 consume + S6 column; a passage-level neural discriminator is gated
+    on accepting the BUG-1181 residency cost.'
+  - 'REPRESENTATIVE PANEL BEFORE ANY FUTURE DETECTOR: no threshold is trusted from a hand-picked subset; the calibration panel must include index pages, front-matter hyphenation, and chunk-boundary-severed
+    passages.'
+  verification: The corpus-audit repro (governance/evidence/detect_scrambled_corpus_forensic_20261127.md) prints ~45,420 holds at threshold 0.01; T-412 gate is amended to require a representative panel;
+    the S0/S1 repair step strips U+00AD + de-joins before embed.

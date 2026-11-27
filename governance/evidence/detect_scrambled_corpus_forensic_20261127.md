@@ -82,8 +82,12 @@ current signal:
   leakage and index references are over-held, and relies on scoped re-extraction
   to re-admit them — wasteful but safe.
 - **Discriminate** (build a coherence-based interleave detector) is the correct
-  long-term answer but is a neural, non-deterministic signal that conflicts with
-  the "no neural model (BUG-1181 guard)" design constraint.
+  long-term answer but is a neural, non-deterministic signal. It would introduce
+  a resident model into the currently model-free, deterministic S1 admission
+  path and collide with the BUG-1181 residency/scheduler class (AGENT_RULES §5:
+  an unload of ANY resident model stops the scheduler every resident shares) —
+  not a blanket "no neural model" rule, but a real residency cost that must be
+  accepted explicitly before any such detector is wired.
 
 Recommendation: **do not ship the current detector; re-scope T-412 around a
 coherence/topic-jump discriminator with a representative calibration panel, and

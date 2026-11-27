@@ -8485,8 +8485,17 @@ tasks:
     never touches it. Per 2610.01046 specificity is a WEAK anchor on technical docs, so it is a prior + abstention band, never a hard rule. Output feeds stage 2 SELECT.'
   source: D-3647
   gate: python3 pipeline/depth_signal.py --validate
-  no_command_reason: instrument_missing
-  state: open
+  no_command_reason: null
+  state: done
+  narrowed:
+  - no_command_reason:
+      before: instrument_missing
+      after: null
+      date: '2026-11-27'
+      because: pipeline/depth_signal.py now exists and passes --validate (built+committed e938cff0 for T-476)
+  closed: '2026-11-27'
+  closure_evidence: 'MEASURED 2026-11-27: gate python3 pipeline/depth_signal.py --validate -> ok rc 0 (deterministic specificity scalar in [0,1], config-first, model-free, taxonomy-independent prior over
+    4-level menu; general=0.3923 < specific=0.8461; skip gate OFF uncalibrated per D-3647 clause 4); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 sha256_16=7ae9ea5ee4577228 at commit e938cff0'
 - id: T-477
   priority: SHOULD
   mover: pipeline

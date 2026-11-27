@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "signal": "fragment_severance",
+  "components": [
+    "soft_hyphen_share",
+    "mid_clause_share",
+    "page_glue_share"
+  ],
+  "combine": "max",
+  "subset": "governance/evidence/detect_scrambled_subset_20261127.tsv",
+  "scored": 24,
+  "skipped": 0,
+  "best": {
+    "threshold": 0.01,
+    "tp": 10,
+    "fp": 0,
+    "fn": 2,
+    "tn": 12,
+    "precision": 1.0,
+    "recall": 0.8333,
+    "f1": 0.9091
+  }
+}

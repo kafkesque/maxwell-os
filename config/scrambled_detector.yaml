@@ -1,0 +1,38 @@
+# scrambled_detector.yaml — T-412 structural two-column interleave detector (C12: config-first, no hardcoded values)
+schema_version: "1.0"
+
+signal:
+  # The detector measures FRAGMENT-SEVERANCE, not word order. Two-column
+  # interleaving preserves the word order inside each column fragment — it is
+  # the fragments that are woven together, not the words. Measured 2026-11-27
+  # on a hand-checked subset: a stopword-adjacency signal overlapped completely
+  # (scrambled 0.25–0.45 vs clean 0.32–0.46) and was therefore REJECTED as a
+  # candidate; the fragment-boundary signals below separate cleanly.
+  name: fragment_severance
+  # 1) SOFT HYPHEN — a word broken across a column boundary ends in U+00AD.
+  soft_hyphen_codepoint: "\u00ad"
+  # 3) PAGE-NUMBER GLUE — a bare page number glued to the first word of a
+  #    fragment ("162of existence", " 163inner totality").
+  page_glue_regex: '^[0-9]{1,3}[a-z]'
+  # 2) MID-CLAUSE SEVERANCE — computed in code (a sentence-fragment that begins
+  #    lowercase/digit and ends without terminal punctuation). No config needed.
+  # Passages shorter than this are SKIPPED (not scored, not held): a single
+  # fragment with no terminal punctuation is indistinguishable from a truncated
+  # stub and would inflate mid-clause severance to 1.0 on every short passage.
+  min_tokens: 40
+
+threshold:
+  # The OPERATIVE threshold is read from the calibration receipt, never here.
+  # This sweep is what --validate uses to PUBLISH the confusion matrix.
+  sweep_min: 0.01
+  sweep_max: 0.50
+  sweep_step: 0.01
+
+# The calibration receipt is PUBLISHED evidence (T-412 gate clause 1: the
+# confusion matrix is published, not kept private), so it lives in the tracked
+# governance/evidence/ tree. The hold list is runtime output (regenerable), so
+# it lives under data/ and is gitignored.
+receipt:
+  path: governance/evidence/detect_scrambled_calibration_20261127.json
+hold:
+  path: data/detect_scrambled_holds.jsonl

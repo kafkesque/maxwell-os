@@ -147,3 +147,7 @@ config/taxonomy_v9.yaml
 
 # goose session state (Todo/Memory/Chatrecall) - sovereign-local, NOT repo content (2026-10-12)
 .goose/
+
+# detect_scrambled runtime output (regenerable measurements)
+data/detect_scrambled_holds.jsonl
+data/detect_scrambled_calibration.json

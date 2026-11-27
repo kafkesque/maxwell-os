@@ -48197,3 +48197,76 @@ decisions:
     python3 -m pytest tests/test_s2_delta_bug1730.py tests/test_s15_embed_store_reuse_bug1729.py -q   # 24 passed
 
     '
+- schema_version: 1
+  id: D-3641
+  date: '2026-11-27'
+  state: PLANNED
+  category: MODEL ROUTING / VERIFIER SEAT (R5)
+  bugs:
+  - BUG-1728
+  - BUG-1709
+  files:
+  - specs/r5_verifier_seat.spec.md
+  - config/model_roles.yaml
+  - governance/evidence/RESEARCH_DECISIONS_20261127.md
+  title: D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact-check pre-pass
+  decision: BUG-1728 / BUG-1709 — the R5 review seat is empty and uncalibrated because its remedy prescribed readings while the blocker is a failing gate; the seat is filled with a model that has measured
+    RewardBench evidence (Skywork-Critic-Llama-3.1-70B, RewardBench v1 93.3) paired with a factual-entailment pre-pass (Bespoke-MiniCheck-7B / MiniCheck-Flan-T5-L), and the gpt-oss-20b / Phi-4-mini verifier
+    stack is retired from that seat.
+  clauses:
+  - SEAT THE FAMILY, THEN THE FACT-CHECK. Skywork-Critic-Llama-3.1-70B is a Llama-3.1-family reward model with a published RewardBench v1 score of 93.3, unlike gpt-oss-20b which carries no RewardBench/JudgeBench
+    score and scores SimpleQA 6.7% / hallucination 91.4%. The Bespoke-MiniCheck-7B (or MiniCheck-Flan-T5-L) factual-entailment pre-pass catches a factual error before the reward seat is consulted; it is
+    necessary, not sufficient, and is benchmarked against the incumbent DeBERTa-v3-large before any swap.
+  - A SEAT IS PROVEN BY A MEASURED RECEIPT, NOT A LABEL. The seat is seated only after a planted-error receipt run shows the review verdict is informative (not a schema-shaped rubber stamp, which is the
+    BUG-333/BUG-736 failure class the empty seat inherited).
+  - LICENSE IS A C2/C4 GATE, NOT A FOOTNOTE. Skywork-Critic is under the Skywork Community License; that license must be resolved against C2 (no vendor lock-in) and C4 (multiple model families) before the
+    seat is production, and the fallback Skywork-Reward-V2-Llama-3.1-8B is kept local so no seat depends on one family.
+  verification: 'python3 scripts/check_source_quality_consumption.py   # the existing consumer proof (S5 reads source_quality)
+
+    # then: seat receipt run = planted-error review, informative-verdict rate > threshold
+
+    # license check = Skywork Community License vs C2/C4 (owner ratifies)'
+- id: D-3642
+  date: '2026-11-27'
+  state: RATIFIED
+  category: MODEL ROUTING / LICENSE (C2/C4)
+  bugs:
+  - BUG-1728
+  - BUG-1709
+  files:
+  - specs/r5_verifier_seat.spec.md
+  - config/model_roles.yaml
+  title: D-3642 the Skywork Community License is RESOLVED against C2/C4 - owner ratified
+  decision: 'The R5 review seat (D-3641) names Skywork-Critic-Llama-3.1-70B, which is under the Skywork Community License (not Apache/MIT). That license is now RESOLVED against C2 (no vendor lock-in) and
+    C4 (multiple model families) by owner ratification on 2026-11-27: the license permits local self-hosted use with downloadable weights, which preserves sovereignty (C3), introduces no closed cloud control-plane
+    dependency, and keeps the R5 seat on a non-Qwen family (the seat bugs BUG-1728/BUG-1709 name). The fallback Skywork-Reward-V2-Llama-3.1-8B is kept local so no seat depends on one family. This discharges
+    ONLY the license limb of D-3641''s verification; the seat remains PLANNED pending the planted-error receipt run and the base-family verification.'
+  clauses:
+  - 'LICENSE IS RESOLVED, NOT ASSUMED: the Skywork Community License is accepted for local self-hosted use against C2/C4; it is a research-community license with downloadable weights, not a closed cloud
+    control plane, so no vendor lock-in is introduced.'
+  - 'ONE GATE CLEARED, NOT THE SEAT: this ratification discharges only the ''license check = owner ratifies'' limb of D-3641''s verification; the planted-error receipt and base-family receipts are separate
+    gates and remain open.'
+  - 'FALLBACK RETAINED: Skywork-Reward-V2-Llama-3.1-8B stays local so the R5 seat never depends on a single model family.'
+  verification: specs/r5_verifier_seat.spec.md section 5 item 1 (Skywork Community License vs C2/C4) is marked ACCEPTED (owner ratified 2026-11-27); D-3641 remains PLANNED.
+- id: D-3643
+  date: '2026-11-27'
+  state: RATIFIED
+  category: CORPUS / ADMISSION
+  bugs:
+  - BUG-1412
+  does_not_supersede:
+  - D-3450
+  files:
+  - specs/journals_notes_admission.spec.md
+  - scripts/plan_admission.py
+  title: D-3643 the ~346 journals:notes pdf/docx declared works are admitted via the owner lane
+  decision: 'Owner-approved 2026-11-27: the ~346 pdf/docx declared works in education/journals:notes are admitted to the corpus. This completes the journals:notes disposition that BUG-1412 opened: BUG-1412
+    fixed the .md side (reading notes are excluded via not_a_work_kinds [md]), and this decision ratifies the pdf/docx side (declared works, admitted MANUALLY through the owner lane, never auto-moved by
+    name, per D-3450). scripts/plan_admission.py --plan enumerates the unadmitted pdf/docx set read-only, then that set is folded into the declared corpus pass worklist (sized in bytes) BEFORE any corpus-closed
+    claim. This ratifies the admission; it does NOT close the corpus.'
+  clauses:
+  - 'OWNER LANE ONLY: pdf/docx works are admitted via plan_admission.py --plan then explicit accept, never auto-moved by name (D-3450).'
+  - '.md NOTES STAY OUT: not_a_work_kinds [md] (the BUG-1412 fix) continues to exclude owner reading notes from the corpus.'
+  - 'NO CORPUS-CLOSED CLAIM YET: the corpus may not be declared full/aligned until the journals:notes pdf/docx set is enumerated and folded into the corpus pass worklist.'
+  verification: python3 scripts/plan_admission.py --plan prints a non-empty digest-keyed worklist for journals:notes pdf/docx; the set is merged into the corpus pass worklist with source/source_sha256/md_target
+    shape.

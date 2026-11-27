@@ -13,9 +13,9 @@
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1739 decisions (census stamp b618a3e38a613435, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1739 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 7 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1739, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
 >
@@ -53,6 +53,7 @@
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3641 | PLANNED | MODEL ROUTING / VERIFIER S | D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact |
 > | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
 > | D-3121 | DEFERRED | INFRASTRUCTURE / RUNTIME | Qwen3.6-35B-A3B evaluated for generator role - DEFER swap (measure-gated); no omlx upgrade (confirms |
 > | D-3120 | DEFERRED | INFRASTRUCTURE / RUNTIME | Defer oMLX 0.7.2 upgrade — no relevant commits for Maxwell fleet; revisit on trigger |
@@ -64,9 +65,8 @@
 > | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
 > | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
 > | D-3006 | PROPOSED | MODEL / SELECTION | None |
-> | D-3005 | PROPOSED | RESEARCH / INFRASTRUCTURE | None |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >
@@ -18940,3 +18940,35 @@ one the stage reads?" collapsed a quoted cost: 22.5 h of re-embedding (BUG-1729)
 It does not dispose of the 226. Their examination (FT-1 gate doc §5) verified the premise and inverted the order:
 the replacements are all delta targets, so the retirement happens in the same pass that commits them. That act is now
 possible; it is not yet taken.
+## D-3641 (PLANNED 2026-11-27) — the R5 review seat: Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact-check pre-pass
+
+The R5 review seat (config/model_roles.yaml, review) is empty and uncalibrated — its remedy prescribed readings while
+the blocker is a failing gate. This decision seats it on Skywork-Critic-Llama-3.1-70B (RewardBench v1 93.3, a
+Llama-3.1-family reward model) paired with a Bespoke-MiniCheck-7B factual-entailment pre-pass, and retires the
+gpt-oss-20b / Phi-4-mini verifier stack from that seat (gpt-oss-20b carries no RewardBench/JudgeBench score and scores
+SimpleQA 6.7% / hallucination 91.4%).
+
+The state is PLANNED, not ACTIVE, because two gates are still open. (1) The seat must be PROVEN by a planted-error
+receipt run — an informative-verdict rate, not a schema-shaped rubber stamp (the BUG-333/BUG-736 failure class the
+empty seat inherited). (2) The Skywork Community License must be resolved against C2 (no vendor lock-in) and C4
+(multiple model families) before the seat is production; the fallback Skywork-Reward-V2-Llama-3.1-8B is kept local so
+no seat depends on one family. Bespoke-MiniCheck-7B is benchmarked against the incumbent DeBERTa-v3-large before any
+swap.
+
+Owner-confirmed 2026-11-27. The receipt run and the license resolution are the next act, not this one.
+## D-3642 (RATIFIED 2026-11-27) — the Skywork Community License is RESOLVED against C2/C4 — owner ratified
+
+The R5 review seat (D-3641) names Skywork-Critic-Llama-3.1-70B, which is under the Skywork Community License, not
+Apache/MIT. That license is now RESOLVED by owner ratification: it permits local self-hosted use with downloadable
+weights, which preserves sovereignty (C3) and introduces no vendor lock-in (C2), and the seat stays on a non-Qwen
+family (C4) with the Skywork-Reward-V2-Llama-3.1-8B fallback kept local.
+
+This clears ONLY the license gate of D-3641. The seat remains PLANNED pending the planted-error receipt run and the
+base-family verification — those are the next act, not this one.
+## D-3643 (RATIFIED 2026-11-27) — the ~346 journals:notes pdf/docx declared works are admitted via the owner lane
+
+education/journals:notes holds 718 files (247 pdf + 99 docx + 4 md). The ~346 pdf/docx declared works are admitted to
+the corpus by owner approval, via the MANUAL owner lane (D-3450): scripts/plan_admission.py --plan enumerates the
+unadmitted set read-only, then it is folded into the corpus pass worklist before any corpus-closed claim. The .md
+owner reading notes stay excluded by not_a_work_kinds [md], which BUG-1412 already fixed. This decision completes the
+journals:notes disposition by ratifying the pdf/docx-admission side; it does not close the corpus.

@@ -1,206 +1,255 @@
-# MASTERPROMPT — Maxwell OS v3.0 Forensic Audit + Optimization Research
+# MASTERPROMPT — Maxwell OS v3.1 Sovereign Knowledge Pipeline — Senior RAG/Agentic Engineer Evaluation
 
-> **Hand this file, verbatim, to Claude (Anthropic) and ChatGPT (OpenAI) as a single self-contained brief.**
+> **Hand this file, verbatim, to Claude (Anthropic), ChatGPT (OpenAI), and Kimi (Moonshot AI) as a single self-contained brief.**
 > Repo: `github.com/kafkesque/maxwell-os` (branch `main`). Do NOT re-derive state from memory — read the referenced files.
+> You are a **senior RAG / systems / software / agentic engineer**. Your job is to cross-examine Maxwell OS's **pipeline, governance, scaffold, and orchestration** against the current state of the art, then give grounded, pragmatic, constructive verdicts.
 
 ---
 
 ## 0. Persona & ground rules
 
-You are a **senior RAG / systems / software / agentic engineer**. You are hired to audit a local-first knowledge-extraction pipeline and find what is suboptimal. Be pragmatic, not academic.
-
 **Hard rules:**
-- **Verify, don't assume.** Every claim must cite a file path, config key, or decision ID (`Dxxxx`). If a file contradicts a claim, the file wins.
-- **Do not propose breaking changes without an explicit migration path.** This is a live production pipeline with ~450 tracked decisions.
-- **Constraints you must respect** (from `CONSTITUTION.md`): `$0` marginal cost / all generation local (C1); sovereign, data+compute local (C3); no vendor lock-in (C2/C4); `temp=0.0` on all generation (R7); generator ≠ verifier, different model family (R5); every persistent object stamped `schema_version`/`gen_model`/`pipeline_commit` (R14); **no hardcoded values — config-first in `config/*.yaml`** (C12); crash-safe writes `tempfile → fsync → os.replace` (C6).
-- **Priority order of goals:** (1) accuracy/quality of output, (2) cost saving, (3) speed. Never trade accuracy for speed.
-- Be **SMART** in every recommendation: Specific, Measurable, Achievable, Relevant, Time-bound. Flag anything you *cannot verify* as UNVERIFIED rather than asserting it.
+- **Verify, don't assume.** Every claim must cite a file path, config key, or decision ID (`D-xxxx`). If a file contradicts a claim, the file wins. Read live, do not trust this brief's summary over the actual files.
+- **Do not propose breaking changes without an explicit migration path.** This is a live local-first pipeline with **1739 tracked decisions** and a strict append-only governance layer.
+- **Respect the CONSTITUTION constraints:** `$0` marginal cost / all generation local (C1); sovereign, data+compute local (C3); no vendor lock-in (C2/C4); `temp=0.0` on all generation scripts (R7); **generator ≠ verifier, different model family (R5)**; every persistent object stamped `schema_version`/`gen_model`/`pipeline_commit` (R14); **no hardcoded values — config-first in `config/*.yaml`** (C12); crash-safe writes `tempfile → fsync → os.replace` (C6); no silent errors (C16); type hints (C17); docstrings (C18); no magic numbers (C20); swappable infra behind protocols (C21).
+- **Priority order:** (1) accuracy/quality of output, (2) cost saving, (3) speed. Never trade accuracy for speed.
+- Be **SMART** (Specific, Measurable, Achievable, Relevant, Time-bound) in every recommendation. Flag anything you *cannot verify* as **UNVERIFIED** rather than asserting it.
+- Every recommendation must carry one of four verdicts relative to Maxwell's current state: **ADOPT** (do it now), **ADAPT** (reshape the idea to Maxwell's constraints), **REFERENCE** (background only), **UTILIZE** (reuse as a component/feature).
 
 ---
 
-## 1. System overview (verified 2026-08-25)
+## 1. What Maxwell OS IS — ambition, purpose, mission, principles, priorities
 
-Maxwell OS is an 8-stage local knowledge pipeline that turns EPUB/PDF books into a verified knowledge graph of "Foundation Blocks" (FBs).
+**Ambition:** a **sovereign**, **local-first** system that turns a private corpus of books/papers into a *convergent, verified knowledge graph* — extracting claims that multiple independent sources agree on, so the operator ends up with knowledge that is *true across sources*, not just *stated by one source*.
 
-**Pipeline stages** (see `pipeline/`):
+**Mission (from `MISSION.md`):** extract convergent verified knowledge. The system has **two roles** (D-3499): an **advisory** role (produce the knowledge graph) and a **guardrail** role (fail closed rather than emit unverified knowledge).
+
+**The three layers (from `MISSION.md`):**
+- **Layer 1 — the pipeline** (ingest → convert → chunk → cluster → extract → classify → verify → commit).
+- **Layer 2 — the product** (the verified knowledge graph that a human actually uses). **"THE ONE THING THAT MATTERS RIGHT NOW: Layer 2 is the product. Build the bridge."** This is the current north-star priority.
+- **Layer 3 — the harness/orchestration** (the agentic shell — currently goose — that operates the pipeline).
+
+**Philosophy — infrastructure independence:** no component may lock the system to a vendor; every model, database, embedder, and converter sits behind an abstraction so it can be swapped (C21). **Hybrid sovereignty** (C22): local-first, cloud opt-in *explicit* only.
+
+**Phase 0 kill criteria (from `MISSION.md`):** if the system cannot produce *verified* (fail-closed, cross-model-family) knowledge at acceptable cost, it is not worth continuing — hence verification is existential, not optional.
+
+**Non-negotiables:** C1 ($0 marginal cost, all generation local), C3 (sovereign — data and compute stay local), C2/C4 (no vendor lock-in), R5 (generator ≠ verifier, different model family), R7 (temp=0.0), R14 (provenance stamping).
+
+---
+
+## 2. Architecture — the pipeline
+
+The pipeline is an **8-stage** local knowledge pipeline (`pipeline/`). Stage 3 (HDBSCAN re-clustering) was **REMOVED** (D-2120/D-2198) — dedup happens *before* extraction via cluster-before-extract.
+
 | Stage | File | Function |
 |---|---|---|
-| S0 | `stage0_convert.py` | EPUB/PDF → Markdown (Pandoc/Docling) |
+| pre-S0 | ingest | corpus sources (books/papers) |
+| S0 | `stage0_convert.py` | EPUB/PDF/DOCX → Markdown (Pandoc/Docling) + provenance stamp (T-396) |
 | S0.5 | `stage0_5_extract_metadata.py` | MD → author/title (LLM) |
 | S1 | `stage1_chunk.py` | MD → segments + SHA-256 dedup |
-| S1.3 | `stage1_3_prefilter.py` | regex pre-filter (D2080) |
+| S1.3 | `stage1_3_prefilter.py` | regex pre-filter (D-2080) |
 | S1.5 | `stage1_5_embed_cluster.py` | FAISS cosine clustering + source diversity (cluster-before-extract) |
-| S2 | `stage2_extract.py` | clusters → convergent FBs (Qwen3-Coder, R5) |
-| S4 | `stage4_merge.py` | FBs → classified + formatted |
-| S5 | `stage5_verify.py` | DeBERTa-v3-large NLI only (fail-closed, D2298) |
-| S6 | `stage6_commit.py` | SQLite (sqlite-vec) + Parquet export |
-
-**Model stack** (see `CONSTITUTION.md` §2 and `~/.omlx/model_settings.json`):
-- **Generator (S2):** `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` via OMLX 0.6.2 — `model_type=qwen3_moe`, 128 experts / 8 active, vocab 151936.
-- **Verifier (S4):** `gpt-oss-20b-MXFP4-Q8` via OMLX — `model_type=gpt_oss`, 20B MoE / 4 active, 24 layers, vocab 201088.
-- **VerifierV2 (R5 cross-family):** `Phi-4-mini-instruct-8bit` (D2264).
-- **Embeddings:** `bge-m3` (Ollama, 1024-dim).
-- **NLI:** `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` (local, D2298).
-
-**Ontology (D2323 — two orthogonal axes):**
-- `content_type` = functional ROLE: `principle | process_template | process_instance | tool_instruction | growth_edge`.
-- `extraction_type` = epistemic FORM: `causal_mechanism | descriptive_model | normative_heuristic | empirical_pattern`.
-- **Convergent (multi-source) S2 emits `principle` only** (75/75 golden) — by design, form carried by `extraction_type`.
-- **Single-source + singleton S2 emits any of the 5 roles** (multi-class).
-
-**Governance (single source of truth):**
-- `CONSTITUTION.md` — canonical rules.
-- `DECISION-LOG.md` — append-only, newest-first, D2000–D2462.
-- `config/decisions.yaml` — 448 decisions, auto-derived summary.
-- `governance/buglog.md`, `governance/aggregated_remaining_tasks.md`, `governance/folder_protocol.md`, `governance/document_lifecycle.md`, `governance/decision_lifecycle.yaml`.
+| S2 | `stage2_extract.py` | clusters → convergent Foundation Blocks (FBs) |
+| S4 | `stage4_merge.py` | FBs → classified (domain/discipline/depth) + formatted |
+| S5 | `stage5_verify.py` + `pipeline/verify_record.py` | DeBERTa-v3-large NLI fail-closed + **source_quality fail-closed gate** |
+| S6 | `stage6_commit.py` | SQLite (sqlite-vec + FTS5) + Parquet export |
 
 ---
 
-## 2. Recent revelations (last 2 sessions + current) — START FROM HERE
+## 3. Model stack (verify against `CONSTITUTION.md` §2 and `~/.omlx/model_settings.json`)
 
-These are already-established findings. Do not re-litigate them; build on them.
-
-1. **ETA was 3× under-estimated.** S2 singleton output is ~1,000 tokens/FB (3,983 serialized bytes), not ~300. Earlier "7.6h decode floor" used 300 → real floor ~25h. (See D2460.)
-2. **oMLX cache is broken in this version.** Both `gdn_ssd_split_enabled` (paged-SSD) AND `hot_cache_only` (DRAM) thrash (`store_cache_main_dispatch` grows 1ms→300ms+). **Only `cache.enabled=false` (`--no-cache`) is safe.** This was lost once during the homebrew→GUI migration (D2455/D2456) and had to be re-applied (D2460).
-3. **Golden few-shot is the dominant prefill cost.** The single-source golden (14 pos + 7 neg, ~24KB ≈ 6K tokens) is injected into EVERY S2 batch system prompt. With `--no-cache` it is re-prefilled ~1,525×. ~78% of each ~8.5K-token batch prompt. Reducing it = quality risk (deferred).
-4. **MoE decode ceiling is structural.** Qwen3-Coder-30B decodes ~50 tok/s single / ~16 tok/s per-request under 3-way concurrency (128-expert sparse MoE serializes). Not a config issue. 6 workers degrade; 3 optimal.
-5. **S2 singleton classification IS multi-class** (verified: 101 principle / 40 process_template / 34 tool_instruction / 1 process_instance in 176 FBs). "Default principle" applies to **convergent only** (D2323). S4 `_resolve_content_type` preserves explicit roles; does not override.
-6. **S5 is principle-only by construction** (`load_stage4_fbs` reads `checkpoint.jsonl`, never the PT/PI/TI/GE sidecars). Non-principle types dead-end at S4. (D2458, BUG-165, "Path A".)
-7. **S4 golden IS wired into prompts (D2454)** — `config/golden/stage4_golden.yaml` (7 examples, `meta.status: WIRED`) is injected via `pipeline/s4_golden.py` honoring `stage4.golden_inject_enabled: true`. (Prior "4 examples / not wired" note was pre-D2454 and is stale.)
-8. **S4 is decode-bound**: gpt-oss-20b 20B MoE / 4 active experts, ~4-6h floor.
-9. **oMLX speed levers already investigated** (see §6 exclusions): SpecPrefill (needs same-vocab draft, lossless in theory), dflash (needs trained draft — N/A), TurboQuant KV (conflicts with `--no-cache`), ANE prefill (kernels only for Qwen3.5/3.6/3.8, not `qwen3_moe`).
-10. **BUG-175 fixed**: `author="string"` provenance contamination (Phi-4-mini hallucination) → sentinel validation + backfill (D2459).
-11. **Single-source + singleton share the same golden** and are the same operation; they should be unified into ONE extractor (D2462, PLANNED — not yet implemented). Convergent stays separate.
+- **Generator (S2):** `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` via OMLX (Qwen3 MoE, 128 experts / 8 active).
+- **Verifier (S5):** `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` — **NLI only, fail-closed** (D-2298).
+- **R5 review seat (PLANNED — D-3641):** `Skywork-Critic-Llama-3.1-70B` + `Bespoke-MiniCheck-7B` fact-check pre-pass. **Not yet adopted** — gated on license (now resolved by D-3642), hardware-calibrate receipt, base-family receipt, planted-error receipt, disagreement signal. See `specs/r5_verifier_seat.spec.md`.
+- **Embeddings:** `bge-m3` (1024-dim, Ollama).
+- **No cloud escalation as a default** — local-first (C1/C3); any cloud path is opt-in explicit (C22).
 
 ---
 
-## 3. Forensic audit — the mandate
+## 4. Ontology & classification schema
 
-Verify that the **inference stack**, the **pipeline**, the **configs**, and the **decisions** are all aligned. Hunt for: **gaps, conflicts, blindspots, mismatches, misalignments, hidden failures/errors, drift, contamination, leaks, bloat, future tax, and bottlenecks**.
+Two orthogonal epistemic axes (D-2323), plus a taxonomy axis added at S4:
 
-### 3.1 Inference stack alignment
-Audit `pipeline/omlx_call.py`, `pipeline/model_lazyload.py`, `pipeline/parallel.py`, and `~/.omlx/settings.json` + `~/.omlx/model_settings.json`. Check:
-- Does the code's assumed model name/endpoint match what oMLX actually serves? Any hardcoded model strings violating C12?
-- Is the `--no-cache` fix enforced in code, or does it rely on manual settings that the GUI can silently revert (as happened in D2460)?
-- Are the delegate rules (`delegate_rules` in the agent loader: never `custom_deepseek`, never >1 heavy model concurrent) actually enforced in `tools/delegate_safe.py` (just delegate-check / delegate-fix — no preflight)?
-- Is there a single source of truth for model routing, or are there competing decision trees (agent loader vs `pipeline/omlx_call.py` vs config)?
+- **`content_type`** (functional ROLE): `principle | process_template | process_instance | tool_instruction | growth_edge`.
+- **`extraction_type`** (epistemic FORM): `causal_mechanism | descriptive_model | normative_heuristic | empirical_pattern`.
+- **`domains`** (1–7, multi-label): canonical top-level scientific domains, resolved against `config/taxonomy.yaml` (currently version v9).
+- **`discipline`** (SINGULAR, D-316): the fine-grained subfield — **always exactly one**.
+- **`depth`**: `universal | cross-domain | domain | specialized` — an abstraction-level axis, **NOT** a domain count (D-2626).
+- **`domains_raw` / `discipline_raw`**: the raw open-set LLM labels, preserved verbatim before canonical resolution.
 
-### 3.2 Pipeline + config + decision alignment
-Cross-check `CONSTITUTION.md` ↔ `config/*.yaml` ↔ `pipeline/*.py` ↔ `DECISION-LOG.md` ↔ `config/decisions.yaml`:
-- **Config drift:** every value the code reads must exist in YAML with a matching name. Find any magic numbers/strings still hardcoded in `pipeline/` (C12 violation).
-- **Decision drift:** decisions in `DECISION-LOG.md` that are NOT in `config/decisions.yaml` (known example: D2461 is in the log but not the registry). List all such gaps.
-- **Golden drift:** do the golden files (`config/golden/*.yaml`) match what the prompt-builders actually load? Are any examples silently dropped by `golden_*_max` caps (this already happened once — D2461, SS-POS-014)?
-- **Schema drift:** do S2 output fields match what S4 consumes and what S6 commits? (R14 stamping, provenance fields, `content_type`/`extraction_type` enums.)
-- **Stale artifacts:** S4/S5/S6 t11 outputs predate the latest S2 (BUG-165). Identify any other stage whose output is stale relative to its input.
+Key classification files: `pipeline/stage4_merge.py` (prompts + validation), `pipeline/taxonomy_manager.py` (dynamic canonical taxonomy), `pipeline/schemas.py` (schema + `match_to_canonical`), `config/taxonomy.yaml` (the canonical taxonomy, v9).
 
-### 3.3 Failure-mode sweep
-For each stage, identify: silent error swallowing (C16: except clauses must log AND raise), missing checkpoint/resume, non-idempotent steps, unbounded memory/disk growth, race conditions under concurrency, and any place where a "success" verdict can be emitted without verification.
+**Fail-closed invariants (D-2620 / D-2626):** discipline must not be contaminated by domain labels and vice-versa; a fact-block that claims a domain but whose discipline belongs to a *different* domain is HELD, not passed.
 
 ---
 
-## 4. Improvement research (peer-reviewed / OSS better than current)
+## 5. Governance & orchestration — CQRS / event-sourcing
 
-For each component below, determine whether a **better, existing, open-source** solution exists that is **compatible with Maxwell OS constraints** (macOS M-series, local, MLX/Ollama, $0). Only recommend if genuinely better AND verifiable.
-
-- **Chunking (S1):** is the current SHA-256 dedup + segmenter optimal? Compare vs semantic chunking, recursive-structure-aware chunking, `langchain`/`LlamaIndex` splitters, `semchunk`, `chonkie`.
-- **Clustering (S1.5):** current = FAISS cosine + cluster-before-extract. Compare vs HDBSCAN, UMAP+HDBSCAN, `sqlite-vec`, `usearch`, `qdrant` (local), BIRCH, and community-detection. Is cosine the right metric? Is the threshold config-driven?
-- **Embeddings (S1.5):** `bge-m3` (1024-dim) — is there a better local embedding for book-length knowledge? (`bge-en-icl`, `gte-Qwen2`, `mxbai-embed-large`, `nomic-embed-text`.)
-- **Extraction (S2):** is few-shot JSON-output prompting optimal? Compare vs constrained decoding (`xgrammar`/`outlines`/`guidance`, json schema), Pydantic-based structured output, and function-calling paths.
-- **Verify (S5):** current = DeBERTa NLI only (D2298). Compare vs AlignScore, MiniCheck, RAGAS, LLM-as-judge, entailment-ratio scoring (this was flagged as D2440 — evaluate properly).
-- **Commit (S6):** `sqlite-vec` + Parquet — is the schema optimal? Any vector-index alternative (`usearch`, `hnswlib`, `faiss` persistence)?
-
----
-
-## 5. Market research per stage (S1.3, S1.5, S4–S5, S6)
-
-For each stage, answer: **is the current solution fully optimized, or does a better existing solution exist** given Maxwell OS's configuration (M-series Mac, 64GB, MLX/Ollama local, bge-m3, DeBERTa) and requirements (sovereign, $0, R14 provenance, R5 cross-family)?
-
-- **S1.3 pre-filter:** regex-only. Is there a cheap local classifier (fastText, SetFit, small transformer) that beats regex precision/recall without a GPU budget?
-- **S1.5 clustering:** see §4. Specifically — does cluster-before-extract (D2094) hold up vs extract-then-cluster for this corpus?
-- **S4–S5:** is a 20B MoE classifier + DeBERTa verifier the right pairing, or is there a leaner, equally-accurate local path?
-- **S6:** is SQLite+Parquet the right persistence, or would a local graph/vector store (Neo4j, Qdrant, LanceDB) better serve downstream retrieval?
+The governance layer is **append-only + event-sourced**:
+- **Registers (single source of truth):** `config/decisions.yaml` (1739 decisions), `config/task_register.yaml` (286 tasks), `config/bug_register.yaml` / `governance/buglog.md` (1593 bugs).
+- **Event log:** `governance/MUTATION_JOURNAL.jsonl` — every mutation appended, never edited.
+- **Derived faces:** `DECISION-LOG.md`, `MASTER-TASK-REGISTER.md`, `governance/buglog.md` GOV-INDEX blocks, and `agent/session_seed.yaml` `session.status` are **regenerated** from the registers by `scripts/gov_sync.py`. They must never be hand-edited (they are derived, not authored).
+- **Sanctioned mutation paths (NEVER edit registers by hand):**
+  - Decisions: `scripts/recompute_decision_summary.py --mint/--amend/--set-state [--apply] [--narrative <file>]`.
+  - Tasks: `scripts/task_register.py --add/--amend/--reclass/--close/--expire/--set-state`.
+  - Bugs: the bug register path.
+- **Mint gate:** `scripts/lib/decisions/route_mint.py` validates id next-free, bugs exist, required fields (`id, state, category, title, decision`), file citations, D-token citations, and lineage acknowledgement (`supersedes` / `does_not_supersede`). A decision that names no `bugs:` is refused (D-2660). A second in-force owner of an already-owned bug is refused unless it acknowledges the owner via `does_not_supersede`.
+- **Orchestrator:** **goose** (this agent) is the pipeline orchestrator and delegation harness (local-first, MCP-native — a sovereignty decision extending D-3041). T3code was evaluated and rejected as a *closed cloud control-plane / category mismatch*.
 
 ---
 
-## 6. S2→S4 bottleneck — laser-focused
+## 6. The corruption problem — T-390 (the headline open issue)
 
-**EXCLUDE these (already investigated this session — do NOT re-research):**
-- oMLX cache modes (`--no-cache` vs `hot_cache_only` vs SSD paging) → D2436/D2460.
-- MoE decode ceiling / `max_workers` 3-vs-6 → D2459/D2460.
-- Golden few-shot *reduction* (quality risk) → D2460.
-- SpecPrefill / dflash / TurboQuant KV / ANE prefill / MTP → this session's oMLX 0.6.2 source audit.
-- Engine swaps (Rapid-MLX, MTPLX, CIDER, mlx-serve) → `feed.opml` review this session.
-- Dense-model swap (Qwen2.5-Coder-7B) → violates R5.
-- gpt-oss-20b S4 decode-bound profiling → this session.
+**What went wrong:** conversion-stage corruption (scrambled word-order rows, decoder-loss mojibake, dirty/lossy text) was reaching S1 and propagating through chunking → clustering → extraction → verification **unscathed**. BUG-1465 measured **286/286 SCRAMBLED-source FBs passing S5 untouched**.
 
-**FOCUS HERE — unexplored levers, rank by feasibility/quality-safety:**
-1. **Prompt-level prefill reuse:** the golden is a fixed system prompt re-prefilled ~1,525×. Can the S2 code cache the golden's KV/prefix in-process (shared prefix across requests) without oMLX's broken cache? Is there an oMLX API for explicit prefix cache seeding?
-2. **Batch construction:** how are 4-item batches assembled? Is there per-item redundant text (repeated instructions)? Can the system prompt be sent once and items as a continuation?
-3. **Structured-output efficiency:** is the model emitting full JSON per item (bloated)? Would a compact schema (shorter keys, `xgrammar` constrained decoding) cut decode tokens without losing fields?
-4. **S4 batching/concurrency:** same analysis for gpt-oss-20b (4 active experts, different optimal concurrency than 128-expert Qwen).
-5. **Output-token reduction without quality loss:** which body fields are necessary vs derivable downstream (S4.5/D2345)?
+**Root cause — single-axis detectors:** the pre-S4 quality detectors each check only ONE failure surface:
+- `pipeline/text_cleaner.py` `check_conversion_quality` — mojibake regex / garbage runs / short-line excess / truncation only.
+- U+FFFD detection — catches decoder loss **only**.
+- passage/character taxonomy — catches residue **only**.
+- block-geometry — catches **two-column PDF** interleave **only**.
 
-Report each as feasible/viable/reliable + SMART, with a predicted % speedup and a quality-risk rating (none/low/high).
+A **scrambled word-order row emits no U+FFFD and no mojibake**, so it passed every single-axis check. The S4 `source_quality` stamp existed but was **not consumed by S5/S6**, so S5's NLI re-certified the corruption (self-consistency blindness).
 
----
+**What has already landed (Option B):**
+- `pipeline/verify_record.py` now has a **`source_quality` fail-closed consumer** in S5 — any record whose source is `HELD_ALL_CORRUPT` is held, not verified.
+- `pipeline/source_quality.py` computes a deterministic model-free stamp (`SERVABLE_CERTIFIED | SERVABLE_LABELLED | HELD_ALL_CORRUPT | UNRESOLVED`), fail-closed on missing census, no model import (BUG-1181 guard).
+- S6 store-column changes are owner-deferred to a delta (D-3576).
 
-## 7. Cost reduction (DeepSeek price increased)
+**What is still owed:**
+- **T-412** — build `pipeline/detect_scrambled.py`, the *structural* scrambled detector. **It does NOT exist yet.** It must be measured on a hand-checked subset FIRST (confusion matrix), be per-passage + config-driven + fail-closed, and must **only add holds** (never release U+FFFD-held rows).
+- **`stage0_qa.py`** — the five-axis fail-closed conversion-time gate (see §9, the S0 research) so corrupt text never reaches S1.
 
-Maxwell OS is $0 local-first, but the model-routing decision tree has a cloud escalation path (DeepSeek V4 Pro, Step 5). DeepSeek's API price has increased. Research:
-- Cheaper cloud alternatives for the *escalation-only* path (Qwen cloud, Groq, Together, Fireworks, OpenRouter, DeepInfra) — cost per 1M tokens for a ~30B-class model.
-- Whether the escalation path is even necessary given local Qwen3-Coder-30B + gpt-oss-20b, or whether it can be retired entirely (pure local, C1/C3).
-- Hybrid-sovereignty options (C22): local-first with explicit opt-in cloud, cheapest compliant provider.
+**Post-hoc remediation principle (no full rerun — T-413 / BUG-1433 / BUG-1689 / BUG-1632):** grow by addition, never re-chunk. A full rerun re-inserts the pipeline's own principles and orphans half the S2 quota. Remedy is **additive S0 backfill + scoped re-extract** of held/corrupt sources only.
 
 ---
 
-## 8. Local-LLM delegation effectiveness (current bugs)
+## 7. S4 classification — raw → canonical → depth → multidomain
 
-The operator delegates coding/research tasks to local LLMs via an agent harness. **Current known bugs to incorporate:**
-- **DELEGATE-001:** `custom_deepseek` provider has a `reasoning_content` passthrough bug — never use it.
-- **BUG-053:** `Phi-4-mini-instruct-8bit` hallucinates on open-ended research — only use it for summarization WITH source text.
-- **Verified-working local models:** `gemma-4-E4B-it-MLX-4bit` (code review/summarize/classify), `Qwen3-Coder-30B-A3B-Instruct-MLX-4bit` (code gen). Memory budget ~24GB of 64GB for all models.
-- **Concurrency:** never >1 heavy model concurrently; pipeline parallelism should use `pipeline/parallel.py` (subprocess), not delegates.
+The classification flow (in `pipeline/stage4_merge.py`):
+1. **Open-set free prompt** — the LLM first labels *what the fact-block genuinely is* with no menu constraint. These raw labels are preserved as `domains_raw` / `discipline_raw`.
+2. **Closed-menu exact-label pass** — maps raw labels to **canonical** labels *by matching against the label's `definition`, `mechanism`, `elaboration`, and the full body text* — never surface keywords.
+3. **Depth re-derivation** — `universal | cross-domain | domain | specialized`, derived from specificity/hierarchy-level, **not** domain count.
+4. **Fail-closed validation** — `validate_classification` enforces D-316 (discipline singular), D-2620/D-2626 (discipline↔domain non-contamination).
 
-Research: how can tasks be delegated to local LLMs **more effectively** — optimal model→task routing given the bugs above, prompt patterns that avoid open-ended hallucination, and how to structure coding tasks so a small local model can complete them reliably (chunked diffs, explicit contracts, verify-loops).
+**Dynamic canonical taxonomy (`pipeline/taxonomy_manager.py`):**
+- Raw labels accumulate in a **counter table** (`taxonomy_counts`).
+- An **emerging** label is promoted when its frequency clears `EMERGING_FREQ_THRESHOLD`.
+- **Replacement** is proposed when an emerging label exceeds `REPLACEMENT_THRESHOLD_RATIO` (0.10) of the **weakest canonical**.
+- **Cardinality is preserved:** every promotion **demotes** the weakest canonical so the canonical set size stays fixed (class-incremental learning, anti-forgetting).
+- **Flood guard:** if >20% of labels are emerging simultaneously, promotion **pauses** (FLOOD_THRESHOLD_RATIO) for human review.
+- **Human review gates** C8-G1/G2/G3 must approve before a promotion lands; approved promotions generate `config/taxonomy_v<N+1>.yaml`.
+
+**Multidomain labeling (canonical domains):** domains are **1–7 multi-label**. The exact-menu pass returns a list; the related-FB `domain_overlap` logic **strips fallback/emerging domains** that only appeared due to overlap; `discipline` stays singular. Implausible domain *combinations* are the next target (co-occurrence graph, §9).
 
 ---
 
-## 9. Harness evaluation (goose vs PI vs DeepSeek vs coding harnesses)
+## 8. Scaffold & orchestration — evaluation mandate
 
-Maxwell OS currently uses **goose** (this agent) for orchestration/delegation. The operator asks:
-- Examine the **PI** harness and the **DeepSeek** harness (verify what these actually refer to — do not assume).
-- Are there **better coding-agent harnesses than goose** — specifically better at **tool calling** and **local-LLM agentic orchestration**? Evaluate against: Aider, OpenHands (formerly OpenDevin), SWE-agent, Cline, Continue, and any others that are current as of your knowledge cutoff.
-- Criteria: (a) local-LLM (MLX/Ollama) compatibility, (b) tool-calling reliability, (c) multi-step coding-task success rate, (d) cost (open-source, $0), (e) integration burden with an existing Python pipeline.
-- Recommendation: can coding tasks be **outsourced** to a specialized harness while goose remains the pipeline orchestrator? What's the cleanest division of labor?
+Cross-examine **the whole scaffold** for: coherence, future-proofing, cleanliness, structure, consistency, and absence of bloat/dead-ends. Specific questions to answer:
+- Is the **event-sourced governance** (MUTATION_JOURNAL + derived faces) correctly scoped, or is the `governance/` folder still a flat 1,069-entry mess with stale/unenforced `CONTEXT_INDEX.md`?
+- Are the **standing rules** (delegate rules, harness facts, supersession history) correctly consolidated in `governance/AGENT_RULES.md`, or are there duplicate/conflicting blocks (e.g., two BUG-1750 blocks)?
+- Does the **stage model** (8 stages) have unnecessary parts? Is S0.5 metadata, S1.3 pre-filter, or the S4 depth pass redundant or under-specified?
+- Are the **verify-before-claim / restate-then-confirm / coverage-table** operating rules actually enforced in code, or only aspirational?
+- Is the **orchestration** (goose + delegates) correctly partitioned (generator ≠ verifier, no two heavy models concurrent, read-only research vs write-partitioned file work)?
+- Are there **dead files** (`_OLD`, `__pycache__`), hardcoded values (C12), or silent `except` clauses (C16)?
+
+---
+
+## 9. Market research cross-examination — SOTA vs current state
+
+For each area, verify whether Maxwell's current approach is already at or near SOTA, or whether a grounded, local-compatible improvement exists. Verdicts below are from a completed research pass; **validate them independently and correct them if wrong.**
+
+### 9.1 S0 conversion corruption (fail-closed gate so corrupt text never reaches S1)
+Design target — a new **`stage0_qa.py`**, five axes normalized to [0,1], **AND-gated with worst-axis-wins** (any axis over threshold ⇒ quarantine):
+1. **Encoding axis:** U+FFFD + `charset-normalizer` + `ftfy.badness` (decoder loss).
+2. **Lexical axis:** lexicon OOV ratio + `gibberish-detector`.
+3. **Coherence axis:** KenLM perplexity + DeBERTa-v3 NLI adjacent-sentence self-entailment.
+4. **Layout axis:** Surya/RT-DocLayout reading-order prediction diffed against emitted line order; multi-column interleave check; GriTS-style table-grid self-consistency; pdfplumber/PyMuPDF bbox geometry.
+5. **Confidence axis (scanned/OCR path):** docTR/PaddleOCR per-word confidence + RoWeR reference-free WER (HF `TomasOsorio/RoweR`).
+- **Key references:** RoWeR (reference-free WER), LayoutReader / RT-DocLayout / Surya (reading order), GriTS (table-grid self-consistency), ftfy.badness + charset-normalizer, KenLM / gibberish-detector / OOV ratio, and reuse the existing DeBERTa-v3 NLI at S0.
+
+### 9.2 S4 classification (full verdict table — from the S4 research pass)
+| Area | Finding | Verdict | Why vs Maxwell S4 |
+|---|---|---|---|
+| Domain | **HiMatch** (ACL 2021, `qianlima-lab/HiMatch`) | ADAPT | text↔label-definition matching = the closed-menu pass, zero-shot-able |
+| Domain | **Benchmarking Zero-shot TC** (arXiv:1909.00161) | ADOPT | entailment-as-classification = the DeBERTa verifier paradigm + hypothesis templates |
+| Domain | **X-Transformer** (arXiv:1905.02331) | UTILIZE | cluster→match→rank cascade = blueprint of Maxwell's 3-stage shape |
+| Domain | **DECAF** (arXiv:2108.00368) | UTILIZE | label *features/descriptions* ground labels in definitions |
+| Domain | **Text Classification in the LLM Era** (arXiv:2502.11830) | ADOPT | justifies zero-shot-first + definition-grounded fine labels |
+| Domain | **LEAM** (arXiv:1805.04174) | UTILIZE | label-embedding similarity for local candidate retrieval |
+| Domain | **SetFit** (arXiv:2209.11055) | UTILIZE | tiny offline classifier for promoted labels |
+| Discipline | **HiMatch / HiTIN / HPT** (arXiv:2204.13413) | ADAPT | fine-grained leaf discrimination; PEFT recipe if fine-tuning |
+| Discipline | **RAC decoupled repr** (arXiv:2303.13065) | ADAPT | few-shot anchor retrieval before closed-menu (local FAISS) |
+| Discipline | **HPT cognitive taxonomy** (arXiv:2406.12644) | ADAPT | prompt-depth ladder → maps to Maxwell depth levels |
+| Taxonomy | **X-MLClass** (EMNLP 2024) | ADAPT | iterative open-world label discovery = the raw→promote/demote loop |
+| Taxonomy | **TaxMorph** (arXiv:2601.18375) | ADOPT | LLM taxonomy hygiene before exact-label pass |
+| Taxonomy | **FLAME** (arXiv:2402.13623), **ReLTEx** | ADAPT | self-critique + reliable expansion = review-gate prompts |
+| Taxonomy | **LLMs4OL** (arXiv:2307.16648) | ADAPT | Task B taxonomy discovery benchmark + prompts |
+| Taxonomy | **Class-incremental surveys** (arXiv:2302.03648) | ADAPT | forgetting/prototype drift → demotion & retention policy |
+| Depth | **Speciteller** (AAAI 2015, `jjessyli/speciteller`) | ADOPT | sentence specificity = best proxy for the depth axis |
+| Depth | **HiMatch abstraction levels** | ADAPT | level-aware matching for the depth pass |
+| Multi-label | **C2AE** (arXiv:1707.00418) | UTILIZE | cardinality-conditioned decoding = the "1–7 domains" constraint |
+| Multi-label | **Predict & Constrain cardinality** (arXiv:1802.04721) | UTILIZE | cardinality prediction head / constrained decoding |
+| Multi-label | **ML-GCN** (arXiv:1904.03582) | UTILIZE | label co-occurrence graph → penalize implausible domain combos |
+| Accuracy | **DeBERTa / DeBERTaV3** (arXiv:2006.03654 / 2111.09543) | ADOPT | validates the fail-closed NLI verifier choice |
+| Accuracy | **Minds-vs-Machines entailment** (arXiv:2402.03686) | ADOPT | verifier capability boundary (what it can honestly certify) |
+| Accuracy | **Self-Consistency** (arXiv:2203.11171) | ADAPT | consensus across model families (temp=0 → no sampling) |
+| Accuracy | **CoT** (arXiv:2201.11903) | ADAPT | definition→mechanism→level→label reasoning before commit |
+| Accuracy | **SciFact** (arXiv:2004.14974) | UTILIZE | science-domain entailment benchmark/finetune for the verifier |
+| Metadata | **MuLMS-AZ** (arXiv:2307.02340) | UTILIZE | epistemic-zone labels (background/method/result/claim) |
+| Metadata | **ICL prompt-chaining sci categorization** (arXiv:2604.23430) | ADAPT | multi-property extraction template |
+
+**Top 5 highest-leverage actions (from the S4 research pass):**
+1. ADOPT entailment-template verification (1909.00161) + keep DeBERTa-v3 fail-closed — feed the verifier *definition/mechanism/elaboration* premises, never keywords.
+2. ADOPT/UTILIZE Speciteller specificity as the depth-axis feature, replacing depth-from-domain-count.
+3. ADAPT X-MLClass's iterate-on-low-score loop to formalize the raw→promote/demote dynamic.
+4. UTILIZE C2AE cardinality conditioning + Predict-and-Constrain to enforce the 1–7 domain-count constraint.
+5. ADOPT TaxMorph taxonomy hygiene before the exact-label pass.
 
 ---
 
 ## 10. Dependency context (exact paths + keys — grep these, don't guess)
 
 **Configs:**
-- `config/pipeline_config.yaml` — `max_workers`, `golden_single_source_max`, `stage2.*`, `stage4.*`, `stage5.*`
+- `config/pipeline_config.yaml` — `max_workers`, `golden_*_max`, `stage2.*`, `stage4.*`, `stage5.*`
 - `config/content_types.yaml` — ontology (`content_types`, `extraction_types`, `route_to_content_type`, `s2_body_fields`)
-- `config/filtering.yaml` — `code_markers`, prefilter rules
-- `config/golden/stage2_fewshot_convergent.yaml` (322KB), `stage2_fewshot_single_source.yaml` (14+7), `stage4_golden.yaml` (4 examples)
+- `config/taxonomy.yaml` — canonical taxonomy (v9): domains + discipline groups, each with `canonical`, `definition`, `exclude`, `id`
+- `config/filtering.yaml` — `code_markers`, pre-filter rules
+- `config/decisions.yaml`, `config/task_register.yaml` — registers (1739 decisions / 286 tasks)
+- `config/eval_integrity.yaml` — floors + provenance-tier vocabulary
 
 **Pipeline code:**
-- `pipeline/content_types.py` — ontology loader, `ROUTE_TO_CONTENT_TYPE`, `DEFAULT_CONTENT_TYPE="principle"`
-- `pipeline/stage2_extract.py` — `process_singletons`, `run_stage2`, golden loaders, `--only-convergent/--only-single-source/--only-singletons`
-- `pipeline/stage4_merge.py` — `_resolve_content_type` (D2128), `CRIBS_ENRICHMENT_SYSTEM`, prompt templates
-- `pipeline/stage5_verify.py` — DeBERTa NLI (D2298)
-- `pipeline/omlx_call.py`, `pipeline/model_lazyload.py`, `pipeline/parallel.py`, `pipeline/book_metadata.py` (`is_sentinel_author`)
+- `pipeline/stage0_convert.py` (1142 lines) — conversion + provenance stamp (T-396)
+- `pipeline/text_cleaner.py` — `check_conversion_quality` (single-axis; the gap)
+- `pipeline/source_quality.py` — deterministic S4 source-quality stamp/gate
+- `pipeline/verify_record.py` — **S5 fail-closed `source_quality` consumer** (T-390 Option B)
+- `pipeline/stage4_merge.py` — classification prompts + `validate_classification`
+- `pipeline/taxonomy_manager.py` — dynamic canonical taxonomy (counter table + promotion)
+- `pipeline/schemas.py` — schema literals + `match_to_canonical` + `validate_discipline_domain`
+- `pipeline/stage2_extract.py`, `pipeline/stage5_verify.py`, `pipeline/stage6_commit.py`
+- `pipeline/omlx_call.py`, `pipeline/model_lazyload.py`, `pipeline/parallel.py`
 
-**Inference:**
-- `~/.omlx/settings.json` — `cache.enabled` (must be false), `hot_cache_only`, `gdn_ssd_split_enabled`
-- `~/.omlx/model_settings.json` — `specprefill_enabled`, `turboquant_kv_enabled`, `qwen35_ane_prefill_enabled`, etc.
+**Governance / orchestration:**
+- `CONSTITUTION.md` (§0 C1–C28), `MISSION.md`, `DECISION-LOG.md`, `MASTER-TASK-REGISTER.md`
+- `governance/AGENT_RULES.md` (working rules + harness facts + delegate rules + models + supersession history)
+- `governance/MUTATION_JOURNAL.jsonl` + `scripts/gov_sync.py` (event-sourcing + derived faces)
+- `governance/buglog.md` (1593 bugs), `governance/CONTEXT_INDEX.md`
+- `scripts/recompute_decision_summary.py`, `scripts/task_register.py`, `scripts/lib/decisions/route_mint.py`
 
-**Governance:**
-- `CONSTITUTION.md`, `DECISION-LOG.md` (D2000–D2462), `config/decisions.yaml` (448), `governance/buglog.md`, `governance/aggregated_remaining_tasks.md`, `governance/s4_bottleneck_propositions.md`
+**Specs (draft design specs — read for open work):**
+- `specs/r5_verifier_seat.spec.md` (R5 seat, D-3641)
+- `specs/journals_notes_admission.spec.md` (D-3643)
+- `specs/corpus_alignment_additive_pass.spec.md`, `specs/governance_restructure.spec.md`, `specs/run_level_code_fingerprint.spec.md`
 
-**Key decisions to read first:** D2323 (ontology), D2128 (route→content_type), D2094 (cluster-before-extract), D2298 (DeBERTa-only), D2436+D2460 (cache), D2457 (TI-vs-PT), D2458 (E2E cohesion), D2459 (BUG-175), D2461 (golden drift), D2462 (single-source+singleton unification).
+**Key decisions to read first:** D-2323 (ontology), D-2128 (route→content_type), D-2094 (cluster-before-extract), D-2298 (DeBERTa-only), D-316/D-2620/D-2626 (discipline singular + non-contamination), D-2066 (dynamic taxonomy auto-replacement), D-3641 (R5 seat, PLANNED), D-3642 (Skywork license resolved), D-3643 (journals:notes admission), D-3041/D-3499 (goose harness / two roles).
 
 ---
 
-## Deliverable format
+## 11. Deliverable format
 
-Return findings as a numbered list, each with: **[SEVERITY: critical/major/minor]** · **[CATEGORY: gap/conflict/blindspot/mismatch/misalignment/failure/drift/contamination/leak/bloat/future-tax/bottleneck/improvement]** · **file(s) + line/decision ID** · **one-line evidence** · **SMART recommendation with quality-risk rating**. End with a **prioritized action list** (top 10) ordered by impact on accuracy → cost → speed.
+Return findings as a numbered list, each with: **[SEVERITY: critical/major/minor]** · **[CATEGORY: gap/conflict/blindspot/mismatch/misalignment/failure/drift/contamination/leak/bloat/future-tax/bottleneck/improvement]** · **file(s) + line/decision ID** · **one-line evidence** · **SMART recommendation with a verdict (ADOPT/ADAPT/REFERENCE/UTILIZE) and quality-risk rating**.
+
+Then close with:
+1. A **prioritized action list** (top 10) ordered by impact on **accuracy → cost → speed**.
+2. A short **"is this coherent, future-proof, reliable, streamlined?"** verdict per layer (pipeline / governance / scaffold / orchestration).
+3. Anything you found that **I (the operator) should cross-examine in turn** — disagreements with Maxwell's current design, or claims you could not verify.

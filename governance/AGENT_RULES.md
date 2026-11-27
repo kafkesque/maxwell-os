@@ -1793,3 +1793,45 @@ artefacts, role is a word on the node, and the palette is shared so learning it 
 3. **Re-derive, never re-explain.** The fix is a change to the GENERATOR and its spec (so `--check` fails until the
    drawing matches), not to the sentence that accompanies it. An explanation shipped instead of a fix is a debt
    with interest: the next reader pays it.
+
+## STANDING RULE (owner word, 2026-11-27) — EVERY OWNER BULLET IS ADDRESSED ONE-BY-ONE, WITH A COVERAGE TABLE, OR IT IS UNANSWERED
+
+**The rule.** When the owner's message contains N questions, bullets, or numbered points, the response MUST (1)
+enumerate them all (1..N) exactly as written, (2) address each one in turn — never merge, reorder, or drop a bullet —
+and (3) close with a COVERAGE TABLE mapping every bullet number to its answer and its status (ANSWERED / PENDING /
+NEEDS-CLARIFY). A bullet absent from the table is a bullet that was not read, and the turn is not finished until the
+table has one row for every bullet the owner wrote.
+
+**Why it binds, measured.** Across 2026-11-27 the owner repeatedly wrote multi-part queries and the assistant answered a
+subset, skipped the rest, and had to be re-asked — the "you still haven't addressed T3code / the other questions" family
+of re-prompts. Each skipped bullet cost a full turn and destroyed trust. The failure was not a missing fact; it was a
+missing MECHANICAL step: enumerate-then-cover.
+
+**Its cheapest enforcement.** At the top of the answer, restate the bullet list as a numbered list (verbatim, not
+paraphrased). At the bottom, emit the coverage table. The two bracket the answer; anything the owner wrote that appears
+in neither is, by construction, unaddressed, and the assistant says so rather than leaving it silent.
+
+**What it does NOT license.** It does not license answering a bullet the owner did NOT ask (scope creep), nor reordering
+bullets to fit a narrative. Order follows the owner; coverage follows the table.
+
+## STANDING RULE (owner word, 2026-11-27) — RESTATE-THEN-CONFIRM BEFORE ADVISING, RECOMMENDING, OR IMPLEMENTING; NEVER INFER AN INTENTION YOU DID NOT READ
+
+**The rule.** Before advising, recommending, or implementing anything the owner did not ask for in those exact words, the
+assistant MUST first restate its understanding of the owner's intention in its own words, then either (a) confirm that
+restatement matches the owner's actual ask, or (b) ASK for clarification when the restatement is uncertain. A
+"helpful" interpretation that substitutes a different task for the one the owner actually wrote is the defect this rule
+bans — not sloppiness, but a silent edit of the owner's request.
+
+**Why it binds, measured.** On 2026-11-27 the owner wrote "figure out a SYSTEM to store/retrieve information collected
+during enormous tasks", and the assistant answered as if the owner had asked to "include specs in the MTR" — a fluent,
+confident, wrong substitution. The owner's correction was: "I haven't asked anything to include spec in mtr." The cost
+was a wasted answer and a trust breach. The fix is not more care; it is a GATE: restate, then act only on the
+restatement the owner confirms.
+
+**Its cheapest enforcement.** Before a recommendation or an implementation, write one sentence: "What I understand you
+are asking: <restatement>. If that is not it, stop me." If the owner has already been unambiguous, the restatement is one
+line and the action proceeds; if the restatement is a guess, the action WAITS for confirmation. Never act on the guess.
+
+**What it does NOT license.** It does not block acting on an instruction the owner gave in explicit, unambiguous words.
+It blocks the case where the assistant's plan is the source of the task, not the owner's words. When in doubt between two
+readings, ask — the owner's correction is cheaper than a wrong implementation.

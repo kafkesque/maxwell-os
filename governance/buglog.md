@@ -12,9 +12,9 @@ measurement so the next act can be a single, attributable one.
 
 <!-- GOV-INDEX:START (D-2981 - DERIVED by scripts/gov_sync.py; do NOT hand-edit inside) -->
 > **LIVE INDEX (D-2981 - DERIVED; do NOT hand-edit inside these sentinels).**
-> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1736 decisions (census stamp d930300656ef473d, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
+> Register truth (BUG-588/D-2692 - the census is the ONE home; nothing below restates a count): 1739 decisions (census stamp b618a3e38a613435, 2026-11-27) · 1593 bugs (426 open / 1165 closed / 2 held; highest OPEN = BUG-1752) · 120 open tasks (MUST 34 / SHOULD 82 / WORTH 4; OWNER-moved 0, pipeline-moved 120; 1 standing rule(s) never close).
 >
-> Decisions NEEDING ACTION: **82** of 1736 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 6 | in effect: 🟢 active 980 · ⚖ ratified 168 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1736, D-2987/BUG-765)
+> Decisions NEEDING ACTION: **83** of 1739 — 🔴 open 33 · 🔵 proposed 26 · 📝 draft 1 · ⏳ deferred 16 · 📅 planned 7 | in effect: 🟢 active 980 · ⚖ ratified 170 | closed: ✅ resolved 457 · ⚪ superseded 27 · ⚪ archived 8 · ⛔ rejected 14 — the DECLARED buckets sum to the whole register (1739, D-2987/BUG-765)
 >
 > Open BUGS by severity (population = the census's 426 open ids; severity read from each id's FIRST heading at ANY hash depth): 🟥 CRITICAL 14 · 🟧 HIGH 131 · 🟨 MED 219 · 🟩 LOW 62 · UNLABELLED 0 (BUG-757) of 426 open.
 >
@@ -52,6 +52,7 @@ measurement so the next act can be a single, attributable one.
 >
 > | id | state | category | title |
 > |---|---|---|---|
+> | D-3641 | PLANNED | MODEL ROUTING / VERIFIER S | D-3641 the R5 review seat is seated on Skywork-Critic-Llama-3.1-70B with a Bespoke-MiniCheck-7B fact |
 > | D-3172 | OPEN | VERIFIER GATE / MODEL PORT | Reviewer market research register (D-3161): gemma-4-12B-it is the only candidate inside the 14 GB bo |
 > | D-3121 | DEFERRED | INFRASTRUCTURE / RUNTIME | Qwen3.6-35B-A3B evaluated for generator role - DEFER swap (measure-gated); no omlx upgrade (confirms |
 > | D-3120 | DEFERRED | INFRASTRUCTURE / RUNTIME | Defer oMLX 0.7.2 upgrade — no relevant commits for Maxwell fleet; revisit on trigger |
@@ -63,9 +64,8 @@ measurement so the next act can be a single, attributable one.
 > | D-3008 | PROPOSED | MEASUREMENT DISCIPLINE | None |
 > | D-3007 | PROPOSED | ENGINE / LIFECYCLE | None |
 > | D-3006 | PROPOSED | MODEL / SELECTION | None |
-> | D-3005 | PROPOSED | RESEARCH / INFRASTRUCTURE | None |
 >
-> _the face is a VIEW: 12 of 82 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
+> _the face is a VIEW: 12 of 83 row(s) shown, the rest are in the register (config/gov_sync.yaml#face_list_limit)_
 >
 > **Open bugs, most severe first:** 🟥 BUG-1679 · 🟥 BUG-264 · 🟥 BUG-464 · 🟥 BUG-465 · 🟥 BUG-468 · 🟥 BUG-475 · 🟥 BUG-484 · 🟥 BUG-524 · 🟥 BUG-559 · 🟥 BUG-638 · 🟥 BUG-642 · 🟥 BUG-650.
 >

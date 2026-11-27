@@ -10,6 +10,7 @@ next_state:
 - the anchor's MISSING domain axis produced as machine evidence by the reliable pair (DeepSeek + Qwen3.8) on the blind row text, silver consensus + needs_review, owner adjudicates; no domains_final is ever
   written by a script
 may_touch:
+- MASTERPROMPT.md
 - governance/AGENT_RULES.md
 - governance/DECISION_DRAFT_THREE_TIERS_20261126.md
 - governance/DECISION_DRAFT_NEW_EVIDENCE_20261126.md
@@ -3265,3 +3266,12 @@ widening_log:
   - pattern: governance/GOLD_SET_OWNER_ADDENDUM_20261125.json
   - pattern: governance/DECISION_DRAFT_C3_FREE_TIER_STANDING_ROUTE_20261124.md
   - pattern: governance/DEBUGGING_SPEC_DRIVEN_ASSESSMENT_20261124.md
+- date: '2026-11-27'
+  actor: assistant
+  owner_ack: 'the owner''s word this turn: "write master prompt for claude,chatgpt,kimi to evaluate the current pipeline, and governance, and scaffold and orchestration ... update the MASTERPROMPT.md". FORM widening: ONE named root artifact, MASTERPROMPT.md, the self-contained evaluation brief handed verbatim to the three frontier LLMs.'
+  addendum: 'MASTERPROMPT.md rewritten (206 -> 255 lines) as the Claude/ChatGPT/Kimi senior-RAG/agentic-engineer evaluation brief: full Maxwell ambition/purpose/mission/principles/priorities, the 8-stage pipeline, the model stack incl. the R5 review seat (D-3641), the CQRS/event-sourced governance, the T-390 corruption problem + the five-axis S0 detector design, the S4 classification mechanics + dynamic promotion + multidomain rules, and the two market-research verdict tables (S0 conversion + S4 classification). It is a root .md read by no register and written by no instrument, hence named explicitly rather than globbed. No config/*.yaml, no pipeline/*.py, no governed register is newly granted.'
+  additions:
+  - pattern: MASTERPROMPT.md
+    why: >-
+      the self-contained evaluation brief handed verbatim to Claude/ChatGPT/Kimi; a root .md artifact the owner
+      explicitly ordered updated, outside every glob (the plan names root .md files individually).

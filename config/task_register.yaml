@@ -1,6 +1,6 @@
 schema_version: '1'
 authority: D-2981
-updated: '2026-11-27'
+updated: '2026-11-28'
 tasks:
 - id: T-1
   priority: MUST
@@ -8402,7 +8402,13 @@ tasks:
   source: D-3646
   gate: python3 scripts/check_governance_ablation.py
   no_command_reason: instrument_missing
-  state: open
+  state: done
+  closed: '2026-11-28'
+  closure_evidence: 'MEASURED 2026-11-28: gate python3 scripts/check_governance_ablation.py -> ok rc 0 (2 redundant blocks <= shrink-only ceiling 2; 2 docs present/non-empty); --selftest -> 6/6 known-answer
+    controls (planted duplicate SEEN, clean doc ZERO, boilerplate FLAGGED, vague FLAGGED, within-ceiling GREEN, above-ceiling RED); --report -> 2 redundant blocks in governance/AGENT_RULES.md (BUG-1750
+    rule text duplicated verbatim at lines 1707 and 1751, 32 reclaimable lines) + 1 boilerplate block in CONSTITUTION §0; R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 sha256_16=d24ceca8d7b5b708; ruff All checks
+    passed; preflight 13/13 green; landed at commit b94bb499. Pruning the 2 exact duplicates is an OWNER GATE (AGENT_RULES.md append-only D824) - the instrument makes the bloat measurable and refuses NEW
+    duplicates at the ceiling'
 - id: T-470
   priority: SHOULD
   mover: pipeline

@@ -1,0 +1,58 @@
+# Governance ablation audit — the ONE home of "what gets scanned and how" (C12).
+# Every value here is READ by scripts/check_governance_ablation.py; none is restated in the reader.
+#
+# D-3646 improvement 1 (Petrov: "your SKILL.md is 70% stuff the model already knows"). The instrument
+# does NOT rewrite a governance doc — governance/AGENT_RULES.md is append-only (D824) and protected.
+# It measures, per block: exact/near DUPLICATES (pure bloat, safe to prune) and BOILERPLATE restatements
+# (a claim restating universal practice a frontier model already knows). Pruning is an OWNER GATE.
+#
+# Why this exists: every turn re-reads these docs; redundant blocks are pure token cost with zero
+# information, and they are exactly the drift the ablation audit was created to surface.
+schema_version: '1.0'
+
+# The population: every doc scanned, with the regex that marks a claim boundary.
+population:
+  - path: governance/AGENT_RULES.md
+    heading: '^## '
+  - path: CONSTITUTION.md
+    heading: '^#{2,3} '
+
+# A block shorter than this is a heading/stub, never a claim — never counted as redundant.
+min_block_chars: 40
+
+# SHRINK-ONLY ceiling on redundant (duplicate) blocks across the population.
+# MEASURED 2026-11-28: 2 redundant blocks in governance/AGENT_RULES.md (BUG-1750 rule text duplicated
+# verbatim at 1707 and 1751), 0 in CONSTITUTION.md. The gate REDs if a NEW duplicate pushes the count
+# above this ceiling; the owner LOWERS it as duplicates are pruned. It may never be raised.
+duplicate_ceiling: 2
+
+# Boilerplate restatement detector — a block whose body contains >= match_min of these phrases is a
+# candidate "already-known" prune (ADVISORY in --report, never a --check failure). Conservative on
+# purpose: these are near-universal practice a competent model already applies without being told.
+boilerplate:
+  match_min: 2
+  phrases:
+    - 'use type hints'
+    - 'type hints on all'
+    - 'write docstrings'
+    - 'docstrings on all'
+    - 'no magic numbers'
+    - 'no dead code'
+    - 'meaningful variable names'
+    - 'unit tests'
+
+# A block with NO checkable verb and shorter than vague_min_chars is "vague/unmeasurable" (advisory).
+vague_min_chars: 120
+checkable_verbs:
+  - run
+  - assert
+  - check
+  - verify
+  - read
+  - equal
+  - produce
+  - emit
+  - refuse
+  - exit
+  - pin
+  - measure

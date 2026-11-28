@@ -83,16 +83,33 @@ def score(item: dict, cfg: dict) -> float:
     return round((item["value"] + criticality + item["risk"]) / size, 3)
 
 
-def partition(items: list[dict], cfg: dict) -> tuple[list[dict], list[dict]]:
-    """Split into (actionable, blocked) by the owner-gate table; sort actionable by score desc."""
+def partition(items: list[dict], cfg: dict, deferred: str = "") -> tuple[list[dict], list[dict]]:
+    """Split into (actionable, blocked) by the owner-gate table; down-weight plan-deferred items; sort by score."""
     gates = cfg.get("owner_gates") or {}
+    factor = float(cfg.get("deferred_factor", 1.0))
     actionable, blocked = [], []
     for it in items:
-        it = dict(it, score=score(it, cfg))
+        base = score(it, cfg)
+        is_def = is_deferred(it["ref"], deferred)
+        it = dict(it, score=round(base * factor, 3) if is_def else base, deferred=is_def)
         (blocked if it["ref"] in gates else actionable).append(it)
     actionable.sort(key=lambda x: (-x["score"], x["ref"]))
     blocked.sort(key=lambda x: (-x["score"], x["ref"]))
     return actionable, blocked
+
+
+def deferred_text(cfg: dict) -> str:
+    """The plan's declared deferred work as one searchable string (empty when the section is absent)."""
+    path = ROOT / cfg["plan"]
+    if not path.is_file():
+        return ""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return "\n".join(str(x) for x in (doc.get(str(cfg.get("plan_deferred_key", ""))) or []))
+
+
+def is_deferred(ref: str, text: str) -> bool:
+    """True when a ref is named as a WHOLE token in the plan's deferred section (never a substring trap)."""
+    return bool(text) and re.search(r"\b" + re.escape(ref) + r"\b", text) is not None
 
 
 def plan_refs(cfg: dict) -> set[str]:
@@ -112,14 +129,16 @@ def coverage_gaps(top: list[dict], refs: set[str]) -> list[dict]:
 def report(cfg: dict) -> int:
     """Print the computed order, the blocked set, and the plan coverage gaps. Advisory: exit 0."""
     items = [as_item(r, "task") for r in load_tasks(cfg)] + [as_item(r, "bug") for r in load_bugs(cfg)]
-    actionable, blocked = partition(items, cfg)
+    deferred = deferred_text(cfg)
+    actionable, blocked = partition(items, cfg, deferred)
     top = actionable[:TOP_N]
     refs = plan_refs(cfg)
     gaps = coverage_gaps(top, refs)
     print(f"== next-step leverage ranker (WSJF-lite) — {len(items)} open item(s) ranked ==")
-    print(f"\nACTIONABLE TOP {len(top)} (score = (value+criticality+risk)/size):")
+    print(f"\nACTIONABLE TOP {len(top)} (score = (value+criticality+risk)/size; deferred x{cfg.get('deferred_factor')}):")
     for i, it in enumerate(top, 1):
-        print(f"  {i:2d}. {it['score']:>5}  {it['ref']:9s} [{it['kind']}] {it['title']}")
+        tag = " (DEFERRED)" if it.get("deferred") else ""
+        print(f"  {i:2d}. {it['score']:>5}  {it['ref']:9s} [{it['kind']}] {it['title']}{tag}")
     print(f"\nBLOCKED ON OWNER GATE ({len(blocked)}):")
     for it in blocked[:6]:
         print(f"       {it['score']:>5}  {it['ref']:9s} -> {(cfg['owner_gates'])[it['ref']]}")
@@ -154,6 +173,10 @@ def selftest() -> int:
     checks.append(("time-critical ref gets +criticality", score({**must_small, "ref": "BUG-X"}, cfg) == round((3 + 2 + 1) / 2, 3)))
     actionable, blocked = partition([must_small, gated], cfg)
     checks.append(("owner-gated item is BLOCKED, not actionable", [b["ref"] for b in blocked] == ["T-gated"] and "T-gated" not in [a["ref"] for a in actionable]))
+    eq1 = {"ref": "T-aa", "value": 2, "risk": 1, "kind": "task", "title": "a"}
+    eq2 = {"ref": "T-bb", "value": 2, "risk": 1, "kind": "task", "title": "b"}
+    act2, _ = partition([eq1, eq2], {**cfg, "deferred_factor": 0.25}, "T-bb is deferred work")
+    checks.append(("a plan-deferred item is down-weighted", act2[0]["ref"] == "T-aa" and next(x for x in act2 if x["ref"] == "T-bb")["deferred"]))
     gap = coverage_gaps(actionable, {"something-else"})
     checks.append(("coverage gap detected when plan lacks the item", len(gap) == 1))
     checks.append(("no gap when plan names the item", coverage_gaps(actionable, {"T-small"}) == []))

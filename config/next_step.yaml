@@ -13,6 +13,8 @@ registers:
   tasks: config/task_register.yaml          # WHAT/WHY (state: open)
   bugs: governance/bug_status.json          # bug state (the `open` list)
 plan: governance/COMMITTED_PLAN.yaml        # the human execution-order overlay (reconciled, never rewritten)
+plan_deferred_key: deferred_not_on_ft1_path  # a plan section naming work that is explicitly NOT the next thing
+deferred_factor: 0.25                        # a deferred item's score is multiplied by this (surfaced, not dropped)
 
 # Value: task priority -> relative business value. A bug's value defaults below a MUST task.
 priority_value: {MUST: 3, SHOULD: 2, WORTH: 1}

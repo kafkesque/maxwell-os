@@ -1,0 +1,48 @@
+# Next-step leverage ranker — the ONE home of the ordering inputs (T-480, config-first C12).
+#
+# The drift this retires: "what is the highest-leverage next step" was re-derived from memory each turn
+# (measured 2026-11-28: the prior turn bypassed governance/COMMITTED_PLAN.yaml and re-ranked from scratch).
+# This makes the order COMPUTED, not remembered, from a declared WSJF-lite formula over the live registers:
+#   score = (value + time_criticality + risk_reduction) / job_size        (WSJF, Scaled Agile)
+# The reader applies dependency + owner-gate blockers, then RECONCILES against the human overlay
+# (COMMITTED_PLAN.yaml) and flags any high-score item the plan does not name — a coverage gap, surfaced
+# rather than hidden. Two independent orderings that must agree is the repo's generator!=verifier idiom.
+schema_version: '1.0'
+
+registers:
+  tasks: config/task_register.yaml          # WHAT/WHY (state: open)
+  bugs: governance/bug_status.json          # bug state (the `open` list)
+plan: governance/COMMITTED_PLAN.yaml        # the human execution-order overlay (reconciled, never rewritten)
+
+# Value: task priority -> relative business value. A bug's value defaults below a MUST task.
+priority_value: {MUST: 3, SHOULD: 2, WORTH: 1}
+bug_default_value: 2
+# Risk reduction: bug severity -> relative risk. A task (no severity) contributes 1.
+severity_risk: {HIGH: 3, MED: 2, LOW: 1}
+task_default_risk: 1
+
+# Time criticality: an item on the FT-1 critical path carries this extra weight.
+ft1_criticality: 2
+time_critical_refs: [BUG-1730, BUG-1729, BUG-1464, T-383]
+
+# Job size (1=small, 2=medium, 3=large). Declared per ref; default is medium.
+default_job_size: 2
+job_size:
+  BUG-1730: 2
+  BUG-1729: 2
+  T-469: 1
+  T-471: 2
+  T-472: 2
+  T-470: 3
+  T-474: 3
+
+# Owner gates: an item whose next action needs an owner word / pipeline crossing is NOT autonomously
+# actionable, so it is reported BLOCKED rather than ranked as the top thing to do now.
+owner_gates:
+  BUG-1730: "pipeline/** crossing (owner ack) — content-key the S2 resume ledger"
+  T-470: "pipeline/** crossing (owner ack) — local decision-model layer"
+  T-474: "pipeline/** crossing + resident model — interleave discriminator"
+
+# Dependencies: this ref may not precede any ref it is blocked_by (topological guard, advisory).
+blocked_by:
+  T-478: [T-477]

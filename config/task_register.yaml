@@ -8556,3 +8556,15 @@ tasks:
   closure_evidence: 'MEASURED 2026-11-27: gate python3 scripts/check_mcp2_boundary.py --selftest -> ok rc 0 (protocol 2026-07-28 + local-only transports + full ADAPT/REJECT surface); full gate python3 scripts/check_mcp2_boundary.py
     -> ok rc 0 (server declares version from config and refuses cloud surface before the door opens); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 for pipeline/mcp2_boundary.py sha256_16=18d5bd178f628eae,
     scripts/check_mcp2_boundary.py sha256_16=3220b2fbba5dd2b6, maxwell_mcp_server.py sha256_16=89f4871a14f40421; ruff All checks passed; preflight 13/13 green; landed at commit 16792e90 (plan widened 76157b45)'
+- id: T-480
+  priority: SHOULD
+  mover: pipeline
+  title: BUILD A DETERMINISTIC LEVERAGE RANKER (WSJF-lite) that computes the next-step order over the live registers and reconciles against COMMITTED_PLAN
+  why: 'D-3646 coordination: the "highest-leverage next step" was re-derived from memory every turn (MEASURED 2026-11-28: the prior turn bypassed governance/COMMITTED_PLAN.yaml and re-ranked from its own
+    analysis = the exact drift the overlay exists to prevent). The order must be COMPUTED from a declared WSJF-lite formula over the open tasks+bugs, with owner-gate and dependency blockers, and reconciled
+    against the human overlay so a divergence is surfaced, not hidden. WSJF / cost-of-delay (Scaled Agile) plus dependency-graph orchestration (arXiv 2609.03335) is the proven mechanism; the reader is config-first
+    (inputs in config/next_step.yaml) and model-free.'
+  source: D-3646
+  gate: python3 scripts/next_step.py --selftest
+  no_command_reason: null
+  state: open

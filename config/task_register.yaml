@@ -8567,4 +8567,10 @@ tasks:
   source: D-3646
   gate: python3 scripts/next_step.py --selftest
   no_command_reason: null
-  state: open
+  state: done
+  closed: '2026-11-28'
+  closure_evidence: 'MEASURED 2026-11-28: gate python3 scripts/next_step.py --selftest -> ok rc 0 (6/6 known-answer controls: MUST/small outranks WORTH/large, formula divides by job size, time-critical
+    ref gets +criticality, owner-gated item BLOCKED not actionable, coverage gap detected, no gap when plan names the item); --report ranks 552 open items, BUG-1730 correctly BLOCKED-on-owner at score 3.5,
+    top actionable 12/12 not named in COMMITTED_PLAN (plan uses label refs, not register ids -> reconciliation currently ADVISORY); R5 deep-tier APPROVE gpt-oss-20b-MXFP4-Q8 sha256_16=cfc37c697a407cef;
+    ruff All checks passed; preflight 13/13 green; landed at commit 70bf1da2. The ranker RETIRES the ''next step re-derived from memory'' drift (it bypassed COMMITTED_PLAN last turn) by computing the order
+    from a declared WSJF-lite formula'
